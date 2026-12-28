@@ -26,19 +26,37 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
+      - name: Accept licenses and install required Android SDK packages
+        env:
+          ANDROID_SDK_ROOT: ${{ env.ANDROID_HOME }}
+        run: |
+          yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses || true
+          sdkmanager --sdk_root="$ANDROID_HOME" \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0" \
+            "platforms;android-36" \
+            "build-tools;36.0.0"
+
       - name: Install dependencies and build web app
         run: |
           npm install
           npm run build
 
-      - name: Add Capacitor Android project and build debug APK
+      - name: Add Capacitor Android project, configure SDK path & icons, and build debug APK
         run: |
           npm install --no-save @capacitor/core @capacitor/cli @capacitor/android
           npx cap add android
+          printf "sdk.dir=%s\n" "$ANDROID_HOME" > android/local.properties
+          for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            cp public/pwa-192x192.png "android/app/src/main/res/mipmap-$d/ic_launcher.png"
+            cp public/pwa-192x192.png "android/app/src/main/res/mipmap-$d/ic_launcher_round.png"
+            cp public/pwa-maskable-512x512.png "android/app/src/main/res/mipmap-$d/ic_launcher_foreground.png"
+          done
           npx cap sync android
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
