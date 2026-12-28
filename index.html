@@ -11164,17 +11164,7 @@
           return { ctx, W, H, c: readGraphCss() };
         }
 
-        function evalFuncXY(rawExpr, xVal, yVal) {
-          const cleaned = sanitizePastedText(rawExpr);
-          if (!cleaned) return NaN;
-          const varsWithXY = { ...state.variables, x: xVal, y: yVal };
-          const allConsts = [
-            ...state.customConstants,
-            { name: "x", numValue: xVal },
-            { name: "y", numValue: yVal },
-          ];
-          return evaluateExpression(autoCloseParens(cleaned), state.angleMode, state.lastAns, varsWithXY, allConsts);
-        }
+        // (Uses canonical evalFuncXY defined in the 3D Surface Plotter module)
 
         /* ===================================================================
            MODULE: Integral Studio Sub-Labs (Taylor, 3D Revolution, Arc/Improper)
@@ -11193,14 +11183,9 @@
           });
         });
 
-        // --- Taylor / Maclaurin Series (Cauchy / finite-difference derivatives) ---
+        // --- Taylor / Maclaurin Series (exact series + finite-difference derivatives) ---
         let taylorAnimTimer = null;
         function computeTaylorCoeffs(expr, a, maxOrder) {
-          // Use Cauchy integral formula on circle r around a (super stable up to order 12!)
-          // Actually use centered complex-free Chebyshev/Fourier-on-circle? Better: real DFT via complex arithmetic!
-          const r = 0.25;
-          const M = 64;
-          // Evaluate f(a + r*e^(i*theta)) for standard elementary functions via high-precision finite diff up to order 6 or exact series fallbacks
           const clean = String(expr || "").replace(/\s+/g, "").toLowerCase();
           const coeffs = [];
           const fact = (k) => { let f = 1; for (let i = 2; i <= k; i++) f *= i; return f; };
@@ -11829,14 +11814,12 @@
             // Scale to smallest positive integers
             for (let k = 1; k <= 60; k++) {
               const cand = sol.map((v) => Math.round(v * k));
-              if (cand.every((v) => v > 0 && Math.abs(v - sol[cand.indexOf(v)] * k) < 1e-3 || true)) {
-                const close = sol.every((v, idx) => v > 0 && Math.abs(v * k - cand[idx]) < 1e-4);
-                if (close && isBalanced(cand)) {
-                  const g = cand.reduce((acc, v) => gcd(acc, v));
-                  const norm = cand.map((v) => v / g);
-                  const fmtSide = (arr, off) => arr.map((sp, i) => (norm[off + i] === 1 ? "" : norm[off + i]) + sp).join(" + ");
-                  return fmtSide(left, 0) + "  →  " + fmtSide(right, left.length);
-                }
+              const close = sol.every((v, idx) => v > 0 && Math.abs(v * k - cand[idx]) < 1e-4);
+              if (close && isBalanced(cand)) {
+                const g = cand.reduce((acc, v) => gcd(acc, v));
+                const norm = cand.map((v) => v / g);
+                const fmtSide = (arr, off) => arr.map((sp, i) => (norm[off + i] === 1 ? "" : norm[off + i]) + sp).join(" + ");
+                return fmtSide(left, 0) + "  →  " + fmtSide(right, left.length);
               }
             }
           }
@@ -12175,7 +12158,10 @@
           tpl.slots.forEach(([k, lbl, def]) => {
             vals[k] = def;
             const wrap = document.createElement("div");
-            wrap.innerHTML = "<label class='tool-label'>" + lbl + "</label>";
+            const labelEl = document.createElement("label");
+            labelEl.className = "tool-label";
+            labelEl.textContent = lbl;
+            wrap.appendChild(labelEl);
             const inp = document.createElement("input"); inp.type = "text"; inp.className = "tool-input"; inp.value = def; inp.style.width = "100%";
             inp.addEventListener("input", () => { vals[k] = inp.value || "0"; updatePrev(); });
             wrap.appendChild(inp); slotsDiv.appendChild(wrap);

@@ -105,10 +105,18 @@ elif [ -f "$ROOT_DIR/public/pwa-192x192.png" ]; then
   cp "$ROOT_DIR/public/pwa-192x192.png" "$WORK_DIR/res/icon/android/icon.png"
 fi
 
-# Generate config.xml with requested appId & version
-sed -e "s/id=\"com.scicalc.offline\"/id=\"$APP_ID\"/" \
-    -e "s/version=\"1.0.0\"/version=\"$APP_VERSION\"/" \
-    "$ROOT_DIR/cordova-config.xml" > "$WORK_DIR/config.xml"
+# Generate config.xml safely with requested appId & version
+python3 - "$ROOT_DIR/cordova-config.xml" "$WORK_DIR/config.xml" "$APP_ID" "$APP_VERSION" <<'PY'
+import sys, xml.etree.ElementTree as ET
+src, dst, app_id, app_ver = sys.argv[1:5]
+ET.register_namespace("", "http://www.w3.org/ns/widgets")
+ET.register_namespace("cdv", "http://cordova.apache.org/ns/1.0")
+tree = ET.parse(src)
+root = tree.getroot()
+root.attrib["id"] = app_id
+root.attrib["version"] = app_ver
+tree.write(dst, encoding="utf-8", xml_declaration=True)
+PY
 
 echo "==> [3/6] Preparing signing keystore ($BUILD_MODE mode)"
 if [ "$BUILD_MODE" = "release" ]; then
@@ -145,20 +153,24 @@ else
   fi
 fi
 
-cat > "$WORK_DIR/build.json" <<EOF
-{
-  "android": {
-    "$BUILD_MODE": {
-      "keystore": "$KEYSTORE",
-      "storePassword": "$STOREPASS",
-      "alias": "$KEY_ALIAS",
-      "password": "$KEYPASS",
-      "keystoreType": "jks",
-      "packageType": "apk"
+python3 - "$WORK_DIR/build.json" "$BUILD_MODE" "$KEYSTORE" "$STOREPASS" "$KEY_ALIAS" "$KEYPASS" <<'PY'
+import json, sys
+out, mode, ks, sp, alias, kp = sys.argv[1:7]
+cfg = {
+    "android": {
+        mode: {
+            "keystore": ks,
+            "storePassword": sp,
+            "alias": alias,
+            "password": kp,
+            "keystoreType": "jks",
+            "packageType": "apk",
+        }
     }
-  }
 }
-EOF
+with open(out, "w", encoding="utf-8") as f:
+    json.dump(cfg, f, indent=2)
+PY
 
 printf '{"name":"scicalc-cordova","version":"%s","private":true}\n' "$APP_VERSION" > "$WORK_DIR/package.json"
 
