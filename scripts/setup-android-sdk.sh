@@ -45,17 +45,43 @@ sdkmanager --sdk_root="$ANDROID_HOME" \
   "platforms;android-36" \
   "build-tools;36.0.0" >/dev/null
 
-# Persist environment variables for future shells
-PROFILE_FILE="$HOME/.bashrc"
-if [ -f "$PROFILE_FILE" ] && ! grep -q "ANDROID_SDK_ROOT" "$PROFILE_FILE"; then
-  {
-    echo ""
-    echo "export JAVA_HOME=\"$JDK_DIR\""
-    echo "export ANDROID_HOME=\"$SDK_DIR\""
-    echo "export ANDROID_SDK_ROOT=\"$SDK_DIR\""
-    echo "export PATH=\"\$JAVA_HOME/bin:\$ANDROID_HOME/cmdline-tools/latest/bin:\$ANDROID_HOME/platform-tools:\$PATH\""
-  } >> "$PROFILE_FILE"
-fi
+# Persist environment variables for future interactive and login shells
+for PROFILE_FILE in "$HOME/.bashrc" "$HOME/.profile"; do
+  if [ -f "$PROFILE_FILE" ] && ! grep -q "ANDROID_SDK_ROOT" "$PROFILE_FILE"; then
+    {
+      echo ""
+      echo "export JAVA_HOME=\"$JDK_DIR\""
+      echo "export ANDROID_HOME=\"$SDK_DIR\""
+      echo "export ANDROID_SDK_ROOT=\"$SDK_DIR\""
+      echo "export PATH=\"\$JAVA_HOME/bin:\$ANDROID_HOME/cmdline-tools/latest/bin:\$ANDROID_HOME/platform-tools:\$HOME/.local/bin:\$PATH\""
+    } >> "$PROFILE_FILE"
+  fi
+done
+
+# Expose tools on ~/.local/bin so non-interactive shells find them immediately
+mkdir -p "$HOME/.local/bin"
+for bin in java javac keytool jar; do
+  [ -x "$JDK_DIR/bin/$bin" ] && ln -sf "$JDK_DIR/bin/$bin" "$HOME/.local/bin/$bin"
+done
+[ -x "$SDK_DIR/platform-tools/adb" ] && ln -sf "$SDK_DIR/platform-tools/adb" "$HOME/.local/bin/adb"
+[ -x "$SDK_DIR/build-tools/35.0.0/aapt2" ] && ln -sf "$SDK_DIR/build-tools/35.0.0/aapt2" "$HOME/.local/bin/aapt2"
+[ -x "$SDK_DIR/build-tools/35.0.0/zipalign" ] && ln -sf "$SDK_DIR/build-tools/35.0.0/zipalign" "$HOME/.local/bin/zipalign"
+
+for tool in "sdkmanager:$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" "apksigner:$SDK_DIR/build-tools/35.0.0/apksigner" "d8:$SDK_DIR/build-tools/35.0.0/d8"; do
+  name="${tool%%:*}"
+  target="${tool#*:}"
+  if [ -x "$target" ]; then
+    cat > "$HOME/.local/bin/$name" <<EOF
+#!/usr/bin/env bash
+export JAVA_HOME="$JDK_DIR"
+export ANDROID_HOME="$SDK_DIR"
+export ANDROID_SDK_ROOT="$SDK_DIR"
+export PATH="\$JAVA_HOME/bin:\$PATH"
+exec "$target" "\$@"
+EOF
+    chmod +x "$HOME/.local/bin/$name"
+  fi
+done
 
 # Configure android/local.properties if an Android project directory exists
 if [ -d "android" ]; then
