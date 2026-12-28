@@ -1,0 +1,10 @@
+{
+  "appId": "com.scicalc.offline",
+  "appName": "Scientific Calculator",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true
+  }
+}

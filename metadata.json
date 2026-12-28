@@ -1,0 +1,6 @@
+{
+  "name": "Scientific Calculator",
+  "description": "A fully functional, offline-ready single-file HTML scientific calculator with dark/light mode, DEG/RAD trigonometry, memory controls, safe expression parsing, keyboard shortcuts, and calculation history.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
