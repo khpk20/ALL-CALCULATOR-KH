@@ -2930,6 +2930,118 @@
         color: var(--accent);
         background: var(--accent-soft);
       }
+      /* Expression Color & Line Style Popover */
+      .desmos-style-popover {
+        position: fixed;
+        z-index: 60;
+        width: 214px;
+        background-color: var(--bg-chassis);
+        border: 1px solid var(--border-strong);
+        border-radius: 10px;
+        box-shadow: var(--shadow-popover);
+        padding: 10px;
+        display: none;
+        flex-direction: column;
+        gap: 9px;
+        font-size: 12px;
+        color: var(--text-primary);
+      }
+      .desmos-style-popover.is-open {
+        display: flex;
+      }
+      .desmos-color-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 7px;
+      }
+      .desmos-color-opt {
+        width: 28px;
+        height: 28px;
+        border-radius: 999px;
+        border: 2px solid transparent;
+        cursor: pointer;
+        margin: 0 auto;
+        transition: transform 120ms ease, border-color 120ms ease;
+      }
+      .desmos-color-opt:hover { transform: scale(1.1); }
+      .desmos-color-opt.is-active {
+        border-color: var(--text-primary);
+        box-shadow: 0 0 0 2px var(--bg-chassis) inset;
+      }
+      .desmos-custom-color-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 11.5px;
+        color: var(--text-secondary);
+      }
+      .desmos-custom-color-row input[type="color"] {
+        width: 42px;
+        height: 26px;
+        padding: 0;
+        border: 1px solid var(--border-strong);
+        border-radius: 5px;
+        background: transparent;
+        cursor: pointer;
+      }
+      .desmos-style-seg {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 4px;
+      }
+      .desmos-style-seg .mini-btn[aria-pressed="true"] {
+        background: var(--accent-soft);
+        color: var(--accent);
+        border-color: var(--accent-border);
+      }
+      /* Saved Graphs Drawer */
+      .desmos-saved-list {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        max-height: 118px;
+        overflow-y: auto;
+      }
+      .desmos-saved-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 7px;
+        border: 1px solid var(--border-subtle);
+        border-radius: 6px;
+        background: var(--bg-chassis);
+        font-size: 11.5px;
+      }
+      .desmos-saved-name {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+      .desmos-saved-empty {
+        font-size: 11.5px;
+        color: var(--text-muted);
+        padding: 4px 2px;
+      }
+      .desmos-share-row {
+        display: flex;
+        gap: 5px;
+        align-items: center;
+      }
+      /* Searchable Mode Picker button */
+      .mode-find-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .mode-find-btn svg {
+        width: 13px;
+        height: 13px;
+      }
       /* Keep generic curve-row/swatch defaults for non-graph fallback */
       .curve-row { display: grid; grid-template-columns: 28px 34px 1fr auto; gap: 8px; align-items: center; }
       .curve-swatch { width: 14px; height: 14px; border-radius: 4px; border: none; margin: 0 auto; cursor: pointer; }
@@ -3193,44 +3305,205 @@
         background-color: var(--bg-chassis);
       }
 
-      /* Navigation Wrap & Favorites */
+      /* Navigation Wrap — Compact Single-Row Trigger + Collapsible All-Modes List View */
       .mode-bar-wrap {
+        position: relative;
         display: flex;
-        align-items: flex-start;
-        gap: 6px;
+        align-items: center;
+        gap: 8px;
         border-bottom: 1px solid var(--border-subtle);
         background-color: var(--bg-elevated);
-        padding: 0 10px 0 0;
+        padding: 6px 10px;
+        z-index: 40;
+      }
+      .mode-list-trigger {
+        flex: 1;
+        min-width: 0;
+        height: 36px;
+        padding: 0 12px;
+        border-radius: 9px;
+        border: 1px solid var(--border-strong);
+        background-color: var(--bg-chassis);
+        color: var(--text-primary);
+        font-size: 13.5px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        text-align: left;
+        transition: border-color 140ms ease, background-color 140ms ease;
+      }
+      .mode-list-trigger:hover {
+        border-color: var(--accent);
+      }
+      .mode-list-trigger[aria-expanded="true"] {
+        border-color: var(--accent);
+        background-color: var(--accent-soft);
+      }
+      .mode-list-trigger .mode-trigger-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 999px;
+        background-color: var(--accent);
+        flex-shrink: 0;
+      }
+      .mode-list-trigger .mode-trigger-label {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .mode-list-trigger .mode-trigger-count {
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        font-weight: 600;
+        color: var(--text-muted);
+        flex-shrink: 0;
+      }
+      .mode-list-trigger .mode-trigger-chev {
+        width: 16px;
+        height: 16px;
+        color: var(--text-secondary);
+        flex-shrink: 0;
+        transition: transform 160ms ease;
+      }
+      .mode-list-trigger[aria-expanded="true"] .mode-trigger-chev {
+        transform: rotate(180deg);
+        color: var(--accent);
+      }
+      .mode-list-panel {
+        position: absolute;
+        top: calc(100% + 4px);
+        left: 10px;
+        right: 10px;
+        max-width: 420px;
+        max-height: min(68vh, 520px);
+        background-color: var(--bg-chassis);
+        border: 1px solid var(--border-strong);
+        border-radius: 12px;
+        box-shadow: var(--shadow-popover);
+        display: none;
+        flex-direction: column;
+        overflow: hidden;
+        z-index: 65;
+      }
+      .mode-list-panel.is-open {
+        display: flex;
+      }
+      .mode-list-head {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--border-subtle);
+        background-color: var(--bg-elevated);
+      }
+      .mode-list-filter {
+        flex: 1;
+        height: 32px;
+        padding: 0 10px;
+        border: 1px solid var(--border-subtle);
+        border-radius: 7px;
+        background-color: var(--bg-chassis);
+        color: var(--text-primary);
+        font-size: 12.5px;
+        outline: none;
+      }
+      .mode-list-filter:focus {
+        border-color: var(--accent);
+      }
+      .mode-list-close {
+        width: 32px;
+        height: 32px;
+        border: 1px solid var(--border-subtle);
+        border-radius: 7px;
+        background: var(--bg-chassis);
+        color: var(--text-secondary);
+        font-size: 16px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .mode-list-close:hover {
+        color: var(--text-primary);
+        border-color: var(--border-strong);
       }
       .mode-bar-wrap .mode-bar {
-        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        flex-wrap: nowrap;
+        gap: 2px;
+        padding: 6px;
         border-bottom: 0;
-        flex-wrap: wrap;
-        overflow-x: visible;
-        padding-top: 6px;
-        padding-bottom: 6px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        background: transparent;
       }
+      /* Always show all 19 modes in list view regardless of Compact Bar preference */
       .mode-bar.is-collapsed .mode-tab[data-extra="1"]:not([aria-selected="true"]):not(.is-pinned) {
+        display: flex;
+      }
+      .mode-bar-wrap .mode-tab {
+        width: 100%;
+        height: 38px;
+        padding: 0 12px;
+        border-radius: 8px;
+        justify-content: flex-start;
+        gap: 10px;
+        font-size: 13.5px;
+        font-weight: 500;
+        text-align: left;
+        flex-shrink: 0;
+        border: 1px solid transparent;
+      }
+      .mode-bar-wrap .mode-tab[aria-selected="true"] {
+        font-weight: 700;
+        background-color: var(--mbg, var(--accent-soft));
+        color: var(--mc, var(--accent));
+        border-color: var(--border-subtle);
+      }
+      .mode-bar-wrap .mode-tab[aria-selected="true"]::after {
+        content: "✓";
+        margin-left: auto;
+        font-size: 13px;
+        font-weight: 800;
+      }
+      .mode-bar-wrap .mode-tab.is-pinned:not([aria-selected="true"])::after {
+        content: "★";
+        margin-left: auto;
+        font-size: 11px;
+        opacity: 0.8;
+      }
+      .mode-bar-wrap .mode-tab.is-filter-hidden {
+        display: none !important;
+      }
+      .mode-list-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.28);
+        z-index: 38;
         display: none;
       }
-      .mode-tab.is-pinned::after {
-        content: "★";
-        font-size: 9px;
-        opacity: 0.85;
-        margin-left: 2px;
+      .mode-list-backdrop.is-open {
+        display: block;
       }
       .mode-more-btn {
-        margin-top: 7px;
-        height: 28px;
-        padding: 0 9px;
-        border-radius: 8px;
+        margin-top: 0;
+        height: 36px;
+        padding: 0 10px;
+        border-radius: 9px;
         border: 1px solid var(--border-subtle);
         background: var(--key-num-bg);
         color: var(--text-secondary);
-        font-size: 11.5px;
+        font-size: 12px;
         font-weight: 600;
         cursor: pointer;
         white-space: nowrap;
+        flex-shrink: 0;
       }
       .mode-more-btn:hover { border-color: var(--accent); color: var(--accent); }
 
@@ -3680,6 +3953,373 @@
         border-color: var(--accent);
         color: #fff;
       }
+
+      /* =====================================================================
+         v1.5.0 — AMOLED + Extra Color Themes
+         ===================================================================== */
+      [data-theme="amoled"] {
+        color-scheme: dark;
+        --bg-canvas: #000000;
+        --bg-chassis: #000000;
+        --bg-display: #050507;
+        --bg-drawer: #070709;
+        --bg-elevated: #0b0b0f;
+        --border-subtle: #1c1c24;
+        --border-strong: #2c2c38;
+        --border-display: #1f1f29;
+        --text-primary: #ffffff;
+        --text-secondary: #a1a1aa;
+        --text-muted: #71717a;
+        --key-num-bg: #111116;
+        --key-num-hover: #1b1b24;
+        --key-num-border: #23232e;
+        --key-num-text: #ffffff;
+        --key-sci-bg: #0c0c11;
+        --key-sci-hover: #15151d;
+        --key-sci-border: #1e1e28;
+        --key-sci-text: #e4e4e7;
+        --key-op-bg: #101829;
+        --key-op-hover: #16223a;
+        --key-op-border: #1f3357;
+        --key-op-text: #60a5fa;
+        --key-clear-bg: #260d10;
+        --key-clear-hover: #351317;
+        --key-clear-border: #4c1d24;
+        --key-clear-text: #fca5a5;
+        --accent: #3b82f6;
+        --accent-hover: #2563eb;
+        --accent-soft: rgba(59, 130, 246, 0.18);
+        --segmented-bg: #121218;
+        --segmented-active-bg: #1f1f29;
+        --segmented-active-text: #ffffff;
+        --scrollbar-thumb: #2d2d3a;
+      }
+      [data-theme="solarized"] {
+        color-scheme: dark;
+        --bg-canvas: #00212b;
+        --bg-chassis: #002b36;
+        --bg-display: #00232c;
+        --bg-drawer: #002b36;
+        --bg-elevated: #073642;
+        --border-subtle: #0f4653;
+        --border-strong: #1c5866;
+        --border-display: #0f4653;
+        --text-primary: #eee8d5;
+        --text-secondary: #93a1a1;
+        --text-muted: #6c8085;
+        --key-num-bg: #073642;
+        --key-num-hover: #0d4554;
+        --key-num-border: #165161;
+        --key-num-text: #fdf6e3;
+        --key-sci-bg: #052f3a;
+        --key-sci-hover: #0b3d4a;
+        --key-sci-border: #134a58;
+        --key-sci-text: #d7d2c0;
+        --key-op-bg: #0c3d4a;
+        --key-op-hover: #124b5a;
+        --key-op-border: #206072;
+        --key-op-text: #2aa198;
+        --accent: #268bd2;
+        --accent-hover: #2076b4;
+        --accent-soft: rgba(38, 139, 210, 0.22);
+        --segmented-bg: #00212b;
+        --segmented-active-bg: #0e4756;
+        --segmented-active-text: #fdf6e3;
+      }
+      [data-theme="emerald"] {
+        color-scheme: dark;
+        --bg-canvas: #06120e;
+        --bg-chassis: #0a1b16;
+        --bg-display: #071410;
+        --bg-drawer: #0a1b16;
+        --bg-elevated: #102620;
+        --border-subtle: #193b31;
+        --border-strong: #255245;
+        --border-display: #1b3e33;
+        --text-primary: #ecfdf5;
+        --text-secondary: #a7f3d0;
+        --text-muted: #6ee7b7;
+        --key-num-bg: #112922;
+        --key-num-hover: #17382e;
+        --key-num-border: #20483b;
+        --key-num-text: #ecfdf5;
+        --key-sci-bg: #0d211b;
+        --key-sci-hover: #143028;
+        --key-sci-border: #1b3f34;
+        --key-sci-text: #d1fae5;
+        --key-op-bg: #0f3328;
+        --key-op-hover: #154234;
+        --key-op-border: #1f5c48;
+        --key-op-text: #34d399;
+        --accent: #10b981;
+        --accent-hover: #059669;
+        --accent-soft: rgba(16, 185, 129, 0.2);
+        --segmented-bg: #071410;
+        --segmented-active-bg: #163b30;
+        --segmented-active-text: #ecfdf5;
+      }
+      [data-theme="midnight"] {
+        color-scheme: dark;
+        --bg-canvas: #0b0d1f;
+        --bg-chassis: #12152e;
+        --bg-display: #0d0f24;
+        --bg-drawer: #12152e;
+        --bg-elevated: #1a1e3e;
+        --border-subtle: #262c56;
+        --border-strong: #353d72;
+        --border-display: #272d58;
+        --text-primary: #eef2ff;
+        --text-secondary: #a5b4fc;
+        --text-muted: #818cf8;
+        --key-num-bg: #1c2042;
+        --key-num-hover: #252b57;
+        --key-num-border: #2f3668;
+        --key-num-text: #eef2ff;
+        --key-sci-bg: #151936;
+        --key-sci-hover: #1e234a;
+        --key-sci-border: #282f5e;
+        --key-sci-text: #e0e7ff;
+        --key-op-bg: #232052;
+        --key-op-hover: #2e2a68;
+        --key-op-border: #433c8a;
+        --key-op-text: #c084fc;
+        --accent: #8b5cf6;
+        --accent-hover: #7c3aed;
+        --accent-soft: rgba(139, 92, 246, 0.22);
+        --segmented-bg: #0d0f24;
+        --segmented-active-bg: #272e60;
+        --segmented-active-text: #eef2ff;
+      }
+
+      /* v1.5.0 — Favorites Strip & Divider in Mode List */
+      .mode-pin-btn {
+        height: 32px;
+        padding: 0 9px;
+        border: 1px solid var(--border-subtle);
+        border-radius: 7px;
+        background: var(--bg-chassis);
+        color: var(--text-secondary);
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+      .mode-pin-btn.is-active {
+        color: #d97706;
+        border-color: #f59e0b;
+        background: rgba(245, 158, 11, 0.12);
+      }
+      .mode-fav-strip {
+        display: none;
+        flex-wrap: wrap;
+        gap: 5px;
+        padding: 6px 10px;
+        border-bottom: 1px solid var(--border-subtle);
+        background: var(--bg-elevated);
+      }
+      .mode-fav-strip.has-favs {
+        display: flex;
+      }
+      .mode-fav-chip {
+        height: 26px;
+        padding: 0 9px;
+        border-radius: 999px;
+        border: 1px solid var(--border-strong);
+        background: var(--bg-chassis);
+        color: var(--text-primary);
+        font-size: 11.5px;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .mode-fav-chip:hover { border-color: var(--accent); color: var(--accent); }
+      .mode-fav-chip .star { color: #f59e0b; font-size: 11px; }
+      .mode-bar-wrap .mode-tab.is-last-pinned {
+        border-bottom: 2px solid var(--border-strong);
+        border-radius: 8px 8px 2px 2px;
+        margin-bottom: 4px;
+      }
+
+      /* v1.5.0 — One-Tap Trig Power & Calculus Quick Bar */
+      .sci-quick-bar {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        overflow-x: auto;
+        padding: 4px 2px 2px;
+        scrollbar-width: none;
+      }
+      .sci-quick-bar::-webkit-scrollbar { display: none; }
+      .sci-qchip {
+        height: 28px;
+        padding: 0 9px;
+        border-radius: 7px;
+        border: 1px solid var(--key-sci-border);
+        background: var(--key-sci-bg);
+        color: var(--key-sci-text);
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        flex-shrink: 0;
+        touch-action: manipulation;
+        transition: border-color 120ms ease, background 120ms ease, transform 80ms ease;
+      }
+      .sci-qchip:hover { border-color: var(--accent); color: var(--accent); }
+      .sci-qchip:active { transform: scale(0.95); }
+      .sci-qchip.is-jump {
+        background: var(--accent-soft);
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      /* v1.5.0 — Swipeable Keypad Page Bar & Extra Pages */
+      .keypad-page-bar {
+        display: none;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        padding: 2px 0 4px;
+      }
+      .keypad-page-tabs {
+        display: inline-flex;
+        gap: 4px;
+        background: var(--segmented-bg);
+        padding: 3px;
+        border-radius: 8px;
+      }
+      .keypad-page-tab {
+        height: 26px;
+        padding: 0 10px;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        color: var(--text-secondary);
+        font-size: 11.5px;
+        font-weight: 600;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+      .keypad-page-tab[aria-selected="true"] {
+        background: var(--segmented-active-bg);
+        color: var(--segmented-active-text);
+        box-shadow: var(--segmented-active-shadow);
+      }
+      .haptic-pill {
+        height: 26px;
+        padding: 0 8px;
+        border-radius: 6px;
+        border: 1px solid var(--border-subtle);
+        background: var(--bg-elevated);
+        color: var(--text-muted);
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .haptic-pill[aria-pressed="true"] {
+        color: var(--accent);
+        border-color: var(--accent);
+        background: var(--accent-soft);
+      }
+      .keypad-extra-page {
+        display: none;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 7px;
+      }
+      .keypad-layout.is-page-trig .pad-sci,
+      .keypad-layout.is-page-trig .pad-std,
+      .keypad-layout.is-page-trig .keypad-divider,
+      .keypad-layout.is-page-calc .pad-sci,
+      .keypad-layout.is-page-calc .pad-std,
+      .keypad-layout.is-page-calc .keypad-divider {
+        display: none;
+      }
+      .keypad-layout.is-page-trig #keypadPageTrig,
+      .keypad-layout.is-page-calc #keypadPageCalc {
+        display: grid;
+      }
+      .keypad-page-bar {
+        display: flex;
+      }
+      .key { touch-action: manipulation; }
+      @media (max-width: 640px) {
+        .key { min-height: 48px; font-size: 15.5px; }
+        .key-sci { font-size: 13.5px; }
+        .sci-qchip { height: 32px; padding: 0 11px; font-size: 12.5px; }
+        .keypad-extra-page .key { min-height: 52px; font-size: 14.5px; }
+        .mem-btn { min-height: 36px; }
+      }
+
+      /* v1.5.0 — Natural Textbook Preview Enhancement */
+      .textbook-preview {
+        min-height: 22px;
+        padding: 3px 6px;
+        border-radius: 6px;
+        background: color-mix(in srgb, var(--bg-elevated) 70%, transparent);
+      }
+
+      /* v1.5.0 — Practice Quiz Modal */
+      .quiz-score-strip {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 8px 12px;
+        border-radius: 9px;
+        background: var(--bg-elevated);
+        border: 1px solid var(--border-subtle);
+        font-family: var(--font-mono);
+        font-size: 12px;
+      }
+      .quiz-q-card {
+        padding: 14px;
+        border-radius: 10px;
+        background: var(--bg-elevated);
+        border: 1px solid var(--border-strong);
+        font-size: 15.5px;
+        font-weight: 600;
+        color: var(--text-primary);
+        line-height: 1.45;
+      }
+      .quiz-opts {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      @media (max-width: 520px) {
+        .quiz-opts { grid-template-columns: 1fr; }
+      }
+      .quiz-opt {
+        min-height: 44px;
+        padding: 10px 12px;
+        border-radius: 9px;
+        border: 1px solid var(--border-strong);
+        background: var(--bg-chassis);
+        color: var(--text-primary);
+        font-size: 13.5px;
+        font-weight: 600;
+        cursor: pointer;
+        text-align: left;
+        transition: border-color 120ms ease, background 120ms ease;
+      }
+      .quiz-opt:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+      .quiz-opt.is-right { border-color: #16a34a; background: rgba(22, 163, 74, 0.16); color: #16a34a; }
+      .quiz-opt.is-wrong { border-color: #dc2626; background: rgba(220, 38, 38, 0.14); color: #dc2626; }
+      .quiz-explain {
+        padding: 10px 12px;
+        border-radius: 9px;
+        border: 1px solid var(--border-subtle);
+        background: var(--bg-chassis);
+        font-size: 12.5px;
+        line-height: 1.5;
+        color: var(--text-secondary);
+        display: none;
+      }
+      .quiz-explain.show { display: block; }
     </style>
   </head>
   <body>
@@ -3762,6 +4402,21 @@
           <button
             type="button"
             class="icon-btn"
+            id="quizOpenBtn"
+            aria-label="Open Trig and Calculus Practice Quiz"
+            title="Practice Quiz (Trig & Calculus)"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3" />
+              <line x1="12" y1="17" x2="12.01" y2="17" />
+            </svg>
+            <span class="icon-btn-text-hide">Quiz</span>
+          </button>
+
+          <button
+            type="button"
+            class="icon-btn"
             id="splitToggleBtn"
             aria-pressed="false"
             aria-label="Toggle split-screen dual tool view"
@@ -3805,12 +4460,12 @@
           </button>
 
           <a
-            href="/SciCal-KH.apk?v=1.3.0"
+            href="/SciCal-KH.apk?v=1.5.2"
             download="SciCal-KH.apk"
             class="icon-btn"
             id="downloadApkLink"
-            aria-label="Download SciCal-KH Android APK v1.3.0"
-            title="Download SciCal-KH signed Android APK (v1.3.0, offline)"
+            aria-label="Download SciCal-KH Android APK v1.5.2"
+            title="Download SciCal-KH signed Android APK (v1.5.2, offline)"
             style="text-decoration:none;"
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -3872,31 +4527,55 @@
         </div>
       </header>
 
+      <div class="mode-list-backdrop" id="modeListBackdrop"></div>
       <div class="mode-bar-wrap">
-        <nav class="mode-bar" id="modeBar" role="tablist" aria-label="Calculator modes (right-click a tab to pin)">
-          <button type="button" class="mode-tab" role="tab" data-mode="sci" aria-selected="true"><span class="mode-tab-dot"></span>Scientific</button>
-          <button type="button" class="mode-tab" role="tab" data-mode="graph" aria-selected="false"><span class="mode-tab-dot"></span>Graph</button>
-          <button type="button" class="mode-tab" role="tab" data-mode="solver" aria-selected="false"><span class="mode-tab-dot"></span>Calculus &amp; Solver</button>
-          <button type="button" class="mode-tab" role="tab" data-mode="integral" aria-selected="false"><span class="mode-tab-dot"></span>Integral Studio</button>
-          <button type="button" class="mode-tab" role="tab" data-mode="stats" aria-selected="false"><span class="mode-tab-dot"></span>Stats</button>
-          <button type="button" class="mode-tab" role="tab" data-mode="matrix" aria-selected="false"><span class="mode-tab-dot"></span>Matrix</button>
-          <button type="button" class="mode-tab" role="tab" data-mode="conv" aria-selected="false"><span class="mode-tab-dot"></span>Converter</button>
-          <button type="button" class="mode-tab" role="tab" data-mode="finance" aria-selected="false"><span class="mode-tab-dot"></span>Finance</button>
-          <button type="button" class="mode-tab" role="tab" data-mode="complex" data-extra="1" aria-selected="false"><span class="mode-tab-dot"></span>Complex</button>
-          <button type="button" class="mode-tab" role="tab" data-mode="basen" data-extra="1" aria-selected="false"><span class="mode-tab-dot"></span>Base-N</button>
-          <button type="button" class="mode-tab" role="tab" data-mode="vectors" data-extra="1" aria-selected="false"><span class="mode-tab-dot"></span>Vectors</button>
-          <button type="button" class="mode-tab" role="tab" data-mode="numtheory" data-extra="1" aria-selected="false"><span class="mode-tab-dot"></span>Number Theory</button>
-          <button type="button" class="mode-tab" role="tab" data-mode="circuits" data-extra="1" aria-selected="false"><span class="mode-tab-dot"></span>Circuits</button>
-          <button type="button" class="mode-tab" role="tab" data-mode="quick" data-extra="1" aria-selected="false"><span class="mode-tab-dot"></span>Quick Calc</button>
-          <button type="button" class="mode-tab" role="tab" data-mode="date" data-extra="1" aria-selected="false"><span class="mode-tab-dot"></span>Date</button>
-          <button type="button" class="mode-tab" role="tab" data-mode="ode" aria-selected="false"><span class="mode-tab-dot"></span>ODE Lab</button>
-          <button type="button" class="mode-tab" role="tab" data-mode="fourier" aria-selected="false"><span class="mode-tab-dot"></span>Fourier</button>
-          <button type="button" class="mode-tab" role="tab" data-mode="scilab" data-extra="1" aria-selected="false"><span class="mode-tab-dot"></span>Chem &amp; Physics</button>
-          <button type="button" class="mode-tab" role="tab" data-mode="bayes" data-extra="1" aria-selected="false"><span class="mode-tab-dot"></span>Bayes Tree</button>
-        </nav>
+        <button type="button" class="mode-list-trigger" id="modeListToggleBtn" aria-expanded="false" aria-controls="modeListPanel" aria-haspopup="listbox">
+          <span class="mode-trigger-dot" id="modeTriggerDot"></span>
+          <span class="mode-trigger-label" id="modeTriggerLabel">Scientific</span>
+          <span class="mode-trigger-count">All 19 modes</span>
+          <svg class="mode-trigger-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+        <div class="mode-list-panel" id="modeListPanel" role="dialog" aria-label="Select calculator mode">
+          <div class="mode-list-head">
+            <input type="text" class="mode-list-filter" id="modeListFilter" placeholder="Filter all 19 modes..." aria-label="Filter calculator modes" autocomplete="off" spellcheck="false" />
+            <button type="button" class="mode-pin-btn" id="modePinActiveBtn" title="Pin or unpin current mode as a favorite">☆ Pin</button>
+            <button type="button" class="mode-list-close" id="modeListCloseBtn" aria-label="Close mode list">×</button>
+          </div>
+          <div class="mode-fav-strip" id="modeFavStrip" aria-label="Pinned favorite modes"></div>
+          <nav class="mode-bar" id="modeBar" role="tablist" aria-label="Calculator modes (right-click a mode to pin)">
+            <button type="button" class="mode-tab" role="tab" data-mode="sci" aria-selected="true"><span class="mode-tab-dot"></span>Scientific</button>
+            <button type="button" class="mode-tab" role="tab" data-mode="graph" aria-selected="false"><span class="mode-tab-dot"></span>Graph</button>
+            <button type="button" class="mode-tab" role="tab" data-mode="solver" aria-selected="false"><span class="mode-tab-dot"></span>Calculus &amp; Solver</button>
+            <button type="button" class="mode-tab" role="tab" data-mode="integral" aria-selected="false"><span class="mode-tab-dot"></span>Integral Studio</button>
+            <button type="button" class="mode-tab" role="tab" data-mode="stats" aria-selected="false"><span class="mode-tab-dot"></span>Stats</button>
+            <button type="button" class="mode-tab" role="tab" data-mode="matrix" aria-selected="false"><span class="mode-tab-dot"></span>Matrix</button>
+            <button type="button" class="mode-tab" role="tab" data-mode="conv" aria-selected="false"><span class="mode-tab-dot"></span>Converter</button>
+            <button type="button" class="mode-tab" role="tab" data-mode="finance" aria-selected="false"><span class="mode-tab-dot"></span>Finance</button>
+            <button type="button" class="mode-tab" role="tab" data-mode="complex" data-extra="1" aria-selected="false"><span class="mode-tab-dot"></span>Complex</button>
+            <button type="button" class="mode-tab" role="tab" data-mode="basen" data-extra="1" aria-selected="false"><span class="mode-tab-dot"></span>Base-N</button>
+            <button type="button" class="mode-tab" role="tab" data-mode="vectors" data-extra="1" aria-selected="false"><span class="mode-tab-dot"></span>Vectors</button>
+            <button type="button" class="mode-tab" role="tab" data-mode="numtheory" data-extra="1" aria-selected="false"><span class="mode-tab-dot"></span>Number Theory</button>
+            <button type="button" class="mode-tab" role="tab" data-mode="circuits" data-extra="1" aria-selected="false"><span class="mode-tab-dot"></span>Circuits</button>
+            <button type="button" class="mode-tab" role="tab" data-mode="quick" data-extra="1" aria-selected="false"><span class="mode-tab-dot"></span>Quick Calc</button>
+            <button type="button" class="mode-tab" role="tab" data-mode="date" data-extra="1" aria-selected="false"><span class="mode-tab-dot"></span>Date</button>
+            <button type="button" class="mode-tab" role="tab" data-mode="ode" aria-selected="false"><span class="mode-tab-dot"></span>ODE Lab</button>
+            <button type="button" class="mode-tab" role="tab" data-mode="fourier" aria-selected="false"><span class="mode-tab-dot"></span>Fourier</button>
+            <button type="button" class="mode-tab" role="tab" data-mode="scilab" data-extra="1" aria-selected="false"><span class="mode-tab-dot"></span>Chem &amp; Physics</button>
+            <button type="button" class="mode-tab" role="tab" data-mode="bayes" data-extra="1" aria-selected="false"><span class="mode-tab-dot"></span>Bayes Tree</button>
+          </nav>
+        </div>
         <div style="display:flex;gap:6px;flex-shrink:0;">
+          <button type="button" class="mode-more-btn mode-find-btn" id="modeSearchBtn" title="Search all 19 modes (Ctrl+K)" aria-label="Search all modes">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+            </svg>
+            Find
+          </button>
           <button type="button" class="mode-more-btn" id="manageTabsBtn" title="Reorder, pin, or hide mode tabs">Tabs</button>
-          <button type="button" class="mode-more-btn" id="modeMoreBtn" aria-expanded="true" title="Collapse or expand secondary mode tabs">Compact Bar</button>
+          <button type="button" class="mode-more-btn" id="modeMoreBtn" aria-expanded="false" style="display:none;" aria-hidden="true">Compact Bar</button>
         </div>
       </div>
 
@@ -4063,6 +4742,22 @@
             </div>
           </div>
 
+          <!-- One-Tap Trig Power & Calculus Quick Bar -->
+          <div class="sci-quick-bar" id="sciQuickBar" role="group" aria-label="Quick trig powers and calculus shortcuts">
+            <button type="button" class="sci-qchip" data-qinsert="sin(" data-qwrap="^2">sin²</button>
+            <button type="button" class="sci-qchip" data-qinsert="sin(" data-qwrap="^3">sin³</button>
+            <button type="button" class="sci-qchip" data-qinsert="sin(" data-qwrap="^4">sin⁴</button>
+            <button type="button" class="sci-qchip" data-qinsert="cos(" data-qwrap="^2">cos²</button>
+            <button type="button" class="sci-qchip" data-qinsert="cos(" data-qwrap="^4">cos⁴</button>
+            <button type="button" class="sci-qchip" data-qinsert="tan(" data-qwrap="^2">tan²</button>
+            <button type="button" class="sci-qchip" data-qinsert="√(">√</button>
+            <button type="button" class="sci-qchip" data-qinsert="π">π</button>
+            <button type="button" class="sci-qchip" data-qinsert="e^(">eˣ</button>
+            <button type="button" class="sci-qchip is-jump" data-qjump="integral" title="Open Integral Studio">∫ dx</button>
+            <button type="button" class="sci-qchip is-jump" data-qjump="deriv" title="Open Symbolic Derivative">d/dx</button>
+            <button type="button" class="sci-qchip is-jump" data-qjump="limits" title="Open Limits & L'Hôpital">lim</button>
+          </div>
+
           <!-- 2nd / Memory / STO Bar -->
           <div class="memory-bar" role="group" aria-label="Mode and memory controls">
             <button type="button" class="mem-btn mode-toggle" id="btn2nd" aria-pressed="false" aria-label="Toggle second functions">2nd</button>
@@ -4074,8 +4769,18 @@
             <button type="button" class="mem-btn mode-toggle" id="btnSTO" aria-label="Store value in variable">STO</button>
           </div>
 
+          <!-- Swipeable Keypad Page Bar -->
+          <div class="keypad-page-bar" role="group" aria-label="Keypad pages (swipe left or right)">
+            <div class="keypad-page-tabs" role="tablist">
+              <button type="button" class="keypad-page-tab" role="tab" data-kpage="main" aria-selected="true">Main</button>
+              <button type="button" class="keypad-page-tab" role="tab" data-kpage="trig" aria-selected="false">Trig &amp; Powers</button>
+              <button type="button" class="keypad-page-tab" role="tab" data-kpage="calc" aria-selected="false">Calc &amp; Const</button>
+            </div>
+            <button type="button" class="haptic-pill" id="hapticToggleBtn" aria-pressed="true" title="Toggle vibration feedback on keypress">Haptics</button>
+          </div>
+
           <!-- Main Split Grid: Scientific Pad (5 cols) | Standard Pad (4 cols) -->
-          <div class="keypad-layout">
+          <div class="keypad-layout" id="keypadLayout">
             <div class="pad-sci" role="group" aria-label="Scientific functions">
               <!-- Row 1 -->
               <button type="button" class="key key-sci has-sub" data-shift-slot="sin" data-action="fn" data-value="sin(" data-key-hint="s" aria-label="Sine"><span class="key-sub">sinh</span><span class="key-main">sin</span></button>
@@ -4145,6 +4850,54 @@
               <button type="button" class="key key-num" data-action="num" data-value="0" data-key-hint="0">0</button>
               <button type="button" class="key key-num" data-action="dot" data-key-hint="." aria-label="Decimal point">.</button>
               <button type="button" class="key key-eq" data-action="eq" data-key-hint="Enter" aria-label="Equals">=</button>
+            </div>
+
+            <!-- Swipe Page 2: Trig & Powers -->
+            <div class="keypad-extra-page" id="keypadPageTrig" role="group" aria-label="Trig powers and hyperbolic functions">
+              <button type="button" class="key key-sci" data-qinsert="sin(" data-qwrap="^2">sin²(x)</button>
+              <button type="button" class="key key-sci" data-qinsert="sin(" data-qwrap="^3">sin³(x)</button>
+              <button type="button" class="key key-sci" data-qinsert="sin(" data-qwrap="^4">sin⁴(x)</button>
+              <button type="button" class="key key-sci" data-qinsert="sin(" data-qwrap="^5">sin⁵(x)</button>
+              <button type="button" class="key key-sci" data-qinsert="cos(" data-qwrap="^2">cos²(x)</button>
+              <button type="button" class="key key-sci" data-qinsert="cos(" data-qwrap="^3">cos³(x)</button>
+              <button type="button" class="key key-sci" data-qinsert="cos(" data-qwrap="^4">cos⁴(x)</button>
+              <button type="button" class="key key-sci" data-qinsert="tan(" data-qwrap="^2">tan²(x)</button>
+              <button type="button" class="key key-sci" data-qinsert="tan(" data-qwrap="^3">tan³(x)</button>
+              <button type="button" class="key key-sci" data-qinsert="1/cos(">sec</button>
+              <button type="button" class="key key-sci" data-qinsert="1/sin(">csc</button>
+              <button type="button" class="key key-sci" data-qinsert="1/tan(">cot</button>
+              <button type="button" class="key key-sci" data-action="fn" data-value="sinh(">sinh</button>
+              <button type="button" class="key key-sci" data-action="fn" data-value="cosh(">cosh</button>
+              <button type="button" class="key key-sci" data-action="fn" data-value="tanh(">tanh</button>
+              <button type="button" class="key key-sci" data-action="fn" data-value="abs(">|x|</button>
+              <button type="button" class="key key-clear" data-action="ac">AC</button>
+              <button type="button" class="key key-util" data-action="del">DEL</button>
+              <button type="button" class="key key-sci" data-qinsert="π">π</button>
+              <button type="button" class="key key-eq" data-action="eq">=</button>
+            </div>
+
+            <!-- Swipe Page 3: Calculus & Constants -->
+            <div class="keypad-extra-page" id="keypadPageCalc" role="group" aria-label="Calculus shortcuts and math constants">
+              <button type="button" class="key key-op" data-qjump="integral">∫ f(x)dx</button>
+              <button type="button" class="key key-op" data-qjump="limits">lim / L'H</button>
+              <button type="button" class="key key-op" data-qjump="double">∬ &amp; Polar</button>
+              <button type="button" class="key key-op" data-qjump="deriv">d/dx Steps</button>
+              <button type="button" class="key key-sci" data-qinsert="π">π</button>
+              <button type="button" class="key key-sci" data-qinsert="e">e</button>
+              <button type="button" class="key key-sci" data-qinsert="1.6180339887">φ (Golden)</button>
+              <button type="button" class="key key-sci" data-qinsert="2*π">2π</button>
+              <button type="button" class="key key-sci" data-qinsert="√(">√(</button>
+              <button type="button" class="key key-sci" data-qinsert="∛(">∛(</button>
+              <button type="button" class="key key-sci" data-qinsert="log(">log₁₀</button>
+              <button type="button" class="key key-sci" data-qinsert="ln(">ln</button>
+              <button type="button" class="key key-sci" data-action="op" data-value="mod">mod</button>
+              <button type="button" class="key key-sci" data-action="postfix" data-value="!">n!</button>
+              <button type="button" class="key key-sci" data-action="ans">ANS</button>
+              <button type="button" class="key key-op" data-qjump="quiz">Quiz</button>
+              <button type="button" class="key key-clear" data-action="ac">AC</button>
+              <button type="button" class="key key-util" data-action="del">DEL</button>
+              <button type="button" class="key key-op" data-qjump="graph">Graph</button>
+              <button type="button" class="key key-eq" data-action="eq">=</button>
             </div>
           </div>
 
@@ -4282,7 +5035,7 @@
                     </div>
                     <div class="desmos-expr-main">
                       <div class="desmos-input-line">
-                        <input type="text" class="tool-input" id="cExpr2" value="" placeholder="Try a*sin(b*x), y < cos(x), or x = 2" aria-label="Expression 3" autocomplete="off" spellcheck="false" />
+                        <input type="text" class="tool-input" id="cExpr2" value="" placeholder="x^2+y^2=9, {x<0:-x, x^2}, sin(x){0<=x<=2π}" aria-label="Expression 3" autocomplete="off" spellcheck="false" />
                       </div>
                       <div class="desmos-expr-sub">
                         <span class="desmos-expr-preview" id="cPrev2"></span>
@@ -4394,6 +5147,13 @@
                     <button type="button" class="desmos-kp-btn is-fn" data-dkp="min(" title="Minimum min(a, b, ...)">min</button>
                     <button type="button" class="desmos-kp-btn is-fn" data-dkp="max(" title="Maximum max(a, b, ...)">max</button>
                     <button type="button" class="desmos-kp-btn is-fn" data-dkp="exp(" title="Exponential eˣ">exp</button>
+
+                    <button type="button" class="desmos-kp-btn" data-dkp="{" title="Piecewise or domain restriction">{</button>
+                    <button type="button" class="desmos-kp-btn" data-dkp="}" title="Close piecewise / domain">}</button>
+                    <button type="button" class="desmos-kp-btn" data-dkp=": " title="Piecewise branch colon">:</button>
+                    <button type="button" class="desmos-kp-btn is-fn" data-dkp="gcd(" title="Greatest common divisor">gcd</button>
+                    <button type="button" class="desmos-kp-btn is-fn" data-dkp="lcm(" title="Least common multiple">lcm</button>
+                    <button type="button" class="desmos-kp-btn is-fn" data-dkp="logb(" title="Log base b: logb(x, b)">logb</button>
                   </div>
                 </div>
 
@@ -4411,6 +5171,10 @@
                     <button type="button" class="tool-btn" style="height:29px;font-size:11.5px;" data-graph-preset="frac(x)|x - floor(x)|">Sawtooth</button>
                     <button type="button" class="tool-btn" style="height:29px;font-size:11.5px;" data-graph-preset="sgn(x)|step(x) + 1.5|">Sign &amp; Step</button>
                     <button type="button" class="tool-btn" style="height:29px;font-size:11.5px;" data-graph-preset="mod(abs(x), 3)|abs(x) - 2|">|x| mod 3</button>
+                    <button type="button" class="tool-btn" style="height:29px;font-size:11.5px;" data-graph-preset="x^2 + y^2 = 9|x^2/16 + y^2/4 = 1|">Circle &amp; Ellipse</button>
+                    <button type="button" class="tool-btn" style="height:29px;font-size:11.5px;" data-graph-preset="(x^2 + y^2 - 1)^3 = x^2 * y^3||">Heart</button>
+                    <button type="button" class="tool-btn" style="height:29px;font-size:11.5px;" data-graph-preset="{x < 0: -x, x >= 0: x^2/2}|sin(x) {0 <= x <= 2*pi}|">Piecewise</button>
+                    <button type="button" class="tool-btn" style="height:29px;font-size:11.5px;" data-graph-preset="y^2 = x^3 - x|x^2 - y^2 = 4|">Elliptic &amp; Hyp.</button>
                   </div>
                 </div>
 
@@ -4445,9 +5209,23 @@
                   <div class="tbl-scroll" style="max-height:130px;"><table class="data-tbl" id="graphValTable"></table></div>
                 </div>
 
+                <div class="desmos-drawer-body" id="desmosDrawerSaved">
+                  <div class="desmos-share-row">
+                    <input type="text" class="tool-input" id="savedGraphName" placeholder="Preset name (e.g. Unit Circle)" aria-label="Saved graph name" style="height:28px;font-size:12px;flex:1;" />
+                    <button type="button" class="mini-btn" id="saveGraphBtn" style="height:28px;padding:0 10px;">Save</button>
+                  </div>
+                  <div class="desmos-saved-list" id="savedGraphsList"></div>
+                  <div class="desmos-share-row">
+                    <input type="text" class="tool-input" id="shareCodeInput" placeholder="Paste share code to import" aria-label="Graph share code" style="height:28px;font-size:11px;flex:1;font-family:var(--font-mono);" />
+                    <button type="button" class="mini-btn" id="copyShareCodeBtn" style="height:28px;" title="Copy offline share code">Copy</button>
+                    <button type="button" class="mini-btn" id="importShareCodeBtn" style="height:28px;" title="Load graph from share code">Load</button>
+                  </div>
+                </div>
+
                 <div class="desmos-drawer-tabs">
                   <button type="button" class="desmos-drawer-tab" data-ddrawer="desmosDrawerKeypad" aria-expanded="false">⌨ Keys</button>
                   <button type="button" class="desmos-drawer-tab" data-ddrawer="desmosDrawerPresets" aria-expanded="false">Examples</button>
+                  <button type="button" class="desmos-drawer-tab" data-ddrawer="desmosDrawerSaved" aria-expanded="false">Saved</button>
                   <button type="button" class="desmos-drawer-tab" data-ddrawer="desmosDrawerShade" aria-expanded="false">∫ Area</button>
                   <button type="button" class="desmos-drawer-tab" data-ddrawer="desmosDrawerTable" aria-expanded="false">Table</button>
                 </div>
@@ -4491,6 +5269,9 @@
                   <label class="desmos-check"><input type="checkbox" id="dOptMinor" checked /> Minor Grid</label>
                   <label class="desmos-check"><input type="checkbox" id="dOptNums" checked /> Axis Numbers</label>
                   <label class="desmos-check"><input type="checkbox" id="dOptArrows" checked /> Arrows</label>
+                  <label class="desmos-check"><input type="checkbox" id="dOptPiAxis" /> π Axis</label>
+                  <label class="desmos-check"><input type="checkbox" id="dOptDeriv" /> f'(x) Overlay</label>
+                  <label class="desmos-check"><input type="checkbox" id="dOptTangent" /> Tangent Line</label>
                 </div>
                 <div class="desmos-axis-row">
                   <span>x</span>
@@ -4522,6 +5303,24 @@
                 <div class="desmos-set-actions">
                   <button type="button" class="tool-btn" id="graphMarkersBtn" aria-pressed="true" title="Toggle root, extrema, and intersection points">Points</button>
                   <button type="button" class="tool-btn primary" id="graphExportPngBtn">Export PNG</button>
+                </div>
+              </div>
+
+              <!-- Per-expression color & line style popover -->
+              <div class="desmos-style-popover" id="desmosStylePopover" role="dialog" aria-label="Expression style">
+                <div class="desmos-color-grid" id="desmosColorGrid"></div>
+                <div class="desmos-custom-color-row">
+                  <label for="desmosCustomColor">Custom color</label>
+                  <input type="color" id="desmosCustomColor" value="#c74440" />
+                </div>
+                <div class="desmos-style-seg">
+                  <button type="button" class="mini-btn" data-style-pick="solid" aria-pressed="true">Solid</button>
+                  <button type="button" class="mini-btn" data-style-pick="dashed" aria-pressed="false">Dash</button>
+                  <button type="button" class="mini-btn" data-style-pick="dotted" aria-pressed="false">Dot</button>
+                </div>
+                <div class="desmos-share-row">
+                  <button type="button" class="mini-btn" id="desmosStyleToggleVis" style="flex:1;">Hide</button>
+                  <button type="button" class="mini-btn" id="desmosStyleResetColor" style="flex:1;">Auto Color</button>
                 </div>
               </div>
 
@@ -5213,6 +6012,8 @@
                 <button type="button" class="lab-subtab" data-int-tab="taylor" aria-pressed="false">Taylor Series</button>
                 <button type="button" class="lab-subtab" data-int-tab="solid" aria-pressed="false">3D Revolution</button>
                 <button type="button" class="lab-subtab" data-int-tab="arc" aria-pressed="false">Arc &amp; Improper</button>
+                <button type="button" class="lab-subtab" data-int-tab="limits" aria-pressed="false">Limits &amp; L&apos;Hôpital</button>
+                <button type="button" class="lab-subtab" data-int-tab="double" aria-pressed="false">Double &amp; Polar</button>
               </div>
               <button type="button" class="tool-btn" id="intSendCalcBtn">Send F(x) to Calc</button>
               <button type="button" class="tool-btn primary" id="intSendGraphBtn">Plot in Grapher</button>
@@ -5245,7 +6046,7 @@
             <div class="int-verify" id="intVerifyOut">Waiting for integration…</div>
           </div>
 
-          <div class="tool-grid-2" style="grid-template-columns:1.55fr 1fr;align-items:start;">
+          <div style="display:flex;flex-direction:column;gap:12px;">
             <div class="tool-card">
               <div class="tool-row" style="justify-content:space-between;flex-wrap:wrap;">
                 <div class="int-legend">
@@ -5402,6 +6203,79 @@
               </div>
             </div>
           </div>
+
+          <!-- Sub-lab: Symbolic Limits & L'Hôpital Step Solver -->
+          <div class="lab-pane" id="intPaneLimits">
+            <div class="tool-card">
+              <div class="tool-row" style="flex-wrap:wrap;">
+                <span class="tool-label" style="font-size:15px;">lim</span>
+                <span class="tool-label">x →</span>
+                <input type="text" class="tool-input" id="limPoint" value="0" style="width:82px;" aria-label="Limit target point a" placeholder="0, inf, -inf" />
+                <input type="text" class="tool-input" id="limExpr" value="sin(x)/x" style="flex:1;min-width:190px;" aria-label="Limit expression f(x)" placeholder="e.g. sin(x)/x, (1-cos(x))/x^2, (x^2-4)/(x-2)" />
+                <button type="button" class="tool-btn primary" id="limSolveBtn">Evaluate Limit</button>
+              </div>
+              <div class="tool-row" style="flex-wrap:wrap;">
+                <button type="button" class="mini-btn" data-lim-preset="sin(x)/x|0">sin(x)/x</button>
+                <button type="button" class="mini-btn" data-lim-preset="(1-cos(x))/x^2|0">(1−cos x)/x²</button>
+                <button type="button" class="mini-btn" data-lim-preset="(e^x-1)/x|0">(eˣ−1)/x</button>
+                <button type="button" class="mini-btn" data-lim-preset="ln(1+x)/x|0">ln(1+x)/x</button>
+                <button type="button" class="mini-btn" data-lim-preset="(x^2-4)/(x-2)|2">(x²−4)/(x−2)</button>
+                <button type="button" class="mini-btn" data-lim-preset="(3*x^2+1)/(x^2+5)|inf">x→∞ Rational</button>
+              </div>
+              <div class="tool-result" id="limResultOut">—</div>
+            </div>
+            <div class="tool-grid-2">
+              <div class="tool-card">
+                <div class="tool-label">Step-by-Step Limit &amp; L&apos;Hôpital Derivation</div>
+                <div class="step-list" id="limStepsList"></div>
+              </div>
+              <div class="tool-card">
+                <div class="tool-label">Two-Sided Numerical Table (x→a⁻ / x→a⁺)</div>
+                <table class="gtab" id="limTable"><thead><tr><th>Side</th><th>x</th><th>f(x)</th></tr></thead><tbody></tbody></table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-lab: Double Integrals & Polar Area Visuals -->
+          <div class="lab-pane" id="intPaneDouble">
+            <div class="tool-grid-2">
+              <div class="tool-card">
+                <div class="tool-label">Double Integral  ∬ f(x, y) dy dx</div>
+                <input type="text" class="tool-input" id="dblExpr" value="x^2 + y^2" placeholder="f(x, y)" aria-label="Double integral integrand f(x,y)" />
+                <div class="tool-grid-2" style="gap:8px;">
+                  <div><label class="tool-label" for="dblAx">x min</label><input type="number" step="any" class="tool-input" id="dblAx" value="-2" style="width:100%;" /></div>
+                  <div><label class="tool-label" for="dblBx">x max</label><input type="number" step="any" class="tool-input" id="dblBx" value="2" style="width:100%;" /></div>
+                  <div><label class="tool-label" for="dblCy">y min</label><input type="number" step="any" class="tool-input" id="dblCy" value="-2" style="width:100%;" /></div>
+                  <div><label class="tool-label" for="dblDy">y max</label><input type="number" step="any" class="tool-input" id="dblDy" value="2" style="width:100%;" /></div>
+                </div>
+                <div class="tool-row" style="flex-wrap:wrap;">
+                  <button type="button" class="mini-btn" data-dbl-preset="x^2 + y^2">x²+y²</button>
+                  <button type="button" class="mini-btn" data-dbl-preset="sin(x)*cos(y)">sin(x)cos(y)</button>
+                  <button type="button" class="mini-btn" data-dbl-preset="x*y">x·y</button>
+                  <button type="button" class="tool-btn primary" id="dblComputeBtn">Compute ∬</button>
+                </div>
+                <canvas class="stem-canvas sm" id="dblCanvas" style="margin-top:6px;"></canvas>
+                <div class="tool-result" id="dblResultOut">—</div>
+              </div>
+              <div class="tool-card">
+                <div class="tool-label">Polar Area  A = ½ ∫ r(t)² dt</div>
+                <input type="text" class="tool-input" id="polExpr" value="1 + cos(t)" placeholder="r(t) using variable t" aria-label="Polar radius r(t)" />
+                <div class="tool-grid-2" style="gap:8px;">
+                  <div><label class="tool-label" for="polT1">θ₁ (rad)</label><input type="number" step="any" class="tool-input" id="polT1" value="0" style="width:100%;" /></div>
+                  <div><label class="tool-label" for="polT2">θ₂ (rad)</label><input type="number" step="any" class="tool-input" id="polT2" value="6.2832" style="width:100%;" /></div>
+                </div>
+                <div class="tool-row" style="flex-wrap:wrap;">
+                  <button type="button" class="mini-btn" data-pol-preset="1 + cos(t)|0|6.2832">Cardioid</button>
+                  <button type="button" class="mini-btn" data-pol-preset="2*sin(3*t)|0|3.1416">3-Rose</button>
+                  <button type="button" class="mini-btn" data-pol-preset="2*cos(2*t)|0|6.2832">4-Rose</button>
+                  <button type="button" class="mini-btn" data-pol-preset="1 + 2*cos(t)|0|6.2832">Limaçon</button>
+                  <button type="button" class="tool-btn primary" id="polComputeBtn">Compute Area</button>
+                </div>
+                <canvas class="stem-canvas sm" id="polCanvas" style="margin-top:6px;"></canvas>
+                <div class="tool-result" id="polResultOut">—</div>
+              </div>
+            </div>
+          </div>
         </section>
 
         <!-- MODE: Differential Equations (ODE) Slope Field & RK4 Lab -->
@@ -5442,6 +6316,10 @@
               </div>
               <div class="tool-result" id="odeSummary">Click the field or drop initial point (0, 1).</div>
             </div>
+          </div>
+          <div class="tool-card">
+            <div class="tool-label">Symbolic ODE Classification &amp; Solution Steps</div>
+            <div class="step-list" id="odeStepsList"></div>
           </div>
         </section>
 
@@ -5717,6 +6595,33 @@
       <div class="tool-row">
         <button type="button" class="tool-btn primary" id="reportDownloadPngBtn">Download PNG Report</button>
         <button type="button" class="tool-btn" id="reportPrintPdfBtn">Print / Save as PDF</button>
+      </div>
+    </div>
+
+    <!-- v1.5.0 Practice Quiz Modal (Trig & Calculus) -->
+    <div class="aux-modal" id="quizModal" role="dialog" aria-modal="true" aria-label="Trig and Calculus Practice Quiz" style="max-width:540px;">
+      <div class="aux-modal-head">
+        <h3 class="aux-modal-title">Trig &amp; Calculus Practice Quiz</h3>
+        <button type="button" class="mini-btn" data-close-aux>Close</button>
+      </div>
+      <div class="tool-row" style="flex-wrap:wrap;">
+        <button type="button" class="mini-btn is-primary" data-quiz-topic="all">All Topics</button>
+        <button type="button" class="mini-btn" data-quiz-topic="trig">Trig Powers</button>
+        <button type="button" class="mini-btn" data-quiz-topic="int">Integrals</button>
+        <button type="button" class="mini-btn" data-quiz-topic="deriv">Derivatives</button>
+        <button type="button" class="mini-btn" data-quiz-topic="limit">Limits</button>
+      </div>
+      <div class="quiz-score-strip">
+        <span id="quizScoreText">Score: 0 / 0</span>
+        <span id="quizStreakText">Streak: 0</span>
+        <span id="quizBestText">Best: 0</span>
+      </div>
+      <div class="quiz-q-card" id="quizQuestion">Press Next Question to begin!</div>
+      <div class="quiz-opts" id="quizOptions"></div>
+      <div class="quiz-explain" id="quizExplain"></div>
+      <div class="tool-row" style="justify-content:space-between;">
+        <button type="button" class="tool-btn" id="quizResetStatsBtn">Reset Stats</button>
+        <button type="button" class="tool-btn primary" id="quizNextBtn">Next Question →</button>
       </div>
     </div>
 
@@ -6941,15 +7846,18 @@
         /* ===================================================================
            Render Functions
            =================================================================== */
+        const THEME_ORDER = ["light", "dark", "amoled", "solarized", "emerald", "midnight"];
+        const THEME_LABELS = { light: "Light", dark: "Dark", amoled: "AMOLED Black", solarized: "Solarized", emerald: "Emerald Night", midnight: "Midnight" };
         function applyTheme() {
+          if (!THEME_ORDER.includes(state.theme)) state.theme = "light";
           document.documentElement.setAttribute("data-theme", state.theme);
-          const isDark = state.theme === "dark";
+          const isDark = state.theme !== "light";
           el.themeIconSun.style.display = isDark ? "block" : "none";
           el.themeIconMoon.style.display = isDark ? "none" : "block";
-          el.themeToggleBtn.setAttribute(
-            "aria-label",
-            isDark ? "Switch to light mode" : "Switch to dark mode"
-          );
+          const nextIdx = (THEME_ORDER.indexOf(state.theme) + 1) % THEME_ORDER.length;
+          const nextLabel = THEME_LABELS[THEME_ORDER[nextIdx]];
+          el.themeToggleBtn.setAttribute("aria-label", "Switch theme to " + nextLabel);
+          el.themeToggleBtn.setAttribute("title", "Theme: " + THEME_LABELS[state.theme] + " (click for " + nextLabel + ")");
         }
 
         function applyShiftState() {
@@ -8428,9 +9336,11 @@
         el.copyBtn.addEventListener("click", copyResult);
 
         el.themeToggleBtn.addEventListener("click", () => {
-          state.theme = state.theme === "dark" ? "light" : "dark";
+          const curIdx = THEME_ORDER.indexOf(state.theme);
+          state.theme = THEME_ORDER[(curIdx + 1) % THEME_ORDER.length];
           applyTheme();
           persist();
+          showToast("Theme: " + THEME_LABELS[state.theme]);
         });
 
         el.downloadHtmlBtn.addEventListener("click", downloadStandaloneHtml);
@@ -8697,22 +9607,29 @@
           const moreBtn = document.getElementById("modeMoreBtn");
           if (bar) {
             bar.classList.toggle("is-collapsed", Boolean(prefs.barCollapsed));
-            if (prefs.tabOrder.length > 0) {
-              const tabMap = new Map();
-              bar.querySelectorAll(".mode-tab").forEach((elTab) => tabMap.set(elTab.dataset.mode, elTab));
-              prefs.tabOrder.forEach((m) => { if (tabMap.has(m)) { bar.appendChild(tabMap.get(m)); tabMap.delete(m); } });
-              tabMap.forEach((elTab) => bar.appendChild(elTab));
-            }
+            const tabMap = new Map();
+            bar.querySelectorAll(".mode-tab").forEach((elTab) => tabMap.set(elTab.dataset.mode, elTab));
+            const ordered = [];
+            prefs.pinnedModes.forEach((m) => { if (tabMap.has(m) && !ordered.includes(m)) ordered.push(m); });
+            prefs.tabOrder.forEach((m) => { if (tabMap.has(m) && !ordered.includes(m)) ordered.push(m); });
+            tabMap.forEach((_, m) => { if (!ordered.includes(m)) ordered.push(m); });
+            ordered.forEach((m) => bar.appendChild(tabMap.get(m)));
           }
           if (moreBtn) {
             moreBtn.setAttribute("aria-expanded", String(!prefs.barCollapsed));
             moreBtn.textContent = prefs.barCollapsed ? "All Modes ▾" : "Compact Bar";
           }
+          let lastPinnedEl = null;
           document.querySelectorAll(".mode-tab").forEach((t) => {
-            t.classList.toggle("is-pinned", prefs.pinnedModes.includes(t.dataset.mode));
+            const isPin = prefs.pinnedModes.includes(t.dataset.mode);
+            t.classList.toggle("is-pinned", isPin);
+            t.classList.remove("is-last-pinned");
+            if (isPin) lastPinnedEl = t;
             const hidden = prefs.hiddenModes.includes(t.dataset.mode) && t.dataset.mode !== prefs.mode;
             t.classList.toggle("is-hidden-tab", hidden);
           });
+          if (lastPinnedEl) lastPinnedEl.classList.add("is-last-pinned");
+          if (typeof renderModeFavoritesUi === "function") renderModeFavoritesUi();
         }
         const savePrefs = () => {
           try { window.localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch { /* ignore */ }
@@ -8735,6 +9652,9 @@
 
         let audioCtx = null;
         function playKeyClick() {
+          if (prefs.haptics !== false && typeof navigator.vibrate === "function") {
+            try { navigator.vibrate(10); } catch { /* ignore */ }
+          }
           if (!prefs.sound) return;
           try {
             if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -8833,6 +9753,64 @@
           showToast("Sent " + formatNumber(num, "NORM") + " to calculator");
         }
 
+        // Collapsible All-Modes List View Controls
+        const modeListToggleBtn = document.getElementById("modeListToggleBtn");
+        const modeListPanel = document.getElementById("modeListPanel");
+        const modeListBackdrop = document.getElementById("modeListBackdrop");
+        const modeListFilter = document.getElementById("modeListFilter");
+        const modeListCloseBtn = document.getElementById("modeListCloseBtn");
+        const modeTriggerLabel = document.getElementById("modeTriggerLabel");
+        const modeTriggerDot = document.getElementById("modeTriggerDot");
+
+        function toggleModeList(forceOpen) {
+          if (!modeListPanel || !modeListToggleBtn) return;
+          const willOpen = typeof forceOpen === "boolean" ? forceOpen : !modeListPanel.classList.contains("is-open");
+          modeListPanel.classList.toggle("is-open", willOpen);
+          if (modeListBackdrop) modeListBackdrop.classList.toggle("is-open", willOpen);
+          modeListToggleBtn.setAttribute("aria-expanded", String(willOpen));
+          if (willOpen) {
+            if (modeListFilter) {
+              modeListFilter.value = "";
+              document.querySelectorAll("#modeBar .mode-tab").forEach((t) => t.classList.remove("is-filter-hidden"));
+            }
+          }
+        }
+
+        function syncModeTrigger(mode) {
+          const activeTab = document.querySelector('#modeBar .mode-tab[data-mode="' + mode + '"]');
+          if (!activeTab) return;
+          if (modeTriggerLabel) modeTriggerLabel.textContent = activeTab.textContent.trim();
+          if (modeTriggerDot) {
+            const dotColor = getComputedStyle(activeTab).getPropertyValue("--tc").trim()
+              || getComputedStyle(activeTab).getPropertyValue("--mc").trim()
+              || "var(--accent)";
+            modeTriggerDot.style.backgroundColor = dotColor;
+          }
+        }
+
+        if (modeListToggleBtn) {
+          modeListToggleBtn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            toggleModeList();
+          });
+        }
+        if (modeListBackdrop) modeListBackdrop.addEventListener("click", () => toggleModeList(false));
+        if (modeListCloseBtn) modeListCloseBtn.addEventListener("click", () => toggleModeList(false));
+        if (modeListFilter) {
+          modeListFilter.addEventListener("input", () => {
+            const q = modeListFilter.value.trim().toLowerCase();
+            document.querySelectorAll("#modeBar .mode-tab").forEach((t) => {
+              const name = (t.textContent || "").trim().toLowerCase();
+              t.classList.toggle("is-filter-hidden", Boolean(q) && !name.includes(q));
+            });
+          });
+        }
+        document.addEventListener("keydown", (ev) => {
+          if (ev.key === "Escape" && modeListPanel && modeListPanel.classList.contains("is-open")) {
+            toggleModeList(false);
+          }
+        });
+
         // Mode Switcher
         const calcSection = document.querySelector("section.calculator");
         function setMode(mode) {
@@ -8844,6 +9822,9 @@
             t.setAttribute("aria-selected", String(t.dataset.mode === mode));
           });
           applyUiPrefs();
+          syncModeTrigger(mode);
+          // Automatically hide the mode list view right after selecting a mode
+          toggleModeList(false);
           const isSci = mode === "sci";
           const ws = document.getElementById("mainWorkspace");
           const splitOn = ws && ws.classList.contains("is-split");
@@ -8882,6 +9863,7 @@
             applyUiPrefs();
           });
         });
+        syncModeTrigger(prefs.mode || "sci");
         const modeMoreBtn = document.getElementById("modeMoreBtn");
         if (modeMoreBtn) modeMoreBtn.addEventListener("click", () => {
           prefs.barCollapsed = !prefs.barCollapsed;
@@ -9015,9 +9997,15 @@
           showMinorGrid: true,
           showAxisNumbers: true,
           showArrows: true,
+          piAxis: false,
+          showDeriv: false,
+          showTangent: false,
+          tangentX: 0,
           vis: [true, true, true],
           styles: ["solid", "solid", "solid"],
           colors: [...DESMOS_PALETTE_LIGHT],
+          customColors: {}, // { [rowId]: "#rrggbb" }
+          styleTargetId: null,
           extraRows: [], // [{ id, expr, vis, style, colorIdx }]
           nextExtraId: 3,
           sliders: {},   // { a: { val: 1, min: -10, max: 10, step: 0.1, playing: false, dir: 1 } }
@@ -9033,18 +10021,28 @@
           pinchScale: null,
         };
 
+        const GRAPH_WS_KEY = "scicalkh_graph_workspace_v1";
+        const GRAPH_SAVED_KEY = "scicalkh_saved_graphs_v1";
+        const STYLE_PALETTE = ["#c74440", "#2d70b3", "#388c46", "#6042a6", "#fa7e19", "#0891b2", "#db2777", "#374151"];
+
         function getDesmosColor(idx) {
           const isDark = document.documentElement.getAttribute("data-theme") === "dark";
           const pal = isDark ? DESMOS_PALETTE_DARK : DESMOS_PALETTE_LIGHT;
           return pal[idx % pal.length];
         }
 
+        function getRowColor(id, colorIdx) {
+          if (graphState.customColors && graphState.customColors[id]) {
+            return graphState.customColors[id];
+          }
+          return getDesmosColor(colorIdx);
+        }
+
         function syncSwatchColors() {
           [0, 1, 2].forEach((i) => {
             const sw = document.getElementById("cVis" + i);
             if (sw) {
-              const col = getDesmosColor(i);
-              sw.style.setProperty("--swatch-color", col);
+              sw.style.setProperty("--swatch-color", getRowColor(i, i));
               sw.classList.toggle("is-off", !graphState.vis[i]);
               sw.classList.toggle("is-dashed", graphState.styles[i] === "dashed");
               sw.classList.toggle("is-dotted", graphState.styles[i] === "dotted");
@@ -9053,7 +10051,7 @@
           graphState.extraRows.forEach((row) => {
             const sw = document.getElementById("cVis" + row.id);
             if (sw) {
-              sw.style.setProperty("--swatch-color", getDesmosColor(row.colorIdx));
+              sw.style.setProperty("--swatch-color", getRowColor(row.id, row.colorIdx));
               sw.classList.toggle("is-off", !row.vis);
               sw.classList.toggle("is-dashed", row.style === "dashed");
               sw.classList.toggle("is-dotted", row.style === "dotted");
@@ -9087,17 +10085,126 @@
           return out;
         }
 
-        function evalGraphX(rawExpr, xVal) {
+        function splitTopLevel(str, delim) {
+          const parts = [];
+          let depth = 0, cur = "";
+          for (let i = 0; i < str.length; i++) {
+            const ch = str[i];
+            if (ch === "(" || ch === "{" || ch === "[") depth++;
+            else if (ch === ")" || ch === "}" || ch === "]") depth = Math.max(0, depth - 1);
+            if (ch === delim && depth === 0) {
+              parts.push(cur.trim());
+              cur = "";
+            } else {
+              cur += ch;
+            }
+          }
+          if (cur.trim() || parts.length > 0) parts.push(cur.trim());
+          return parts;
+        }
+
+        function evalGraphExprXY(rawExpr, xVal, yVal) {
           const cleaned = sanitizePastedText(stripEquationPrefix(rawExpr));
           if (!cleaned) return NaN;
           const sliderVars = getSliderVarMap();
-          const varsWithX = { ...state.variables, ...sliderVars, x: xVal };
+          const vars = { ...state.variables, ...sliderVars, x: xVal };
           const allConsts = [
             ...state.customConstants,
             ...Object.keys(sliderVars).map((k) => ({ name: k, numValue: sliderVars[k] })),
             { name: "x", numValue: xVal },
           ];
-          return evaluateExpression(autoCloseParens(cleaned), state.angleMode, state.lastAns, varsWithX, allConsts);
+          if (Number.isFinite(yVal)) {
+            vars.y = yVal;
+            allConsts.push({ name: "y", numValue: yVal });
+          }
+          return evaluateExpression(autoCloseParens(cleaned), state.angleMode, state.lastAns, vars, allConsts);
+        }
+
+        function evalCondition(condRaw, xVal, yVal) {
+          const s = String(condRaw || "").trim()
+            .replace(/≤/g, "<=").replace(/≥/g, ">=").replace(/≠/g, "!=")
+            .replace(/\band\b/gi, "&&").replace(/\bor\b/gi, "||");
+          if (!s) return true;
+          const orGroups = s.split("||");
+          for (let g = 0; g < orGroups.length; g++) {
+            const andParts = orGroups[g].split(/&&|,(?![^(]*\))/);
+            let allOk = true;
+            for (let p = 0; p < andParts.length; p++) {
+              const atom = andParts[p].trim();
+              if (!atom) continue;
+              const segs = [];
+              const ops = [];
+              const re = /(<=|>=|!=|==|<|>|=)/g;
+              let last = 0, m;
+              while ((m = re.exec(atom)) !== null) {
+                segs.push(atom.slice(last, m.index).trim());
+                ops.push(m[1]);
+                last = m.index + m[0].length;
+              }
+              segs.push(atom.slice(last).trim());
+              if (ops.length === 0) { allOk = false; break; }
+              let prevVal;
+              try { prevVal = evalGraphExprXY(segs[0], xVal, yVal); } catch { allOk = false; break; }
+              if (!Number.isFinite(prevVal)) { allOk = false; break; }
+              for (let k = 0; k < ops.length; k++) {
+                let nextVal;
+                try { nextVal = evalGraphExprXY(segs[k + 1], xVal, yVal); } catch { allOk = false; break; }
+                if (!Number.isFinite(nextVal)) { allOk = false; break; }
+                const op = ops[k];
+                const ok = op === "<" ? prevVal < nextVal
+                  : op === "<=" ? prevVal <= nextVal + 1e-12
+                  : op === ">" ? prevVal > nextVal
+                  : op === ">=" ? prevVal >= nextVal - 1e-12
+                  : op === "!=" ? Math.abs(prevVal - nextVal) > 1e-9
+                  : Math.abs(prevVal - nextVal) <= 1e-9;
+                if (!ok) { allOk = false; break; }
+                prevVal = nextVal;
+              }
+              if (!allOk) break;
+            }
+            if (allOk) return true;
+          }
+          return false;
+        }
+
+        function parsePiecewiseBlock(raw) {
+          const inner = raw.slice(1, -1).trim();
+          const items = splitTopLevel(inner, ",");
+          const branches = [];
+          for (let i = 0; i < items.length; i++) {
+            const it = items[i].trim();
+            if (!it) continue;
+            const colonIdx = it.indexOf(":");
+            if (colonIdx !== -1) {
+              branches.push({
+                cond: it.slice(0, colonIdx).trim(),
+                expr: it.slice(colonIdx + 1).trim(),
+              });
+            } else {
+              branches.push({ cond: null, expr: it });
+            }
+          }
+          return branches;
+        }
+
+        function evalGraphX(rawExpr, xVal) {
+          const s = String(rawExpr || "").trim();
+          if (!s) return NaN;
+          if (s.includes("{") || s.includes("}")) {
+            const p = parseGraphEntry(s);
+            if (p.domainCond && !evalCondition(p.domainCond, xVal, NaN)) return NaN;
+            if (p.branches && p.branches.length > 0) {
+              for (let i = 0; i < p.branches.length; i++) {
+                const br = p.branches[i];
+                if (!br.cond || evalCondition(br.cond, xVal, NaN)) {
+                  return evalGraphExprXY(br.expr, xVal, NaN);
+                }
+              }
+              return NaN;
+            }
+            return evalGraphExprXY(p.rhs || p.expr, xVal, NaN);
+          }
+          return evalGraphExprXY(s, xVal, NaN);
         }
 
         function evalGraphT(rawExpr, tVal) {
@@ -9125,23 +10232,92 @@
           return evaluateExpression(autoCloseParens(cleaned), state.angleMode, state.lastAns, vars, allConsts);
         }
 
-        // Parse Desmos-style expression: supports y=..., f(x)=..., y<..., y<=..., y>..., y>=..., x=c, x<c, bare expr
+        // Parse Desmos-style expression: supports y=..., f(x)=..., y<..., x=c,
+        // piecewise {x<0: -x, x^2}, domain restriction sin(x){0<=x<=2pi},
+        // and implicit equations/inequalities like x^2+y^2=9 or (x^2+y^2-1)^3=x^2*y^3
         function parseGraphEntry(raw) {
-          const s = (raw || "").trim().replace(/≤/g, "<=").replace(/≥/g, ">=");
-          if (!s) return { kind: "empty", expr: "" };
+          let s = (raw || "").trim().replace(/≤/g, "<=").replace(/≥/g, ">=");
+          if (!s) return { kind: "empty", expr: "", domainCond: null, branches: null };
+
+          // Extract trailing domain restriction {cond} (without ':')
+          let domainCond = null;
+          if (s.endsWith("}")) {
+            let depth = 0, openIdx = -1;
+            for (let i = s.length - 1; i >= 0; i--) {
+              if (s[i] === "}") depth++;
+              else if (s[i] === "{") {
+                depth--;
+                if (depth === 0) { openIdx = i; break; }
+              }
+            }
+            if (openIdx > 0) {
+              const inside = s.slice(openIdx + 1, -1);
+              if (!inside.includes(":")) {
+                domainCond = inside.trim();
+                s = s.slice(0, openIdx).trim();
+              }
+            }
+          }
+          if (!s) return { kind: "empty", expr: "", domainCond, branches: null };
+
+          // Pure vertical line / x inequality (only when no y variable present on rhs)
           const vxMatch = s.match(/^x\s*(<=|>=|<|>|=)\s*(.+)$/i);
-          if (vxMatch) {
-            return { kind: "vertical", op: vxMatch[1], rhs: vxMatch[2].trim(), expr: vxMatch[2].trim() };
+          if (vxMatch && !/\by\b/i.test(vxMatch[2])) {
+            return { kind: "vertical", op: vxMatch[1], rhs: vxMatch[2].trim(), expr: vxMatch[2].trim(), domainCond, branches: null };
           }
-          const yIneq = s.match(/^(?:y|[a-zA-Z]\w*\s*\(\s*x\s*\))\s*(<=|>=|<|>)\s*(.+)$/i);
-          if (yIneq) {
-            return { kind: "yineq", op: yIneq[1], rhs: yIneq[2].trim(), expr: yIneq[2].trim() };
+
+          // Top-level comparison/equation operator check (outside braces & parens)
+          let topOp = null, topOpIdx = -1;
+          let depth = 0;
+          for (let i = 0; i < s.length; i++) {
+            const ch = s[i];
+            if (ch === "(" || ch === "{" || ch === "[") depth++;
+            else if (ch === ")" || ch === "}" || ch === "]") depth = Math.max(0, depth - 1);
+            else if (depth === 0) {
+              const two = s.slice(i, i + 2);
+              if (two === "<=" || two === ">=") { topOp = two; topOpIdx = i; break; }
+              if (ch === "<" || ch === ">" || ch === "=") { topOp = ch; topOpIdx = i; break; }
+            }
           }
-          const yEq = s.match(/^(?:y|[a-zA-Z]\w*\s*\(\s*x\s*\))\s*=\s*(.+)$/i);
-          if (yEq) {
-            return { kind: "func", op: "=", rhs: yEq[1].trim(), expr: yEq[1].trim() };
+
+          if (topOp) {
+            const lhs = s.slice(0, topOpIdx).trim();
+            const rhs = s.slice(topOpIdx + topOp.length).trim();
+            const isSimpleY = /^(?:y|[a-zA-Z]\w*\s*\(\s*x\s*\))$/i.test(lhs);
+            const rhsHasY = /\by\b/i.test(rhs);
+            if (isSimpleY && !rhsHasY) {
+              const branches = (rhs.startsWith("{") && rhs.endsWith("}") && rhs.includes(":"))
+                ? parsePiecewiseBlock(rhs)
+                : null;
+              const fullExpr = domainCond ? rhs + " {" + domainCond + "}" : rhs;
+              if (topOp === "=") {
+                return { kind: branches ? "piecewise" : "func", op: "=", rhs, expr: fullExpr, domainCond, branches };
+              }
+              return { kind: "yineq", op: topOp, rhs, expr: fullExpr, domainCond, branches };
+            }
+            // Implicit equation or implicit inequality in x and y
+            const impExpr = "(" + lhs + ") - (" + rhs + ")";
+            return {
+              kind: topOp === "=" ? "implicit" : "impineq",
+              op: topOp,
+              lhs,
+              rhs,
+              expr: impExpr,
+              domainCond,
+              branches: null,
+            };
           }
-          return { kind: "func", op: "=", rhs: s, expr: s };
+
+          // Bare piecewise block {cond: expr, ...}
+          if (s.startsWith("{") && s.endsWith("}") && s.includes(":")) {
+            const branches = parsePiecewiseBlock(s);
+            const fullExpr = domainCond ? s + " {" + domainCond + "}" : s;
+            return { kind: "piecewise", op: "=", rhs: s, expr: fullExpr, domainCond, branches };
+          }
+
+          // Bare expression (with optional domainCond)
+          const fullExpr = domainCond ? s + " {" + domainCond + "}" : s;
+          return { kind: "func", op: "=", rhs: s, expr: fullExpr, domainCond, branches: null };
         }
 
         function prettyGraphText(raw) {
@@ -9161,7 +10337,7 @@
         }
 
         function isStepExpr(expr) {
-          return /(floor|ceil|trunc|round|frac|mod|sgn|sign|step|heaviside|int\(|⌊|⌈|%)/i.test(expr || "");
+          return /(floor|ceil|trunc|round|frac|mod|sgn|sign|step|heaviside|int\(|⌊|⌈|%|\{|\})/i.test(expr || "");
         }
 
         function getAllCartesianEntries() {
@@ -9203,6 +10379,7 @@
           "floor", "ceil", "round", "trunc", "frac", "int",
           "sign", "sgn", "step", "heaviside",
           "min", "max", "mod", "gcd", "lcm",
+          "and", "or",
           "ans", "pi", "theta", "deg", "rad",
           "x", "y", "t", "e",
         ]);
@@ -9215,6 +10392,8 @@
           } else if (graphState.gmode === "param") {
             exprs.push(document.getElementById("paramX").value || "");
             exprs.push(document.getElementById("paramY").value || "");
+          } else if (graphState.gmode === "surf") {
+            exprs.push(document.getElementById("surfExpr").value || "");
           }
           const found = new Set();
           exprs.forEach((raw) => {
@@ -9444,7 +10623,7 @@
             sw.type = "button";
             sw.id = "cVis" + r.id;
             sw.className = "curve-swatch desmos-swatch" + (r.vis ? "" : " is-off") + (r.style === "dashed" ? " is-dashed" : r.style === "dotted" ? " is-dotted" : "");
-            sw.style.setProperty("--swatch-color", getDesmosColor(r.colorIdx));
+            sw.style.setProperty("--swatch-color", getRowColor(r.id, r.colorIdx));
             sw.title = "Toggle visibility (Shift+click for line style)";
             sw.addEventListener("click", (ev) => {
               if (ev.shiftKey) {
@@ -9454,6 +10633,7 @@
               }
               syncSwatchColors();
               drawGraph();
+              scheduleGraphSave();
             });
             gutter.appendChild(num);
             gutter.appendChild(sw);
@@ -9467,7 +10647,7 @@
             inp.className = "tool-input";
             inp.id = "cExpr" + r.id;
             inp.value = r.expr;
-            inp.placeholder = "Expression, inequality, or x = c";
+            inp.placeholder = "x^2+y^2=9, {x<0:-x, x^2}, or f(x)";
             inp.autocomplete = "off";
             inp.spellcheck = false;
             inp.addEventListener("focus", () => { graphState.activeExprInput = inp; });
@@ -9475,6 +10655,7 @@
               r.expr = inp.value;
               renderSliderSuggestions();
               drawGraph();
+              scheduleGraphSave();
             });
             line.appendChild(inp);
 
@@ -9500,19 +10681,20 @@
             del.title = "Delete expression";
             del.addEventListener("click", () => {
               graphState.extraRows = graphState.extraRows.filter((x) => x.id !== r.id);
+              delete graphState.customColors[r.id];
               renderExtraRows();
               renderSliderSuggestions();
               drawGraph();
+              scheduleGraphSave();
             });
             const sty = document.createElement("button");
             sty.type = "button";
             sty.className = "desmos-row-btn is-style";
             sty.textContent = "⋯";
-            sty.title = "Cycle line style";
-            sty.addEventListener("click", () => {
-              r.style = LINE_STYLES[(LINE_STYLES.indexOf(r.style) + 1) % LINE_STYLES.length];
-              syncSwatchColors();
-              drawGraph();
+            sty.title = "Color & line style";
+            sty.addEventListener("click", (ev) => {
+              ev.stopPropagation();
+              openStylePopover(r.id, sty);
             });
             acts.appendChild(del);
             acts.appendChild(sty);
@@ -9533,6 +10715,162 @@
           if (r < 3.5) return { major: 2 * mag, subs: 4 };
           if (r < 7.5) return { major: 5 * mag, subs: 5 };
           return { major: 10 * mag, subs: 5 };
+        }
+
+        function nicePiStep(scale) {
+          const targetPx = 84;
+          const cands = [
+            { num: 1, den: 12, subs: 2 },
+            { num: 1, den: 6, subs: 2 },
+            { num: 1, den: 4, subs: 2 },
+            { num: 1, den: 2, subs: 2 },
+            { num: 1, den: 1, subs: 2 },
+            { num: 2, den: 1, subs: 4 },
+            { num: 4, den: 1, subs: 4 },
+            { num: 8, den: 1, subs: 4 },
+          ];
+          for (let i = 0; i < cands.length; i++) {
+            const step = (cands[i].num / cands[i].den) * Math.PI;
+            if (step * scale >= targetPx * 0.72) {
+              return { major: step, subs: cands[i].subs, num: cands[i].num, den: cands[i].den };
+            }
+          }
+          return { major: 16 * Math.PI, subs: 4, num: 16, den: 1 };
+        }
+
+        function gcdSmall(a, b) {
+          let x = Math.abs(a), y = Math.abs(b);
+          while (y) { const t = y; y = x % y; x = t; }
+          return x || 1;
+        }
+
+        function formatPiTick(k, baseNum, baseDen) {
+          const rawN = k * baseNum;
+          if (rawN === 0) return "0";
+          const sign = rawN < 0 ? "−" : "";
+          const g = gcdSmall(rawN, baseDen);
+          const n = Math.abs(rawN) / g;
+          const d = baseDen / g;
+          const coef = n === 1 ? "π" : n + "π";
+          return d === 1 ? sign + coef : sign + coef + "/" + d;
+        }
+
+        function drawImplicitContour(ctx, parsed, xMin, xMax, yMin, yMax, W, H, toPxX, toPxY, col, style) {
+          const cols = Math.min(92, Math.max(52, Math.round(W / 9.5)));
+          const rows = Math.min(68, Math.max(40, Math.round(H / 9.5)));
+          const dx = (xMax - xMin) / cols;
+          const dy = (yMax - yMin) / rows;
+          const vals = new Float64Array((cols + 1) * (rows + 1));
+          const evalCell = (x, y) => {
+            if (parsed.domainCond && !evalCondition(parsed.domainCond, x, y)) return NaN;
+            try {
+              const v = evalGraphExprXY(parsed.expr, x, y);
+              return Number.isFinite(v) && Math.abs(v) < 1e9 ? v : NaN;
+            } catch {
+              return NaN;
+            }
+          };
+          let validCount = 0;
+          for (let j = 0; j <= rows; j++) {
+            const y = yMin + j * dy;
+            for (let i = 0; i <= cols; i++) {
+              const x = xMin + i * dx;
+              const v = evalCell(x, y);
+              vals[j * (cols + 1) + i] = v;
+              if (Number.isFinite(v)) validCount++;
+            }
+          }
+          if (validCount === 0) return false;
+
+          // Inequality shading for implicit inequalities (e.g. x^2 + y^2 <= 9)
+          if (parsed.kind === "impineq") {
+            const wantNeg = parsed.op === "<" || parsed.op === "<=";
+            ctx.save();
+            ctx.fillStyle = col;
+            ctx.globalAlpha = 0.16;
+            const cw = Math.ceil(dx * (W / (xMax - xMin))) + 1;
+            const ch = Math.ceil(dy * (H / (yMax - yMin))) + 1;
+            for (let j = 0; j < rows; j++) {
+              const y = yMin + (j + 0.5) * dy;
+              const py = toPxY(y) - ch / 2;
+              for (let i = 0; i < cols; i++) {
+                const v0 = vals[j * (cols + 1) + i];
+                const v1 = vals[j * (cols + 1) + i + 1];
+                const v2 = vals[(j + 1) * (cols + 1) + i + 1];
+                const v3 = vals[(j + 1) * (cols + 1) + i];
+                const avg = (v0 + v1 + v2 + v3) * 0.25;
+                if (!Number.isFinite(avg)) continue;
+                if ((wantNeg && avg <= 0) || (!wantNeg && avg >= 0)) {
+                  const px = toPxX(xMin + (i + 0.5) * dx) - cw / 2;
+                  ctx.fillRect(px, py, cw, ch);
+                }
+              }
+            }
+            ctx.restore();
+          }
+
+          // Marching squares contour F(x, y) = 0
+          const interp = (p1, v1, p2, v2) => {
+            const d = v2 - v1;
+            if (Math.abs(d) < 1e-12) return (p1 + p2) * 0.5;
+            const t = Math.max(0, Math.min(1, -v1 / d));
+            return p1 + t * (p2 - p1);
+          };
+          ctx.save();
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 2.6;
+          ctx.lineJoin = "round";
+          ctx.lineCap = "round";
+          const isStrict = parsed.kind === "impineq" && (parsed.op === "<" || parsed.op === ">");
+          setDashForStyle(ctx, isStrict ? "dashed" : style);
+          ctx.beginPath();
+          for (let j = 0; j < rows; j++) {
+            const y0 = yMin + j * dy;
+            const y1 = y0 + dy;
+            for (let i = 0; i < cols; i++) {
+              const x0 = xMin + i * dx;
+              const x1 = x0 + dx;
+              const bl = vals[j * (cols + 1) + i];
+              const br = vals[j * (cols + 1) + i + 1];
+              const tr = vals[(j + 1) * (cols + 1) + i + 1];
+              const tl = vals[(j + 1) * (cols + 1) + i];
+              if (!Number.isFinite(bl) || !Number.isFinite(br) || !Number.isFinite(tr) || !Number.isFinite(tl)) continue;
+              const mask = (tl > 0 ? 8 : 0) | (tr > 0 ? 4 : 0) | (br > 0 ? 2 : 0) | (bl > 0 ? 1 : 0);
+              if (mask === 0 || mask === 15) continue;
+
+              const top = [interp(x0, tl, x1, tr), y1];
+              const right = [x1, interp(y0, br, y1, tr)];
+              const bottom = [interp(x0, bl, x1, br), y0];
+              const left = [x0, interp(y0, bl, y1, tl)];
+              const seg = (a, b) => {
+                ctx.moveTo(toPxX(a[0]), toPxY(a[1]));
+                ctx.lineTo(toPxX(b[0]), toPxY(b[1]));
+              };
+              switch (mask) {
+                case 1: case 14: seg(left, bottom); break;
+                case 2: case 13: seg(bottom, right); break;
+                case 3: case 12: seg(left, right); break;
+                case 4: case 11: seg(top, right); break;
+                case 6: case 9: seg(top, bottom); break;
+                case 7: case 8: seg(left, top); break;
+                case 5: {
+                  const mid = evalCell((x0 + x1) * 0.5, (y0 + y1) * 0.5);
+                  if (Number.isFinite(mid) && mid > 0) { seg(left, top); seg(bottom, right); }
+                  else { seg(left, bottom); seg(top, right); }
+                  break;
+                }
+                case 10: {
+                  const mid = evalCell((x0 + x1) * 0.5, (y0 + y1) * 0.5);
+                  if (Number.isFinite(mid) && mid > 0) { seg(left, bottom); seg(top, right); }
+                  else { seg(left, top); seg(bottom, right); }
+                  break;
+                }
+              }
+            }
+          }
+          ctx.stroke();
+          ctx.restore();
+          return true;
         }
 
         function fmtCoord(v) {
@@ -9718,14 +11056,18 @@
           syncZoomUI();
           syncSwatchColors();
 
-          // Desmos-style Minor + Major Grid
+          // Desmos-style Minor + Major Grid (with optional Radian π-multiple x-axis)
           const { major: step, subs } = niceStep(graphState.scale);
           const minorStep = step / subs;
+          const piCfg = graphState.piAxis ? nicePiStep(graphState.scale) : null;
+          const xMajor = piCfg ? piCfg.major : step;
+          const xMinor = piCfg ? piCfg.major / piCfg.subs : minorStep;
+
           if (graphState.showGrid && graphState.showMinorGrid) {
             gCtx.lineWidth = 1;
             gCtx.strokeStyle = c.minorGrid;
             gCtx.beginPath();
-            for (let gx = Math.floor(xMin / minorStep) * minorStep; gx <= xMax; gx += minorStep) {
+            for (let gx = Math.floor(xMin / xMinor) * xMinor; gx <= xMax; gx += xMinor) {
               const px = Math.round(toPxX(gx)) + 0.5;
               gCtx.moveTo(px, 0); gCtx.lineTo(px, H);
             }
@@ -9739,7 +11081,7 @@
             gCtx.lineWidth = 1;
             gCtx.strokeStyle = c.majorGrid;
             gCtx.beginPath();
-            for (let gx = Math.floor(xMin / step) * step; gx <= xMax; gx += step) {
+            for (let gx = Math.floor(xMin / xMajor) * xMajor; gx <= xMax; gx += xMajor) {
               const px = Math.round(toPxX(gx)) + 0.5;
               gCtx.moveTo(px, 0); gCtx.lineTo(px, H);
             }
@@ -9779,14 +11121,29 @@
             gCtx.fillStyle = c.labelText;
             gCtx.textAlign = "center";
             gCtx.textBaseline = "top";
-            for (let gx = Math.floor(xMin / step) * step; gx <= xMax; gx += step) {
-              if (Math.abs(gx) < step * 0.01) continue;
-              const px = toPxX(gx);
-              if (px < 16 || px > W - 18) continue;
-              const ly = Math.min(H - 18, Math.max(6, axY + 5));
-              const txt = fmtCoord(gx);
-              gCtx.strokeText(txt, px, ly);
-              gCtx.fillText(txt, px, ly);
+            if (piCfg) {
+              const kStart = Math.floor(xMin / piCfg.major);
+              const kEnd = Math.ceil(xMax / piCfg.major);
+              for (let k = kStart; k <= kEnd; k++) {
+                if (k === 0) continue;
+                const gx = k * piCfg.major;
+                const px = toPxX(gx);
+                if (px < 18 || px > W - 18) continue;
+                const ly = Math.min(H - 18, Math.max(6, axY + 5));
+                const txt = formatPiTick(k, piCfg.num, piCfg.den);
+                gCtx.strokeText(txt, px, ly);
+                gCtx.fillText(txt, px, ly);
+              }
+            } else {
+              for (let gx = Math.floor(xMin / step) * step; gx <= xMax; gx += step) {
+                if (Math.abs(gx) < step * 0.01) continue;
+                const px = toPxX(gx);
+                if (px < 16 || px > W - 18) continue;
+                const ly = Math.min(H - 18, Math.max(6, axY + 5));
+                const txt = fmtCoord(gx);
+                gCtx.strokeText(txt, px, ly);
+                gCtx.fillText(txt, px, ly);
+              }
             }
             gCtx.textAlign = "right";
             gCtx.textBaseline = "middle";
@@ -9810,7 +11167,7 @@
 
           graphNote.textContent =
             (graphState.gmode === "cart" ? "Cartesian" : graphState.gmode === "polar" ? "Polar r(θ)" : "Parametric") +
-            " · " + state.angleMode;
+            " · " + state.angleMode + (graphState.piAxis ? " · π" : "");
 
           // Polar Mode
           if (graphState.gmode === "polar") {
@@ -9943,7 +11300,17 @@
               if (entry.infoEl) { entry.infoEl.textContent = ""; entry.infoEl.classList.remove("is-err"); }
               return;
             }
-            const col = getDesmosColor(entry.colorIdx);
+            const col = getRowColor(entry.id, entry.colorIdx);
+
+            // Implicit equation / inequality (e.g. x^2 + y^2 = 9, heart curve)
+            if (parsed.kind === "implicit" || parsed.kind === "impineq") {
+              const ok = drawImplicitContour(gCtx, parsed, xMin, xMax, yMin, yMax, W, H, toPxX, toPxY, col, entry.style);
+              if (entry.infoEl) {
+                entry.infoEl.textContent = ok ? (parsed.kind === "impineq" ? "region" : "implicit") : "error";
+                entry.infoEl.classList.toggle("is-err", !ok);
+              }
+              return;
+            }
 
             // Vertical line / x inequality
             if (parsed.kind === "vertical") {
@@ -10140,7 +11507,7 @@
             }
 
             // Trace closest curve
-            if (graphState.hoverPx && parsed.kind === "func") {
+            if (graphState.hoverPx && (parsed.kind === "func" || parsed.kind === "piecewise")) {
               const hx = toMathX(graphState.hoverPx.x);
               try {
                 const hy = evalGraphX(parsed.expr, hx);
@@ -10154,6 +11521,70 @@
               } catch {}
             }
           });
+
+          // Derivative overlay f'(x) & live tangent line for first active function
+          let tangentInfo = null;
+          if (activeFuncs.length > 0 && (graphState.showDeriv || graphState.showTangent)) {
+            const targetFn = activeFuncs[0];
+            const numDeriv = (expr, x) => {
+              const h = Math.max(1e-5, Math.abs(x) * 1e-5);
+              try {
+                const y1 = evalGraphX(expr, x - h);
+                const y2 = evalGraphX(expr, x + h);
+                if (!Number.isFinite(y1) || !Number.isFinite(y2)) return NaN;
+                const d = (y2 - y1) / (2 * h);
+                return Number.isFinite(d) && Math.abs(d) < 1e5 ? d : NaN;
+              } catch { return NaN; }
+            };
+            if (graphState.showDeriv) {
+              gCtx.save();
+              gCtx.strokeStyle = targetFn.col;
+              gCtx.globalAlpha = 0.6;
+              gCtx.lineWidth = 1.9;
+              gCtx.setLineDash([5, 5]);
+              gCtx.beginPath();
+              let dPen = false, prevDpy = 0;
+              for (let px = 0; px <= W; px += 2) {
+                const xv = toMathX(px);
+                const dv = numDeriv(targetFn.expr, xv);
+                if (Number.isFinite(dv) && Math.abs(dv) < 1e4) {
+                  const py = toPxY(dv);
+                  if (dPen && Math.abs(py - prevDpy) < H * 1.1) gCtx.lineTo(px, py);
+                  else gCtx.moveTo(px, py);
+                  prevDpy = py; dPen = true;
+                } else { dPen = false; }
+              }
+              gCtx.stroke();
+              gCtx.restore();
+            }
+            if (graphState.showTangent) {
+              const tx = graphState.hoverPx ? toMathX(graphState.hoverPx.x) : graphState.tangentX;
+              if (graphState.hoverPx && Number.isFinite(tx)) graphState.tangentX = tx;
+              let ty = NaN;
+              try { ty = evalGraphX(targetFn.expr, tx); } catch {}
+              const m = numDeriv(targetFn.expr, tx);
+              if (Number.isFinite(ty) && Number.isFinite(m)) {
+                const b = ty - m * tx;
+                const tpx = toPxX(tx), tpy = toPxY(ty);
+                const lx0 = xMin, ly0 = m * lx0 + b;
+                const lx1 = xMax, ly1 = m * lx1 + b;
+                gCtx.save();
+                gCtx.strokeStyle = c.isDark ? "#fbbf24" : "#d97706";
+                gCtx.lineWidth = 2;
+                gCtx.setLineDash([6, 4]);
+                gCtx.beginPath();
+                gCtx.moveTo(toPxX(lx0), toPxY(ly0));
+                gCtx.lineTo(toPxX(lx1), toPxY(ly1));
+                gCtx.stroke();
+                gCtx.setLineDash([]);
+                gCtx.fillStyle = c.isDark ? "#fbbf24" : "#d97706";
+                gCtx.beginPath(); gCtx.arc(tpx, tpy, 5.2, 0, Math.PI * 2); gCtx.fill();
+                gCtx.strokeStyle = c.bg; gCtx.lineWidth = 2; gCtx.stroke();
+                gCtx.restore();
+                tangentInfo = { x: tx, y: ty, m, b, px: tpx, py: tpy };
+              }
+            }
+          }
 
           // Pairwise curve intersections
           if (graphState.showMarkers && activeFuncs.length >= 2) {
@@ -10196,7 +11627,7 @@
             gCtx.stroke();
           });
 
-          // Highlight snapped POI OR traced curve dot with Desmos floating label
+          // Highlight snapped POI, tangent info, OR traced curve dot with Desmos floating label
           if (hoveredPoi) {
             gCtx.beginPath();
             gCtx.arc(hoveredPoi.px, hoveredPoi.py, 6.2, 0, Math.PI * 2);
@@ -10209,6 +11640,11 @@
             drawCalloutPill(gCtx, hoveredPoi.px, hoveredPoi.py, label, c, hoveredPoi.col);
             const tag = hoveredPoi.kind === "root" ? "Root " : hoveredPoi.kind === "int" ? "Intersection " : hoveredPoi.kind === "yint" ? "y-int " : hoveredPoi.kind === "min" ? "Min " : "Max ";
             graphHud.textContent = tag + label;
+          } else if (tangentInfo) {
+            const bSign = tangentInfo.b >= 0 ? " + " : " − ";
+            const pillTxt = "m = " + fmtCoord(tangentInfo.m) + " · y = " + fmtCoord(tangentInfo.m) + "x" + bSign + fmtCoord(Math.abs(tangentInfo.b));
+            drawCalloutPill(gCtx, tangentInfo.px, tangentInfo.py, pillTxt, c, c.isDark ? "#fbbf24" : "#d97706");
+            graphHud.textContent = "Tangent at x=" + fmtCoord(tangentInfo.x) + " · f'(x) = " + fmtCoord(tangentInfo.m);
           } else if (traceBest && traceBest.dist < 28) {
             gCtx.beginPath();
             gCtx.arc(traceBest.px, traceBest.py, 5.2, 0, Math.PI * 2);
@@ -10268,7 +11704,7 @@
             const r = [Number(x.toPrecision(6))];
             entries.forEach((entry) => {
               const parsed = parseGraphEntry(entry.expr);
-              if (parsed.kind === "empty" || parsed.kind === "vertical") { r.push("—"); return; }
+              if (parsed.kind === "empty" || parsed.kind === "vertical" || parsed.kind === "implicit" || parsed.kind === "impineq") { r.push("—"); return; }
               let y = NaN;
               try { y = evalGraphX(parsed.expr, x); } catch {}
               r.push(Number.isFinite(y) ? Number(y.toPrecision(6)) : "—");
@@ -10333,7 +11769,7 @@
         [0, 1, 2].forEach((i) => {
           const inp = document.getElementById("cExpr" + i);
           inp.addEventListener("focus", () => { graphState.activeExprInput = inp; });
-          inp.addEventListener("input", () => { renderSliderSuggestions(); drawGraph(); });
+          inp.addEventListener("input", () => { renderSliderSuggestions(); drawGraph(); scheduleGraphSave(); });
           const sw = document.getElementById("cVis" + i);
           sw.addEventListener("click", (ev) => {
             if (ev.shiftKey) {
@@ -10343,6 +11779,7 @@
             }
             syncSwatchColors();
             drawGraph();
+            scheduleGraphSave();
           });
         });
         document.querySelectorAll("[data-clear-row]").forEach((btn) => {
@@ -10352,14 +11789,14 @@
             if (inp) { inp.value = ""; inp.focus(); }
             renderSliderSuggestions();
             drawGraph();
+            scheduleGraphSave();
           });
         });
         document.querySelectorAll("[data-style-row]").forEach((btn) => {
-          btn.addEventListener("click", () => {
+          btn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
             const idx = parseInt(btn.dataset.styleRow, 10);
-            graphState.styles[idx] = LINE_STYLES[(LINE_STYLES.indexOf(graphState.styles[idx]) + 1) % LINE_STYLES.length];
-            syncSwatchColors();
-            drawGraph();
+            openStylePopover(idx, btn);
           });
         });
         document.getElementById("desmosAddExprBtn").addEventListener("click", () => {
@@ -10369,6 +11806,7 @@
           renderExtraRows();
           const newInp = document.getElementById("cExpr" + id);
           if (newInp) { newInp.focus(); graphState.activeExprInput = newInp; }
+          scheduleGraphSave();
         });
 
         // Presets
@@ -10386,6 +11824,7 @@
             }
             renderSliderSuggestions();
             drawGraph();
+            scheduleGraphSave();
           });
         });
         document.querySelectorAll("[data-polar-preset]").forEach((b) => {
@@ -10468,10 +11907,13 @@
           ["dOptMinor", "showMinorGrid"],
           ["dOptNums", "showAxisNumbers"],
           ["dOptArrows", "showArrows"],
+          ["dOptPiAxis", "piAxis"],
+          ["dOptDeriv", "showDeriv"],
+          ["dOptTangent", "showTangent"],
         ];
         optMap.forEach(([id, key]) => {
           const el = document.getElementById(id);
-          if (el) el.addEventListener("change", () => { graphState[key] = el.checked; drawGraph(); });
+          if (el) el.addEventListener("change", () => { graphState[key] = el.checked; drawGraph(); scheduleGraphSave(); });
         });
         ["dBoundXMin", "dBoundXMax", "dBoundYMin", "dBoundYMax"].forEach((id) => {
           const el = document.getElementById(id);
@@ -10490,19 +11932,12 @@
               graphState.scale = Math.min(800, Math.max(4, rect.height / (y1 - y0)));
             }
             drawGraph();
+            scheduleGraphSave();
           });
         });
 
         function evalFuncXY(rawExpr, xVal, yVal) {
-          const cleaned = sanitizePastedText(stripEquationPrefix(rawExpr));
-          if (!cleaned) return NaN;
-          const varsXY = { ...state.variables, x: xVal, y: yVal };
-          const allConsts = [
-            ...state.customConstants,
-            { name: "x", numValue: xVal },
-            { name: "y", numValue: yVal },
-          ];
-          return evaluateExpression(autoCloseParens(cleaned), state.angleMode, state.lastAns, varsXY, allConsts);
+          return evalGraphExprXY(rawExpr, xVal, yVal);
         }
 
         // Interactive 3D Surface Plotter z = f(x, y)
@@ -10846,6 +12281,371 @@
             }
           }).observe(graphCanvas.parentElement);
         }
+        // --- Per-Expression Color & Line Style Popover ---
+        const stylePop = document.getElementById("desmosStylePopover");
+        const styleColorGrid = document.getElementById("desmosColorGrid");
+        const styleCustomColor = document.getElementById("desmosCustomColor");
+        const styleToggleVis = document.getElementById("desmosStyleToggleVis");
+        const styleResetColor = document.getElementById("desmosStyleResetColor");
+
+        function getRowMeta(id) {
+          if (id === 0 || id === 1 || id === 2) {
+            return {
+              id,
+              colorIdx: id,
+              getVis: () => graphState.vis[id],
+              setVis: (v) => { graphState.vis[id] = v; },
+              getStyle: () => graphState.styles[id] || "solid",
+              setStyle: (s) => { graphState.styles[id] = s; },
+            };
+          }
+          const r = graphState.extraRows.find((x) => x.id === id);
+          if (!r) return null;
+          return {
+            id,
+            colorIdx: r.colorIdx,
+            getVis: () => r.vis,
+            setVis: (v) => { r.vis = v; },
+            getStyle: () => r.style || "solid",
+            setStyle: (s) => { r.style = s; },
+          };
+        }
+
+        function refreshStylePopover() {
+          const meta = getRowMeta(graphState.styleTargetId);
+          if (!meta || !stylePop) return;
+          const curColor = getRowColor(meta.id, meta.colorIdx).toLowerCase();
+          if (styleCustomColor) styleCustomColor.value = /^#[0-9a-f]{6}$/i.test(curColor) ? curColor : "#c74440";
+          styleColorGrid.innerHTML = "";
+          STYLE_PALETTE.forEach((hex) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "desmos-color-opt" + (curColor === hex.toLowerCase() ? " is-active" : "");
+            b.style.backgroundColor = hex;
+            b.setAttribute("aria-label", "Color " + hex);
+            b.addEventListener("click", () => {
+              graphState.customColors[meta.id] = hex;
+              refreshStylePopover();
+              syncSwatchColors();
+              drawGraph();
+              scheduleGraphSave();
+            });
+            styleColorGrid.appendChild(b);
+          });
+          const st = meta.getStyle();
+          stylePop.querySelectorAll("[data-style-pick]").forEach((btn) => {
+            btn.setAttribute("aria-pressed", String(btn.dataset.stylePick === st));
+          });
+          if (styleToggleVis) styleToggleVis.textContent = meta.getVis() ? "Hide" : "Show";
+        }
+
+        function openStylePopover(rowId, anchorEl) {
+          if (!stylePop) return;
+          if (stylePop.classList.contains("is-open") && graphState.styleTargetId === rowId) {
+            stylePop.classList.remove("is-open");
+            return;
+          }
+          graphState.styleTargetId = rowId;
+          refreshStylePopover();
+          stylePop.classList.add("is-open");
+          const rect = anchorEl.getBoundingClientRect();
+          const left = Math.min(window.innerWidth - 228, Math.max(8, rect.left - 160));
+          const top = Math.min(window.innerHeight - 230, Math.max(8, rect.bottom + 6));
+          stylePop.style.left = left + "px";
+          stylePop.style.top = top + "px";
+        }
+        if (styleCustomColor) {
+          styleCustomColor.addEventListener("input", () => {
+            if (graphState.styleTargetId === null) return;
+            graphState.customColors[graphState.styleTargetId] = styleCustomColor.value;
+            syncSwatchColors();
+            drawGraph();
+            scheduleGraphSave();
+          });
+        }
+        if (stylePop) {
+          stylePop.querySelectorAll("[data-style-pick]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const meta = getRowMeta(graphState.styleTargetId);
+              if (!meta) return;
+              meta.setStyle(btn.dataset.stylePick);
+              refreshStylePopover();
+              syncSwatchColors();
+              drawGraph();
+              scheduleGraphSave();
+            });
+          });
+        }
+        if (styleToggleVis) {
+          styleToggleVis.addEventListener("click", () => {
+            const meta = getRowMeta(graphState.styleTargetId);
+            if (!meta) return;
+            meta.setVis(!meta.getVis());
+            refreshStylePopover();
+            syncSwatchColors();
+            drawGraph();
+            scheduleGraphSave();
+          });
+        }
+        if (styleResetColor) {
+          styleResetColor.addEventListener("click", () => {
+            if (graphState.styleTargetId === null) return;
+            delete graphState.customColors[graphState.styleTargetId];
+            refreshStylePopover();
+            syncSwatchColors();
+            drawGraph();
+            scheduleGraphSave();
+          });
+        }
+        document.addEventListener("click", (ev) => {
+          if (stylePop && stylePop.classList.contains("is-open") && !stylePop.contains(ev.target)) {
+            stylePop.classList.remove("is-open");
+          }
+        });
+
+        // --- Workspace Auto-Save & Saved Graphs Library (100% offline localStorage) ---
+        let graphSaveTimer = null;
+        function captureGraphSnapshot(name) {
+          return {
+            name: name || "",
+            ts: Date.now(),
+            gmode: graphState.gmode,
+            angleMode: state.angleMode,
+            cx: graphState.cx,
+            cy: graphState.cy,
+            scale: graphState.scale,
+            piAxis: graphState.piAxis,
+            showDeriv: graphState.showDeriv,
+            showTangent: graphState.showTangent,
+            showGrid: graphState.showGrid,
+            showMinorGrid: graphState.showMinorGrid,
+            showAxisNumbers: graphState.showAxisNumbers,
+            showArrows: graphState.showArrows,
+            showMarkers: graphState.showMarkers,
+            rows: [0, 1, 2].map((i) => document.getElementById("cExpr" + i).value),
+            vis: [...graphState.vis],
+            styles: [...graphState.styles],
+            customColors: { ...graphState.customColors },
+            extraRows: graphState.extraRows.map((r) => ({ id: r.id, expr: r.expr, vis: r.vis, style: r.style, colorIdx: r.colorIdx })),
+            nextExtraId: graphState.nextExtraId,
+            sliders: Object.fromEntries(Object.keys(graphState.sliders).map((k) => {
+              const s = graphState.sliders[k];
+              return [k, { val: s.val, min: s.min, max: s.max, step: s.step, playing: false, dir: 1 }];
+            })),
+            polarExpr: document.getElementById("polarExpr").value,
+            paramX: document.getElementById("paramX").value,
+            paramY: document.getElementById("paramY").value,
+            surfExpr: document.getElementById("surfExpr").value,
+          };
+        }
+
+        function applyGraphSnapshot(snap) {
+          if (!snap || typeof snap !== "object") return false;
+          if (Array.isArray(snap.rows)) {
+            [0, 1, 2].forEach((i) => {
+              const el = document.getElementById("cExpr" + i);
+              if (el && typeof snap.rows[i] === "string") el.value = snap.rows[i];
+            });
+          }
+          if (Array.isArray(snap.vis) && snap.vis.length === 3) graphState.vis = snap.vis.map(Boolean);
+          if (Array.isArray(snap.styles) && snap.styles.length === 3) graphState.styles = snap.styles.slice(0, 3);
+          if (snap.customColors && typeof snap.customColors === "object") graphState.customColors = { ...snap.customColors };
+          if (Array.isArray(snap.extraRows)) {
+            graphState.extraRows = snap.extraRows.map((r) => ({
+              id: Number(r.id),
+              expr: String(r.expr || ""),
+              vis: r.vis !== false,
+              style: LINE_STYLES.includes(r.style) ? r.style : "solid",
+              colorIdx: Number.isFinite(r.colorIdx) ? r.colorIdx : 3,
+            }));
+            graphState.nextExtraId = Math.max(3, Number(snap.nextExtraId) || 3, ...graphState.extraRows.map((r) => r.id + 1));
+          }
+          if (snap.sliders && typeof snap.sliders === "object") {
+            graphState.sliders = {};
+            Object.keys(snap.sliders).forEach((k) => {
+              const s = snap.sliders[k];
+              if (s && Number.isFinite(Number(s.val))) {
+                graphState.sliders[k] = {
+                  val: Number(s.val),
+                  min: Number.isFinite(Number(s.min)) ? Number(s.min) : -10,
+                  max: Number.isFinite(Number(s.max)) ? Number(s.max) : 10,
+                  step: Number.isFinite(Number(s.step)) && Number(s.step) > 0 ? Number(s.step) : 0.1,
+                  playing: false,
+                  dir: 1,
+                };
+              }
+            });
+          }
+          if (typeof snap.polarExpr === "string") document.getElementById("polarExpr").value = snap.polarExpr;
+          if (typeof snap.paramX === "string") document.getElementById("paramX").value = snap.paramX;
+          if (typeof snap.paramY === "string") document.getElementById("paramY").value = snap.paramY;
+          if (typeof snap.surfExpr === "string") document.getElementById("surfExpr").value = snap.surfExpr;
+          if (Number.isFinite(snap.cx)) graphState.cx = snap.cx;
+          if (Number.isFinite(snap.cy)) graphState.cy = snap.cy;
+          if (Number.isFinite(snap.scale)) graphState.scale = Math.min(GRAPH_MAX_SCALE, Math.max(GRAPH_MIN_SCALE, snap.scale));
+          [
+            ["piAxis", "dOptPiAxis"],
+            ["showDeriv", "dOptDeriv"],
+            ["showTangent", "dOptTangent"],
+            ["showGrid", "dOptGrid"],
+            ["showMinorGrid", "dOptMinor"],
+            ["showAxisNumbers", "dOptNums"],
+            ["showArrows", "dOptArrows"],
+          ].forEach(([key, id]) => {
+            if (typeof snap[key] === "boolean") {
+              graphState[key] = snap[key];
+              const cb = document.getElementById(id);
+              if (cb) cb.checked = snap[key];
+            }
+          });
+          if (typeof snap.showMarkers === "boolean") {
+            graphState.showMarkers = snap.showMarkers;
+            const mb = document.getElementById("graphMarkersBtn");
+            if (mb) mb.setAttribute("aria-pressed", String(snap.showMarkers));
+          }
+          renderExtraRows();
+          renderSliders();
+          renderSliderSuggestions();
+          syncSwatchColors();
+          if (snap.gmode && ["cart", "polar", "param", "surf"].includes(snap.gmode)) {
+            const btn = document.querySelector('[data-gmode="' + snap.gmode + '"]');
+            if (btn) btn.click();
+          } else {
+            drawGraph();
+          }
+          return true;
+        }
+
+        function scheduleGraphSave() {
+          clearTimeout(graphSaveTimer);
+          graphSaveTimer = setTimeout(() => {
+            try { localStorage.setItem(GRAPH_WS_KEY, JSON.stringify(captureGraphSnapshot("workspace"))); } catch {}
+          }, 260);
+        }
+
+        function readSavedGraphs() {
+          try {
+            const raw = localStorage.getItem(GRAPH_SAVED_KEY);
+            const arr = raw ? JSON.parse(raw) : [];
+            return Array.isArray(arr) ? arr : [];
+          } catch { return []; }
+        }
+        function writeSavedGraphs(list) {
+          try { localStorage.setItem(GRAPH_SAVED_KEY, JSON.stringify(list)); } catch {}
+        }
+        function renderSavedGraphs() {
+          const host = document.getElementById("savedGraphsList");
+          if (!host) return;
+          const list = readSavedGraphs();
+          host.innerHTML = "";
+          if (list.length === 0) {
+            const empty = document.createElement("div");
+            empty.className = "desmos-saved-empty";
+            empty.textContent = "No saved graphs yet. Enter a name and tap Save.";
+            host.appendChild(empty);
+            return;
+          }
+          list.forEach((item, idx) => {
+            const row = document.createElement("div");
+            row.className = "desmos-saved-item";
+            const nameEl = document.createElement("span");
+            nameEl.className = "desmos-saved-name";
+            nameEl.textContent = item.name || ("Graph " + (idx + 1));
+            const loadBtn = document.createElement("button");
+            loadBtn.type = "button";
+            loadBtn.className = "mini-btn";
+            loadBtn.textContent = "Load";
+            loadBtn.addEventListener("click", () => {
+              applyGraphSnapshot(item);
+              scheduleGraphSave();
+              showToast("Loaded: " + nameEl.textContent);
+            });
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "mini-btn";
+            delBtn.textContent = "×";
+            delBtn.title = "Delete preset";
+            delBtn.addEventListener("click", () => {
+              const next = readSavedGraphs().filter((_, i) => i !== idx);
+              writeSavedGraphs(next);
+              renderSavedGraphs();
+            });
+            row.appendChild(nameEl);
+            row.appendChild(loadBtn);
+            row.appendChild(delBtn);
+            host.appendChild(row);
+          });
+        }
+
+        const saveGraphBtn = document.getElementById("saveGraphBtn");
+        if (saveGraphBtn) {
+          saveGraphBtn.addEventListener("click", () => {
+            const inp = document.getElementById("savedGraphName");
+            const name = (inp && inp.value.trim()) || ("Graph " + (readSavedGraphs().length + 1));
+            const list = readSavedGraphs();
+            list.unshift(captureGraphSnapshot(name));
+            writeSavedGraphs(list.slice(0, 30));
+            if (inp) inp.value = "";
+            renderSavedGraphs();
+            showToast("Saved \"" + name + "\"");
+          });
+        }
+        const copyShareBtn = document.getElementById("copyShareCodeBtn");
+        if (copyShareBtn) {
+          copyShareBtn.addEventListener("click", () => {
+            try {
+              const json = JSON.stringify(captureGraphSnapshot("shared"));
+              const bytes = new TextEncoder().encode(json);
+              let bin = "";
+              bytes.forEach((b) => { bin += String.fromCharCode(b); });
+              const code = "SCKH:" + btoa(bin);
+              const out = document.getElementById("shareCodeInput");
+              if (out) out.value = code;
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(code).catch(() => {});
+              }
+              showToast("Offline share code ready");
+            } catch {
+              showToast("Could not encode share code");
+            }
+          });
+        }
+        const importShareBtn = document.getElementById("importShareCodeBtn");
+        if (importShareBtn) {
+          importShareBtn.addEventListener("click", () => {
+            const inp = document.getElementById("shareCodeInput");
+            let code = (inp && inp.value.trim()) || "";
+            if (!code) { showToast("Paste a share code first"); return; }
+            try {
+              if (code.startsWith("SCKH:")) code = code.slice(5);
+              const bin = atob(code);
+              const bytes = new Uint8Array(bin.length);
+              for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+              const json = new TextDecoder().decode(bytes);
+              const snap = JSON.parse(json);
+              applyGraphSnapshot(snap);
+              scheduleGraphSave();
+              showToast("Imported shared graph");
+            } catch {
+              showToast("Invalid share code");
+            }
+          });
+        }
+
+        // Wire Searchable Mode Picker button in mode bar
+        const modeSearchBtn = document.getElementById("modeSearchBtn");
+        if (modeSearchBtn) {
+          modeSearchBtn.addEventListener("click", () => {
+            if (typeof toggleCmdPalette === "function") toggleCmdPalette(true);
+          });
+        }
+
+        // Restore auto-saved graph workspace on startup
+        try {
+          const savedWs = localStorage.getItem(GRAPH_WS_KEY);
+          if (savedWs) applyGraphSnapshot(JSON.parse(savedWs));
+        } catch {}
+        renderSavedGraphs();
         renderSliderSuggestions();
 
         /* ===================================================================
@@ -11769,20 +13569,31 @@
         function solveLinearSystem(aug) {
           const n = aug.length;
           const A = aug.map((row) => row.slice());
+          const steps = [];
+          const fmtRow = (r) => "[" + r.map((v) => cleanNumber(v)).join(", ") + "]";
           for (let i = 0; i < n; i++) {
             let piv = i;
             for (let r = i + 1; r < n; r++) if (Math.abs(A[r][i]) > Math.abs(A[piv][i])) piv = r;
-            if (Math.abs(A[piv][i]) < 1e-12) return { error: "System is singular (no unique solution)." };
-            [A[i], A[piv]] = [A[piv], A[i]];
+            if (Math.abs(A[piv][i]) < 1e-12) return { error: "System is singular (no unique solution).", steps };
+            if (piv !== i) {
+              [A[i], A[piv]] = [A[piv], A[i]];
+              steps.push("Swap R" + (i + 1) + " ↔ R" + (piv + 1));
+            }
             const div = A[i][i];
-            for (let c = i; c <= n; c++) A[i][c] /= div;
+            if (Math.abs(div - 1) > 1e-10) {
+              for (let c = i; c <= n; c++) A[i][c] /= div;
+              steps.push("R" + (i + 1) + " ← R" + (i + 1) + " ÷ " + cleanNumber(div));
+            }
             for (let r = 0; r < n; r++) {
               if (r === i) continue;
               const f = A[r][i];
+              if (Math.abs(f) < 1e-12) continue;
               for (let c = i; c <= n; c++) A[r][c] -= f * A[i][c];
+              steps.push("R" + (r + 1) + " ← R" + (r + 1) + (f >= 0 ? " − " : " + ") + cleanNumber(Math.abs(f)) + "·R" + (i + 1));
             }
           }
-          return { x: A.map((r) => cleanNumber(r[n])) };
+          steps.push("RREF: " + A.map((r, i) => "R" + (i + 1) + "=" + fmtRow(r)).join("  |  "));
+          return { x: A.map((r) => cleanNumber(r[n])), steps };
         }
         document.querySelectorAll("[data-sys-size]").forEach((b) => {
           b.addEventListener("click", () => {
@@ -11807,7 +13618,9 @@
           if (res.error) { out.classList.add("is-error"); out.textContent = res.error; }
           else {
             out.classList.remove("is-error");
-            out.textContent = res.x.map((v, i) => names[i] + " = " + formatNumber(v, "NORM")).join("\n");
+            const sol = res.x.map((v, i) => names[i] + " = " + formatNumber(v, "NORM")).join("   ");
+            const detNote = sysSize === 2 ? "\nCramer det(A) = " + cleanNumber(aug[0][0] * aug[1][1] - aug[0][1] * aug[1][0]) : "";
+            out.textContent = sol + detNote + "\n\nGaussian Elimination Steps:\n" + res.steps.map((s, i) => (i + 1) + ". " + s).join("\n");
           }
         });
 
@@ -13592,9 +15405,30 @@
           const outParts = [];
           let failed = false;
           for (let i = 0; i < terms.length; i++) {
-            const r = integrateSingleTerm(terms[i]);
+            const termStr = terms[i];
+            let r = integrateSingleTerm(termStr);
+            if (!r) {
+              // Extra v1.5.0 patterns: e^x*sin(x), e^x*cos(x)
+              const tLow = termStr.toLowerCase();
+              if (tLow === "e^x*sin(x)" || tLow === "sin(x)*e^x") {
+                r = { expr: "0.5*e^x*(sin(x)-cos(x))", rule: "Double Integration by Parts (I = eˣsin x − ∫eˣcos x dx = eˣ(sin x−cos x)/2)" };
+              } else if (tLow === "e^x*cos(x)" || tLow === "cos(x)*e^x") {
+                r = { expr: "0.5*e^x*(sin(x)+cos(x))", rule: "Double Integration by Parts (I = eˣcos x + ∫eˣsin x dx = eˣ(sin x+cos x)/2)" };
+              }
+            }
             if (!r) { failed = true; break; }
             steps.push((i + 2) + ". " + r.rule);
+            // Add extra pedagogical sub-steps for trig powers, by parts, u-sub, partial fractions
+            const lowRule = r.rule.toLowerCase();
+            if (lowRule.includes("reduction formula") && /sin\^4/.test(termStr)) {
+              steps.push("   ↳ Power reduction: sin⁴x = (1 − cos 2x)²/4 = 3/8 − ½cos(2x) + ⅛cos(4x)");
+            } else if (lowRule.includes("reduction formula") && /cos\^4/.test(termStr)) {
+              steps.push("   ↳ Power reduction: cos⁴x = (1 + cos 2x)²/4 = 3/8 + ½cos(2x) + ⅛cos(4x)");
+            } else if (lowRule.includes("by parts")) {
+              steps.push("   ↳ Formula: ∫ u dv = u·v − ∫ v du  (choose u via LIATE)");
+            } else if (lowRule.includes("partial fractions")) {
+              steps.push("   ↳ Decompose denominator into linear factors, solve A & B by cover-up, then integrate ln|x−r|");
+            }
             if (r.expr && r.expr !== "0") outParts.push(r.expr);
           }
           if (failed) {
@@ -14133,18 +15967,24 @@
         /* ===================================================================
            MODULE: Integral Studio Sub-Labs (Taylor, 3D Revolution, Arc/Improper)
            =================================================================== */
+        function switchIntSubtab(tab) {
+          document.querySelectorAll("[data-int-tab]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.intTab === tab)));
+          document.getElementById("intPaneMain").classList.toggle("active", tab === "main");
+          document.getElementById("intPaneTaylor").classList.toggle("active", tab === "taylor");
+          document.getElementById("intPaneSolid").classList.toggle("active", tab === "solid");
+          document.getElementById("intPaneArc").classList.toggle("active", tab === "arc");
+          const limP = document.getElementById("intPaneLimits");
+          const dblP = document.getElementById("intPaneDouble");
+          if (limP) limP.classList.toggle("active", tab === "limits");
+          if (dblP) dblP.classList.toggle("active", tab === "double");
+          if (tab === "main") setTimeout(drawIntegralCanvas, 0);
+          if (tab === "taylor") setTimeout(drawTaylorCanvas, 0);
+          if (tab === "solid") setTimeout(drawSolidCanvas, 0);
+          if (tab === "limits" && typeof runLimitLab === "function") setTimeout(runLimitLab, 0);
+          if (tab === "double") setTimeout(() => { if (typeof runDoubleIntegral === "function") runDoubleIntegral(); if (typeof runPolarArea === "function") runPolarArea(); }, 0);
+        }
         document.querySelectorAll("[data-int-tab]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const tab = btn.dataset.intTab;
-            document.querySelectorAll("[data-int-tab]").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
-            document.getElementById("intPaneMain").classList.toggle("active", tab === "main");
-            document.getElementById("intPaneTaylor").classList.toggle("active", tab === "taylor");
-            document.getElementById("intPaneSolid").classList.toggle("active", tab === "solid");
-            document.getElementById("intPaneArc").classList.toggle("active", tab === "arc");
-            if (tab === "main") setTimeout(drawIntegralCanvas, 0);
-            if (tab === "taylor") setTimeout(drawTaylorCanvas, 0);
-            if (tab === "solid") setTimeout(drawSolidCanvas, 0);
-          });
+          btn.addEventListener("click", () => switchIntSubtab(btn.dataset.intTab));
         });
 
         // --- Taylor / Maclaurin Series (exact series + finite-difference derivatives) ---
@@ -14507,6 +16347,7 @@
             }
             document.getElementById("odeSummary").textContent = "IC: (" + activeData.cv.x0.toFixed(2) + ", " + activeData.cv.y0.toFixed(2) + ") · " + odeState.curves.length + " curve(s) plotted.";
           }
+          if (typeof renderOdeSymbolicSteps === "function") renderOdeSymbolicSteps(expr);
         }
         document.getElementById("odePlotBtn").addEventListener("click", drawOdeField);
         document.getElementById("odeClearCurvesBtn").addEventListener("click", () => { odeState.curves = []; document.querySelector("#odeTable tbody").innerHTML = ""; drawOdeField(); });
@@ -15618,6 +17459,499 @@
             }
           });
         })();
+
+        /* ===================================================================
+           v1.5.0 MODULE: Favorites Pinning, Quick Bar, Swipe Keypad,
+           Limits/L'Hôpital, Double & Polar Integrals, ODE Steps, Quiz & Smart Back
+           =================================================================== */
+        function MODE_LABEL_LOOKUP() {
+          const map = {};
+          document.querySelectorAll("#modeBar .mode-tab").forEach((t) => { map[t.dataset.mode] = t.textContent.trim(); });
+          return map;
+        }
+        function renderModeFavoritesUi() {
+          const strip = document.getElementById("modeFavStrip");
+          const pinBtn = document.getElementById("modePinActiveBtn");
+          const labels = MODE_LABEL_LOOKUP();
+          if (pinBtn) {
+            const cur = prefs.mode || "sci";
+            const pinned = prefs.pinnedModes.includes(cur);
+            pinBtn.classList.toggle("is-active", pinned);
+            pinBtn.textContent = pinned ? "★ Pinned" : "☆ Pin";
+          }
+          if (!strip) return;
+          strip.innerHTML = "";
+          const favs = prefs.pinnedModes.filter((m) => labels[m]);
+          strip.classList.toggle("has-favs", favs.length > 0);
+          favs.forEach((m) => {
+            const chip = document.createElement("button");
+            chip.type = "button";
+            chip.className = "mode-fav-chip";
+            chip.innerHTML = '<span class="star">★</span>' + labels[m];
+            chip.addEventListener("click", () => setMode(m));
+            strip.appendChild(chip);
+          });
+        }
+        const modePinActiveBtn = document.getElementById("modePinActiveBtn");
+        if (modePinActiveBtn) {
+          modePinActiveBtn.addEventListener("click", () => {
+            const m = prefs.mode || "sci";
+            if (prefs.pinnedModes.includes(m)) {
+              prefs.pinnedModes = prefs.pinnedModes.filter((x) => x !== m);
+              showToast("Unpinned favorite");
+            } else {
+              prefs.pinnedModes.push(m);
+              showToast("Pinned favorite ★");
+            }
+            savePrefs();
+            applyUiPrefs();
+          });
+        }
+        renderModeFavoritesUi();
+
+        // --- Haptics Toggle ---
+        const hapticToggleBtn = document.getElementById("hapticToggleBtn");
+        function syncHapticUi() {
+          if (!hapticToggleBtn) return;
+          const on = prefs.haptics !== false;
+          hapticToggleBtn.setAttribute("aria-pressed", String(on));
+          hapticToggleBtn.textContent = on ? "Haptics On" : "Haptics Off";
+        }
+        if (hapticToggleBtn) {
+          hapticToggleBtn.addEventListener("click", () => {
+            prefs.haptics = prefs.haptics === false;
+            savePrefs();
+            syncHapticUi();
+            if (prefs.haptics && typeof navigator.vibrate === "function") {
+              try { navigator.vibrate(14); } catch { /* ignore */ }
+            }
+          });
+          syncHapticUi();
+        }
+
+        // --- One-Tap Trig Power & Calculus Quick Bar + Extra Page Buttons ---
+        function handleQuickInsert(btn) {
+          const val = btn.dataset.qinsert;
+          const wrap = btn.dataset.qwrap || "";
+          if (!val) return;
+          playKeyClick();
+          if (wrap) {
+            // Inserts balanced (sin())^4 and places cursor right inside sin(
+            insertTokensAtCursor(["(", val, ")", ")", wrap]);
+            state.cursorPos = Math.max(0, state.cursorPos - 3);
+            renderDisplay();
+            showToast("Inserted (" + val + "))" + wrap + " — type value inside ( )");
+          } else {
+            insertTokensAtCursor([val]);
+          }
+        }
+        function handleQuickJump(dest) {
+          playKeyClick();
+          if (dest === "integral") { setMode("integral"); switchIntSubtab("main"); }
+          else if (dest === "limits") { setMode("integral"); switchIntSubtab("limits"); }
+          else if (dest === "double") { setMode("integral"); switchIntSubtab("double"); }
+          else if (dest === "deriv") { setMode("solver"); const b = document.getElementById("solverTabAlg"); if (b) b.click(); }
+          else if (dest === "graph") { setMode("graph"); }
+          else if (dest === "quiz") { openQuizModal(); }
+        }
+        document.querySelectorAll("[data-qinsert]").forEach((b) => {
+          b.addEventListener("click", () => handleQuickInsert(b));
+        });
+        document.querySelectorAll("[data-qjump]").forEach((b) => {
+          b.addEventListener("click", () => handleQuickJump(b.dataset.qjump));
+        });
+
+        // --- Swipeable Keypad Pages (Main / Trig & Powers / Calc & Const) ---
+        const KEYPAD_PAGES = ["main", "trig", "calc"];
+        let activeKeypadPage = "main";
+        function setKeypadPage(page) {
+          if (!KEYPAD_PAGES.includes(page)) page = "main";
+          activeKeypadPage = page;
+          const layout = document.getElementById("keypadLayout");
+          if (layout) {
+            layout.classList.toggle("is-page-trig", page === "trig");
+            layout.classList.toggle("is-page-calc", page === "calc");
+          }
+          document.querySelectorAll(".keypad-page-tab").forEach((t) => {
+            t.setAttribute("aria-selected", String(t.dataset.kpage === page));
+          });
+        }
+        document.querySelectorAll(".keypad-page-tab").forEach((t) => {
+          t.addEventListener("click", () => { playKeyClick(); setKeypadPage(t.dataset.kpage); });
+        });
+        const keypadLayoutEl = document.getElementById("keypadLayout");
+        if (keypadLayoutEl) {
+          let touchStartX = 0, touchStartY = 0;
+          keypadLayoutEl.addEventListener("touchstart", (ev) => {
+            if (!ev.touches.length) return;
+            touchStartX = ev.touches[0].clientX;
+            touchStartY = ev.touches[0].clientY;
+          }, { passive: true });
+          keypadLayoutEl.addEventListener("touchend", (ev) => {
+            if (!ev.changedTouches.length) return;
+            const dx = ev.changedTouches[0].clientX - touchStartX;
+            const dy = ev.changedTouches[0].clientY - touchStartY;
+            if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.8) {
+              const idx = KEYPAD_PAGES.indexOf(activeKeypadPage);
+              if (dx < 0 && idx < KEYPAD_PAGES.length - 1) setKeypadPage(KEYPAD_PAGES[idx + 1]);
+              else if (dx > 0 && idx > 0) setKeypadPage(KEYPAD_PAGES[idx - 1]);
+            }
+          }, { passive: true });
+        }
+
+        // --- Symbolic Limits & L'Hôpital Step Solver ---
+        function runLimitLab() {
+          const expr = (document.getElementById("limExpr").value || "").trim();
+          const ptRaw = (document.getElementById("limPoint").value || "0").trim().toLowerCase();
+          const out = document.getElementById("limResultOut");
+          const tbody = document.querySelector("#limTable tbody");
+          if (!expr || !out) return;
+          const isInf = ptRaw === "inf" || ptRaw === "+inf" || ptRaw === "∞";
+          const isNegInf = ptRaw === "-inf" || ptRaw === "-∞";
+          const a = isInf ? Infinity : isNegInf ? -Infinity : parseFloat(ptRaw.replace(/pi/g, String(Math.PI)));
+          const steps = ["1. Evaluate limit: lim(x → " + ptRaw + ") [ " + expr + " ]"];
+
+          const evalSafely = (xv) => {
+            try { return evalFuncX(expr, xv); } catch { return NaN; }
+          };
+
+          // Build two-sided numerical table
+          const rows = [];
+          if (isInf || isNegInf) {
+            const sgn = isInf ? 1 : -1;
+            [10, 100, 1000, 10000].forEach((m) => rows.push({ side: isInf ? "+∞" : "−∞", x: sgn * m, y: evalSafely(sgn * m) }));
+          } else if (Number.isFinite(a)) {
+            [1e-1, 1e-2, 1e-4, 1e-6].forEach((d) => rows.push({ side: "a⁻", x: a - d, y: evalSafely(a - d) }));
+            [1e-6, 1e-4, 1e-2, 1e-1].forEach((d) => rows.push({ side: "a⁺", x: a + d, y: evalSafely(a + d) }));
+          }
+          if (tbody) {
+            tbody.innerHTML = "";
+            rows.forEach((rw) => {
+              const tr = document.createElement("tr");
+              tr.innerHTML = "<td>" + rw.side + "</td><td>" + cleanNumber(rw.x) + "</td><td>" + (Number.isFinite(rw.y) ? cleanNumber(rw.y) : "undef") + "</td>";
+              tbody.appendChild(tr);
+            });
+          }
+
+          // Special recognizable L'Hôpital / algebraic steps
+          const low = expr.replace(/\s+/g, "").toLowerCase();
+          let directVal = Number.isFinite(a) ? evalSafely(a) : NaN;
+          let limEst = NaN;
+          if (isInf || isNegInf) {
+            limEst = rows.length ? rows[rows.length - 1].y : NaN;
+            steps.push("2. End behavior as x → " + (isInf ? "+∞" : "−∞") + ": compare dominant degree terms.");
+          } else {
+            const leftNear = rows[3] ? rows[3].y : NaN;
+            const rightNear = rows[4] ? rows[4].y : NaN;
+            if (Number.isFinite(directVal) && Math.abs(directVal) < 1e12) {
+              steps.push("2. Direct substitution succeeds: f(" + cleanNumber(a) + ") = " + cleanNumber(directVal));
+              limEst = directVal;
+            } else {
+              // Check top-level N/D split for L'Hôpital guidance
+              steps.push("2. Direct substitution gives indeterminate form (0/0 or ∞/∞) or discontinuity at x = " + cleanNumber(a) + ".");
+              if (low === "sin(x)/x" && a === 0) {
+                steps.push("3. Apply L'Hôpital's Rule: d/dx[sin(x)] / d/dx[x] = cos(x) / 1");
+                steps.push("4. Substitute x = 0: cos(0) / 1 = 1");
+              } else if (low === "(1-cos(x))/x^2" && a === 0) {
+                steps.push("3. Apply L'Hôpital twice: sin(x)/(2x) → cos(x)/2");
+                steps.push("4. Substitute x = 0: cos(0) / 2 = 0.5");
+              } else if (low === "(e^x-1)/x" && a === 0) {
+                steps.push("3. Apply L'Hôpital: d/dx[eˣ − 1] / d/dx[x] = eˣ / 1");
+                steps.push("4. Substitute x = 0: e⁰ = 1");
+              } else if (low === "ln(1+x)/x" && a === 0) {
+                steps.push("3. Apply L'Hôpital: (1/(1+x)) / 1");
+                steps.push("4. Substitute x = 0: 1 / (1 + 0) = 1");
+              } else if (low.includes("/") && low.split("/").length === 2) {
+                const [numS, denS] = low.replace(/^\(|\)$/g, "").split("/");
+                steps.push("3. Apply L'Hôpital numerically: lim N'(x) / D'(x) as x → " + cleanNumber(a));
+                const h = 1e-5;
+                const dN = (evalFuncX(numS.replace(/^\(|\)$/g, ""), a + h) - evalFuncX(numS.replace(/^\(|\)$/g, ""), a - h)) / (2 * h);
+                const dD = (evalFuncX(denS.replace(/^\(|\)$/g, ""), a + h) - evalFuncX(denS.replace(/^\(|\)$/g, ""), a - h)) / (2 * h);
+                if (Number.isFinite(dN) && Number.isFinite(dD) && Math.abs(dD) > 1e-10) {
+                  steps.push("4. Ratio of derivatives: " + cleanNumber(dN) + " ÷ " + cleanNumber(dD) + " = " + cleanNumber(dN / dD));
+                }
+              }
+              if (Number.isFinite(leftNear) && Number.isFinite(rightNear)) {
+                if (Math.abs(leftNear - rightNear) < 1e-2) {
+                  limEst = (leftNear + rightNear) / 2;
+                  steps.push("✓ Left limit (" + cleanNumber(leftNear) + ") ≈ Right limit (" + cleanNumber(rightNear) + ")");
+                } else {
+                  steps.push("⚠ One-sided limits differ: L⁻ = " + cleanNumber(leftNear) + ", L⁺ = " + cleanNumber(rightNear) + " (DNE)");
+                }
+              }
+            }
+          }
+          if (Number.isFinite(limEst)) {
+            const nice = Math.abs(limEst - Math.round(limEst)) < 1e-5 ? Math.round(limEst) : cleanNumber(limEst);
+            out.textContent = "lim(x→" + ptRaw + ") " + expr + "  =  " + nice;
+          } else {
+            out.textContent = "Limit does not exist (DNE) or diverges.";
+          }
+          renderStepList("limStepsList", steps);
+        }
+        const limSolveBtn = document.getElementById("limSolveBtn");
+        if (limSolveBtn) limSolveBtn.addEventListener("click", runLimitLab);
+        document.querySelectorAll("[data-lim-preset]").forEach((b) => {
+          b.addEventListener("click", () => {
+            const [ex, pt] = b.dataset.limPreset.split("|");
+            document.getElementById("limExpr").value = ex;
+            document.getElementById("limPoint").value = pt;
+            runLimitLab();
+          });
+        });
+
+        // --- Double Integral 2D Simpson + Heatmap ---
+        function runDoubleIntegral() {
+          const expr = (document.getElementById("dblExpr").value || "x^2 + y^2").trim();
+          const ax = parseFloat(document.getElementById("dblAx").value) || -2;
+          const bx = parseFloat(document.getElementById("dblBx").value) || 2;
+          const cy = parseFloat(document.getElementById("dblCy").value) || -2;
+          const dy = parseFloat(document.getElementById("dblDy").value) || 2;
+          const out = document.getElementById("dblResultOut");
+          const N = 24;
+          const hx = (bx - ax) / N, hy = (dy - cy) / N;
+          let sum = 0, minV = Infinity, maxV = -Infinity;
+          const grid = [];
+          for (let i = 0; i <= N; i++) {
+            const x = ax + i * hx;
+            const wx = (i === 0 || i === N) ? 1 : (i % 2 === 1 ? 4 : 2);
+            const col = [];
+            for (let j = 0; j <= N; j++) {
+              const y = cy + j * hy;
+              const wy = (j === 0 || j === N) ? 1 : (j % 2 === 1 ? 4 : 2);
+              let v = 0;
+              try { v = evalFuncXY(expr, x, y); } catch { v = NaN; }
+              if (!Number.isFinite(v)) v = 0;
+              sum += wx * wy * v;
+              if (v < minV) minV = v;
+              if (v > maxV) maxV = v;
+              col.push(v);
+            }
+            grid.push(col);
+          }
+          const vol = (hx * hy / 9) * sum;
+          if (out) out.textContent = "∬ f(x,y) dA ≈ " + cleanNumber(vol) + "  (2D Simpson, " + N + "×" + N + " grid)\nRange: [" + cleanNumber(minV) + ", " + cleanNumber(maxV) + "]";
+          const p = prepStemCanvas(document.getElementById("dblCanvas"));
+          if (!p) return;
+          const { ctx, W, H } = p;
+          const span = Math.max(1e-9, maxV - minV);
+          const cw = W / N, ch = H / N;
+          for (let i = 0; i < N; i++) {
+            for (let j = 0; j < N; j++) {
+              const t = (grid[i][j] - minV) / span;
+              const hue = 220 - t * 210;
+              ctx.fillStyle = "hsl(" + hue.toFixed(0) + ", 78%, 52%)";
+              ctx.fillRect(i * cw, H - (j + 1) * ch, cw + 0.6, ch + 0.6);
+            }
+          }
+        }
+        const dblComputeBtn = document.getElementById("dblComputeBtn");
+        if (dblComputeBtn) dblComputeBtn.addEventListener("click", runDoubleIntegral);
+        document.querySelectorAll("[data-dbl-preset]").forEach((b) => {
+          b.addEventListener("click", () => { document.getElementById("dblExpr").value = b.dataset.dblPreset; runDoubleIntegral(); });
+        });
+
+        // --- Polar Area A = 1/2 ∫ r(t)^2 dt + Visual ---
+        function runPolarArea() {
+          const expr = (document.getElementById("polExpr").value || "1 + cos(t)").trim().replace(/\bt\b/g, "x").replace(/θ/g, "x");
+          const t1 = parseFloat(document.getElementById("polT1").value) || 0;
+          const t2 = parseFloat(document.getElementById("polT2").value) || (2 * Math.PI);
+          const out = document.getElementById("polResultOut");
+          const N = 360;
+          const dt = (t2 - t1) / N;
+          let sum = 0, maxR = 0.5;
+          const pts = [];
+          for (let i = 0; i <= N; i++) {
+            const th = t1 + i * dt;
+            let r = 0;
+            try { r = evalFuncX(expr, th); } catch { r = 0; }
+            if (!Number.isFinite(r)) r = 0;
+            maxR = Math.max(maxR, Math.abs(r));
+            const w = (i === 0 || i === N) ? 1 : (i % 2 === 1 ? 4 : 2);
+            sum += w * r * r;
+            pts.push({ x: r * Math.cos(th), y: r * Math.sin(th) });
+          }
+          const area = 0.5 * (dt / 3) * sum;
+          if (out) out.textContent = "Polar Area A ≈ " + cleanNumber(Math.abs(area)) + " units²\n(½ ∫ r² dθ from " + cleanNumber(t1) + " to " + cleanNumber(t2) + " rad)";
+          const p = prepStemCanvas(document.getElementById("polCanvas"));
+          if (!p) return;
+          const { ctx, W, H, c } = p;
+          ctx.clearRect(0, 0, W, H);
+          const cx = W / 2, cy = H / 2, radPx = Math.min(W, H) * 0.42 / maxR;
+          ctx.strokeStyle = c.grid; ctx.lineWidth = 1;
+          [0.5, 1].forEach((f) => { ctx.beginPath(); ctx.arc(cx, cy, maxR * f * radPx, 0, Math.PI * 2); ctx.stroke(); });
+          ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(W, cy); ctx.moveTo(cx, 0); ctx.lineTo(cx, H); ctx.stroke();
+          ctx.fillStyle = "rgba(8, 145, 178, 0.24)";
+          ctx.strokeStyle = "#0891b2"; ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          pts.forEach((pt) => ctx.lineTo(cx + pt.x * radPx, cy - pt.y * radPx));
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+        const polComputeBtn = document.getElementById("polComputeBtn");
+        if (polComputeBtn) polComputeBtn.addEventListener("click", runPolarArea);
+        document.querySelectorAll("[data-pol-preset]").forEach((b) => {
+          b.addEventListener("click", () => {
+            const [ex, t1, t2] = b.dataset.polPreset.split("|");
+            document.getElementById("polExpr").value = ex;
+            document.getElementById("polT1").value = t1;
+            document.getElementById("polT2").value = t2;
+            runPolarArea();
+          });
+        });
+
+        // --- Symbolic ODE Classification & Steps ---
+        function renderOdeSymbolicSteps(rawExpr) {
+          const s = String(rawExpr || "").replace(/\s+/g, "").toLowerCase();
+          const steps = ["1. Given first-order ODE: dy/dx = " + rawExpr];
+          if (s === "x-y") {
+            steps.push("2. Type: 1st-Order Linear → y' + y = x");
+            steps.push("3. Integrating factor: μ(x) = e^(∫ 1 dx) = eˣ");
+            steps.push("4. d/dx[y·eˣ] = x·eˣ → y·eˣ = (x − 1)eˣ + C");
+            steps.push("5. General solution: y(x) = x − 1 + C·e^(−x)");
+          } else if (/^y\*\(1-y\/?(\d*\.?\d*)\)$/.test(s)) {
+            const K = s.match(/\/(\d*\.?\d*)/)?.[1] || "1";
+            steps.push("2. Type: Separable Logistic ODE with carrying capacity K = " + K);
+            steps.push("3. Separate: dy / [y(1 − y/" + K + ")] = dx → partial fractions");
+            steps.push("4. General solution: y(x) = " + K + " / (1 + C·e^(−x))");
+          } else if (s === "-x/y") {
+            steps.push("2. Type: Separable ODE → y dy = −x dx");
+            steps.push("3. Integrate both sides: ½y² = −½x² + C₁");
+            steps.push("4. Implicit solution: x² + y² = R² (concentric circles)");
+          } else if (/^([+-]?\d*\.?\d*)\*?y$/.test(s)) {
+            const k = s.match(/^([+-]?\d*\.?\d*)\*?y$/)[1] || "1";
+            steps.push("2. Type: Exponential Growth/Decay (separable): dy/y = " + k + " dx");
+            steps.push("3. Integrate: ln|y| = " + k + "x + C₁");
+            steps.push("4. General solution: y(x) = C·e^(" + k + "x)");
+          } else if (!s.includes("y")) {
+            steps.push("2. Type: Direct integration ODE (depends only on x)");
+            steps.push("3. Solution: y(x) = ∫ (" + rawExpr + ") dx + C (click Field or open Integral Studio for closed form)");
+          } else {
+            steps.push("2. Type: General nonlinear ODE — solved numerically via 4th-Order Runge-Kutta (RK4).");
+            steps.push("3. Click anywhere on the slope field above to trace solution curves and compare RK4 vs Euler.");
+          }
+          renderStepList("odeStepsList", steps);
+        }
+
+        // --- Practice Quiz Mode (Trig & Calculus) ---
+        const QUIZ_BANK = [
+          { t: "trig", q: "What is ∫ sin²(x) dx?", o: ["x/2 − sin(2x)/4 + C", "−cos²(x)/2 + C", "x/2 + sin(2x)/4 + C", "sin³(x)/3 + C"], a: 0, e: "Use half-angle identity sin²x = (1 − cos 2x)/2, then integrate to get x/2 − sin(2x)/4 + C." },
+          { t: "trig", q: "Which identity reduces sin⁴(x) for integration?", o: ["((1 − cos 2x)/2)²", "(1 + cos 2x)/2", "1 − cos²x", "sin(2x)/2"], a: 0, e: "sin⁴x = (sin²x)² = ((1 − cos 2x)/2)² = 3/8 − ½cos(2x) + ⅛cos(4x)." },
+          { t: "trig", q: "To integrate ∫ sin³(x)·cos⁴(x) dx, which substitution works best?", o: ["u = cos(x)", "u = sin(x)", "u = tan(x)", "u = x²"], a: 0, e: "Because sin has an odd power, peel off sin(x)dx = −du with u = cos(x): −∫(1 − u²)u⁴ du." },
+          { t: "trig", q: "What is ∫ sec²(x) dx?", o: ["tan(x) + C", "sec(x)tan(x) + C", "ln|sec x| + C", "−cot(x) + C"], a: 0, e: "Since d/dx[tan(x)] = sec²(x), its antiderivative is tan(x) + C." },
+          { t: "int", q: "What is ∫ x·eˣ dx (Integration by Parts)?", o: ["(x − 1)eˣ + C", "(x + 1)eˣ + C", "x·eˣ + C", "½x²eˣ + C"], a: 0, e: "Let u = x, dv = eˣ dx → du = dx, v = eˣ. Then uv − ∫v du = x·eˣ − eˣ + C." },
+          { t: "int", q: "What is ∫ ln(x) dx?", o: ["x·ln|x| − x + C", "1/x + C", "x·ln|x| + C", "ln²(x)/2 + C"], a: 0, e: "Integration by parts with u = ln(x), dv = dx gives x·ln|x| − ∫1 dx = x·ln|x| − x + C." },
+          { t: "int", q: "Using partial fractions, 1/(x² − 1) splits into:", o: ["½/(x−1) − ½/(x+1)", "1/(x−1) + 1/(x+1)", "−½/(x−1) + ½/(x+1)", "1/(x²+1)"], a: 0, e: "1/((x−1)(x+1)) = A/(x−1) + B/(x+1) gives A = ½ and B = −½ by cover-up." },
+          { t: "int", q: "What is ∫ e^(3x) dx?", o: ["(1/3)e^(3x) + C", "3e^(3x) + C", "e^(3x) + C", "e^(3x+1) + C"], a: 0, e: "With u = 3x, du = 3dx, so ∫ e^(3x) dx = (1/3)e^(3x) + C." },
+          { t: "deriv", q: "What is d/dx [sin(3x)]?", o: ["3cos(3x)", "cos(3x)", "−3cos(3x)", "3sin(3x)"], a: 0, e: "By the Chain Rule: derivative of sin(u) is cos(u)·u' = 3cos(3x)." },
+          { t: "deriv", q: "What is d/dx [x²·ln(x)]?", o: ["2x·ln(x) + x", "2x·ln(x)", "2", "x·ln(x) + x²"], a: 0, e: "Product rule: 2x·ln(x) + x²·(1/x) = 2x·ln(x) + x." },
+          { t: "deriv", q: "What is d/dx [tan⁻¹(x)]?", o: ["1 / (1 + x²)", "sec²(x)", "1 / √(1 − x²)", "−1 / (1 + x²)"], a: 0, e: "The derivative of arctan(x) is 1 / (1 + x²)." },
+          { t: "limit", q: "What is lim(x → 0) sin(x) / x?", o: ["1", "0", "∞", "DNE"], a: 0, e: "Form 0/0: by L'Hôpital's rule, lim cos(x)/1 = cos(0) = 1." },
+          { t: "limit", q: "What is lim(x → 0) (1 − cos(x)) / x²?", o: ["1/2", "0", "1", "2"], a: 0, e: "Apply L'Hôpital twice: sin(x)/(2x) → cos(x)/2 → 1/2." },
+          { t: "limit", q: "What is lim(x → 0) (eˣ − 1) / x?", o: ["1", "0", "e", "−1"], a: 0, e: "Form 0/0: L'Hôpital gives lim eˣ / 1 = e⁰ = 1." },
+          { t: "limit", q: "What is lim(x → ∞) (3x² + 1) / (x² + 5)?", o: ["3", "0", "1/5", "∞"], a: 0, e: "Same degree numerator & denominator: limit equals ratio of leading coefficients 3/1 = 3." },
+        ];
+        const QUIZ_KEY = "scicalkh_quiz_v1";
+        let quizStats = { score: 0, total: 0, streak: 0, best: 0 };
+        try { const qd = JSON.parse(localStorage.getItem(QUIZ_KEY) || "{}"); if (qd && typeof qd.score === "number") quizStats = { ...quizStats, ...qd }; } catch { /* ignore */ }
+        let quizTopic = "all", curQuizQ = null, quizAnswered = false;
+        function saveQuizStats() { try { localStorage.setItem(QUIZ_KEY, JSON.stringify(quizStats)); } catch { /* ignore */ } }
+        function renderQuizStats() {
+          const s = document.getElementById("quizScoreText");
+          const st = document.getElementById("quizStreakText");
+          const b = document.getElementById("quizBestText");
+          if (s) s.textContent = "Score: " + quizStats.score + " / " + quizStats.total;
+          if (st) st.textContent = "Streak: " + quizStats.streak;
+          if (b) b.textContent = "Best: " + quizStats.best;
+        }
+        function nextQuizQuestion() {
+          const pool = quizTopic === "all" ? QUIZ_BANK : QUIZ_BANK.filter((q) => q.t === quizTopic);
+          const pick = pool[Math.floor(Math.random() * pool.length)] || QUIZ_BANK[0];
+          curQuizQ = pick;
+          quizAnswered = false;
+          document.getElementById("quizQuestion").textContent = pick.q;
+          const expEl = document.getElementById("quizExplain");
+          expEl.classList.remove("show");
+          expEl.textContent = "";
+          const optsEl = document.getElementById("quizOptions");
+          optsEl.innerHTML = "";
+          // Shuffle display indices
+          const idxs = [0, 1, 2, 3].sort(() => Math.random() - 0.5);
+          idxs.forEach((origIdx) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "quiz-opt";
+            btn.textContent = pick.o[origIdx];
+            btn.addEventListener("click", () => {
+              if (quizAnswered) return;
+              quizAnswered = true;
+              quizStats.total++;
+              const isCorrect = origIdx === pick.a;
+              if (isCorrect) {
+                quizStats.score++;
+                quizStats.streak++;
+                if (quizStats.streak > quizStats.best) quizStats.best = quizStats.streak;
+                btn.classList.add("is-right");
+              } else {
+                quizStats.streak = 0;
+                btn.classList.add("is-wrong");
+                optsEl.querySelectorAll(".quiz-opt").forEach((ob) => {
+                  if (ob.textContent === pick.o[pick.a]) ob.classList.add("is-right");
+                });
+              }
+              optsEl.querySelectorAll(".quiz-opt").forEach((ob) => { ob.disabled = true; });
+              expEl.textContent = (isCorrect ? "✓ Correct! " : "✗ Not quite. ") + pick.e;
+              expEl.classList.add("show");
+              saveQuizStats();
+              renderQuizStats();
+            });
+            optsEl.appendChild(btn);
+          });
+        }
+        function openQuizModal() {
+          renderQuizStats();
+          if (!curQuizQ) nextQuizQuestion();
+          openAuxModal("quizModal");
+        }
+        const quizOpenBtn = document.getElementById("quizOpenBtn");
+        if (quizOpenBtn) quizOpenBtn.addEventListener("click", openQuizModal);
+        const quizNextBtn = document.getElementById("quizNextBtn");
+        if (quizNextBtn) quizNextBtn.addEventListener("click", nextQuizQuestion);
+        const quizResetStatsBtn = document.getElementById("quizResetStatsBtn");
+        if (quizResetStatsBtn) quizResetStatsBtn.addEventListener("click", () => {
+          quizStats = { score: 0, total: 0, streak: 0, best: 0 };
+          saveQuizStats();
+          renderQuizStats();
+          showToast("Quiz stats reset");
+        });
+        document.querySelectorAll("[data-quiz-topic]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            quizTopic = btn.dataset.quizTopic;
+            document.querySelectorAll("[data-quiz-topic]").forEach((b) => b.classList.toggle("is-primary", b === btn));
+            nextQuizQuestion();
+          });
+        });
+
+        // --- Smart Android Back Button Hook (called by MainActivity.java) ---
+        window.__scicalcHandleBack = function () {
+          // 1. Close any open modal dialog
+          if (document.querySelector(".aux-modal.open")) { closeAllAux(); return true; }
+          // 2. Close mode list view if open
+          const mlp = document.getElementById("modeListPanel");
+          if (mlp && mlp.classList.contains("is-open")) { toggleModeList(false); return true; }
+          // 3. Close command palette
+          const cb = document.getElementById("cmdBackdrop");
+          if (cb && cb.classList.contains("open")) { toggleCmdPalette(false); return true; }
+          // 4. Close constants/variables sheet
+          if (state.sheetOpen) { setSheetOpen(false); return true; }
+          // 5. Return from any other mode to Scientific home
+          if (prefs.mode && prefs.mode !== "sci") { setMode("sci"); return true; }
+          // 6. Close keypad extra page back to main
+          if (activeKeypadPage !== "main") { setKeypadPage("main"); return true; }
+          return false;
+        };
 
         renderHistory();
         renderDisplay();
