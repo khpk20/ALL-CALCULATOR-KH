@@ -1,4 +1,4 @@
-const CACHE_NAME = "scicalc-offline-v1";
+const CACHE_NAME = "scicalc-offline-v2";
 const PRECACHE_ASSETS = [
   "/",
   "/index.html",
@@ -12,7 +12,9 @@ const PRECACHE_ASSETS = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_ASSETS)).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.allSettled(PRECACHE_ASSETS.map((asset) => cache.add(asset)))
+    ).then(() => self.skipWaiting())
   );
 });
 
@@ -28,6 +30,33 @@ self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.endsWith(".apk")) return;
+
+  const isNavigation =
+    event.request.mode === "navigate" ||
+    url.pathname === "/" ||
+    url.pathname === "/index.html";
+
+  if (isNavigation) {
+    event.respondWith(
+      fetch(event.request)
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put(event.request, copy.clone());
+              cache.put("/index.html", copy);
+            });
+          }
+          return res;
+        })
+        .catch(() =>
+          caches.match(event.request).then((cached) => cached || caches.match("/index.html"))
+        )
+    );
+    return;
+  }
+
   event.respondWith(
     caches.match(event.request).then((cached) => {
       const network = fetch(event.request)
@@ -38,7 +67,7 @@ self.addEventListener("fetch", (event) => {
           }
           return res;
         })
-        .catch(() => cached || caches.match("/index.html"));
+        .catch(() => cached);
       return cached || network;
     })
   );

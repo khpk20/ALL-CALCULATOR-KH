@@ -156,6 +156,7 @@ mkdir -p "$ROOT_DIR/public"
 JAVA_HOME="$JDK_DIR" PATH="$JDK_DIR/bin:$PATH" "$BT/apksigner" sign \
   --ks "$KEYSTORE" --ks-pass pass:android --key-pass pass:android \
   --out "$OUT_APK" "$WORK/aligned.apk"
+rm -f "$OUT_APK.idsig"
 
 echo "==> Verifying signature and metadata"
 JAVA_HOME="$JDK_DIR" PATH="$JDK_DIR/bin:$PATH" "$BT/apksigner" verify "$OUT_APK"
