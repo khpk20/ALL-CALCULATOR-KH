@@ -1,7 +1,7 @@
 {
   "id": "/",
   "name": "Scientific Calculator all in one-KH",
-  "short_name": "SciCalc-KH",
+  "short_name": "SciCal-KH",
   "description": "An offline-first scientific calculator and STEM studio with graphing, calculus, ODEs, Fourier audio synthesis, chemistry, physics, and Bayes probability labs.",
   "start_url": "/",
   "scope": "/",

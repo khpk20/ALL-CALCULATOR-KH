@@ -40,7 +40,7 @@ cp "$ROOT_DIR/public/pwa-192x192.png" "$WORK/res/mipmap-xxxhdpi/ic_launcher.png"
 cat > "$WORK/res/values/strings.xml" <<'EOF'
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Scientific Calculator all in one-KH</string>
+    <string name="app_name">SciCal-KH</string>
 </resources>
 EOF
 
@@ -151,7 +151,7 @@ if [ ! -f "$KEYSTORE" ]; then
     -validity 10000 -dname "CN=Android Debug,O=Android,C=US" >/dev/null 2>&1
 fi
 
-OUT_APK="$ROOT_DIR/public/scientific-calculator.apk"
+OUT_APK="$ROOT_DIR/public/SciCal-KH.apk"
 mkdir -p "$ROOT_DIR/public"
 JAVA_HOME="$JDK_DIR" PATH="$JDK_DIR/bin:$PATH" "$BT/apksigner" sign \
   --ks "$KEYSTORE" --ks-pass pass:android --key-pass pass:android \

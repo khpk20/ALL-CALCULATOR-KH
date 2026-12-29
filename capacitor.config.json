@@ -1,6 +1,6 @@
 {
   "appId": "com.scicalc.offline",
-  "appName": "Scientific Calculator all in one-KH",
+  "appName": "SciCal-KH",
   "webDir": "dist",
   "bundledWebRuntime": false,
   "android": {
