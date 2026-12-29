@@ -27,6 +27,20 @@ export default defineConfig(() => {
           }
         },
       },
+      {
+        name: 'apk-mime-headers',
+        configureServer(server) {
+          server.middlewares.use((req, res, next) => {
+            const urlPath = (req.url || '').split('?')[0];
+            if (urlPath.endsWith('.apk')) {
+              res.setHeader('Content-Type', 'application/vnd.android.package-archive');
+              res.setHeader('Content-Disposition', 'attachment; filename="Scientific-Calculator-all-in-one-KH-v1.1.0.apk"');
+              res.setHeader('Cache-Control', 'no-store');
+            }
+            next();
+          });
+        },
+      },
     ],
     // Pre-bundle pre-installed React hook libraries at boot so lazy discovery
     // with HMR disabled cannot split React across mismatched .vite/deps hashes.
