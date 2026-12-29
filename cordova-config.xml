@@ -3,12 +3,12 @@
         version="1.0.0"
         xmlns="http://www.w3.org/ns/widgets"
         xmlns:cdv="http://cordova.apache.org/ns/1.0">
-    <name>Scientific Calculator</name>
+    <name>Scientific Calculator all in one-KH</name>
     <description>
         Offline-first single-file scientific calculator and STEM studio with graphing, calculus, ODE slope fields, Fourier audio synthesis, chemistry, physics, and Bayes probability labs.
     </description>
     <author email="support@scicalc.local" href="https://localhost">
-        Scientific Calculator
+        Scientific Calculator all in one-KH
     </author>
 
     <content src="index.html" />

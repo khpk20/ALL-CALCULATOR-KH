@@ -40,7 +40,7 @@ cp "$ROOT_DIR/public/pwa-192x192.png" "$WORK/res/mipmap-xxxhdpi/ic_launcher.png"
 cat > "$WORK/res/values/strings.xml" <<'EOF'
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Scientific Calculator</string>
+    <string name="app_name">Scientific Calculator all in one-KH</string>
 </resources>
 EOF
 
