@@ -2629,6 +2629,152 @@
       .pwa-offline-banner.open { display: flex; }
       #pwaInstallBtn { display: none; border-color: var(--accent); color: var(--accent); }
       #pwaInstallBtn.is-visible { display: inline-flex; }
+
+      /* Effortless Math Typing: Quick Type Bar + Floating Smart Math Dock */
+      .quick-type-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 8px;
+        padding-top: 8px;
+        border-top: 1px dashed var(--border-subtle);
+      }
+      .quick-type-input {
+        flex: 1;
+        min-width: 0;
+        height: 34px;
+        padding: 0 10px;
+        border-radius: 8px;
+        border: 1px solid var(--border-subtle);
+        background: var(--bg-chassis);
+        color: var(--text-primary);
+        font-family: var(--font-mono);
+        font-size: 13px;
+        outline: none;
+        transition: border-color 0.14s ease, box-shadow 0.14s ease;
+      }
+      .quick-type-input:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 18%, transparent);
+      }
+      .quick-type-input::placeholder {
+        color: var(--text-muted);
+        font-size: 12px;
+      }
+      .quick-type-go {
+        flex-shrink: 0;
+        height: 34px;
+        min-width: 40px;
+        padding: 0 12px;
+        border-radius: 8px;
+        border: 1px solid var(--accent);
+        background: var(--accent);
+        color: #fff;
+        font-family: var(--font-mono);
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .quick-type-go:hover { filter: brightness(1.06); }
+      .eq-quick-card {
+        grid-column: 1 / -1;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .eq-quick-row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .eq-quick-row .tool-input {
+        flex: 1;
+        min-width: 200px;
+        font-family: var(--font-mono);
+      }
+      .eq-live-hint {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: var(--text-secondary);
+        min-height: 16px;
+      }
+      .smart-math-dock {
+        position: fixed;
+        left: 50%;
+        bottom: 12px;
+        transform: translate(-50%, 130%);
+        opacity: 0;
+        pointer-events: none;
+        z-index: 950;
+        width: min(740px, calc(100vw - 20px));
+        padding: 8px 10px;
+        border-radius: 12px;
+        border: 1px solid var(--border-subtle);
+        background: var(--bg-surface, var(--bg-chassis));
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24);
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        transition: transform 0.16s ease, opacity 0.16s ease;
+      }
+      .smart-math-dock.open {
+        transform: translate(-50%, 0);
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .smd-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        min-height: 20px;
+      }
+      .smd-preview {
+        font-family: var(--font-mono);
+        font-size: 13px;
+        color: var(--accent);
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .smd-keys {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        gap: 5px;
+        padding-bottom: 2px;
+        scrollbar-width: thin;
+      }
+      .smd-key {
+        flex: 0 0 auto;
+        min-width: 34px;
+        height: 32px;
+        padding: 0 9px;
+        border-radius: 7px;
+        border: 1px solid var(--border-subtle);
+        background: var(--bg-chassis);
+        color: var(--text-primary);
+        font-family: var(--font-mono);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        user-select: none;
+      }
+      .smd-key:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .smd-key.smd-accent {
+        border-color: color-mix(in srgb, var(--accent) 55%, var(--border-subtle));
+        color: var(--accent);
+      }
+      .smd-key.smd-done {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+      }
     </style>
   </head>
   <body>
@@ -2996,6 +3142,20 @@
 
             <div class="display-preview" id="displayPreview"></div>
             <div class="textbook-preview" id="textbookPreview" aria-hidden="true"></div>
+            <div class="quick-type-row">
+              <input
+                type="text"
+                class="quick-type-input"
+                id="sciQuickInput"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                enterkeyhint="done"
+                aria-label="Type math expression directly"
+                placeholder="Quick type: 2x3, 2**5, sin^-1(0.5), arcsin(0.5), asin(0.5)"
+              />
+              <button type="button" class="quick-type-go" id="sciQuickGoBtn" aria-label="Evaluate typed expression" title="Evaluate (=)">=</button>
+            </div>
           </div>
 
           <!-- 2nd / Memory / STO Bar -->
@@ -3020,9 +3180,9 @@
               <button type="button" class="key key-sci" data-action="input" data-value=")" data-key-hint=")" aria-label="Right parenthesis">)</button>
 
               <!-- Row 2 -->
-              <button type="button" class="key key-sci has-sub" data-shift-slot="asin" data-action="fn" data-value="sin⁻¹(" aria-label="Inverse sine"><span class="key-sub">sinh⁻¹</span><span class="key-main">sin<sup>−1</sup></span></button>
-              <button type="button" class="key key-sci has-sub" data-shift-slot="acos" data-action="fn" data-value="cos⁻¹(" aria-label="Inverse cosine"><span class="key-sub">cosh⁻¹</span><span class="key-main">cos<sup>−1</sup></span></button>
-              <button type="button" class="key key-sci has-sub" data-shift-slot="atan" data-action="fn" data-value="tan⁻¹(" aria-label="Inverse tangent"><span class="key-sub">tanh⁻¹</span><span class="key-main">tan<sup>−1</sup></span></button>
+              <button type="button" class="key key-sci has-sub" data-shift-slot="asin" data-action="fn" data-value="sin⁻¹(" data-key-hint="S" aria-label="Inverse sine"><span class="key-sub">sinh⁻¹</span><span class="key-main">sin<sup>−1</sup></span></button>
+              <button type="button" class="key key-sci has-sub" data-shift-slot="acos" data-action="fn" data-value="cos⁻¹(" data-key-hint="C" aria-label="Inverse cosine"><span class="key-sub">cosh⁻¹</span><span class="key-main">cos<sup>−1</sup></span></button>
+              <button type="button" class="key key-sci has-sub" data-shift-slot="atan" data-action="fn" data-value="tan⁻¹(" data-key-hint="T" aria-label="Inverse tangent"><span class="key-sub">tanh⁻¹</span><span class="key-main">tan<sup>−1</sup></span></button>
               <button type="button" class="key key-sci" data-action="const" data-value="π" data-key-hint="p" aria-label="Pi constant">π</button>
               <button type="button" class="key key-sci" data-action="const" data-value="e" data-key-hint="e" aria-label="Euler's number">e</button>
 
@@ -3269,6 +3429,14 @@
           </div>
 
           <div id="solverPanePoly" class="tool-grid-2">
+            <div class="tool-card eq-quick-card">
+              <div class="tool-label">Easy Equation Box (auto-fills a, b, c, d &amp; solves)</div>
+              <div class="eq-quick-row">
+                <input type="text" class="tool-input" id="polyEqInput" value="" placeholder="Type: x^2 - 5x + 6 = 0, 2x^2 = 8, or x^3 - 6x^2 + 11x - 6 = 0" aria-label="Type quadratic or cubic equation" data-math-input="poly" />
+                <button type="button" class="tool-btn primary" id="polyEqSolveBtn">Solve Equation</button>
+              </div>
+              <div class="eq-live-hint" id="polyEqHint">Tip: use ** or ^ for power, x²/x³ chips below, and type = directly.</div>
+            </div>
             <div class="tool-card">
               <div class="tool-label">Quadratic: ax² + bx + c = 0</div>
               <div class="tool-grid-3">
@@ -3293,11 +3461,12 @@
           </div>
 
           <div id="solverPaneRoot" class="tool-card" style="display:none;">
-            <div class="tool-label">General Numeric Root Finder: f(x) = 0 (Newton–Raphson)</div>
+            <div class="tool-label">General Numeric Root Finder: f(x) = 0 or LHS = RHS (Newton–Raphson)</div>
             <div class="tool-grid-2">
-              <input type="text" class="tool-input" id="rootExpr" value="cos(x) - x" aria-label="Equation expression" placeholder="f(x)" />
+              <input type="text" class="tool-input" id="rootExpr" value="cos(x) - x" aria-label="Equation expression" placeholder="e.g. cos(x) = x  or  x^2 = 9" />
               <input type="number" step="any" class="tool-input" id="rootGuess" value="0.7" aria-label="Initial guess x0" placeholder="Initial guess x₀" />
             </div>
+            <div class="eq-live-hint" id="rootEqHint"></div>
             <div class="tool-row">
               <button type="button" class="tool-btn primary" id="solveRootBtn">Find Root</button>
               <button type="button" class="tool-btn" id="rootSendBtn">Send Root to Calc</button>
@@ -3932,18 +4101,21 @@
           <div class="tool-card">
             <div class="tool-row" style="flex-wrap:wrap;">
               <span class="tool-label" style="font-size:16px;">∫</span>
-              <input type="text" class="tool-input" id="intStudioExpr" value="3*x^2 - 2*x + cos(x)" style="flex:1;min-width:200px;" aria-label="Integrand f(x)" placeholder="e.g. x*e^x, sin(2*x+1), 1/(x^2-1)" />
+              <input type="text" class="tool-input" id="intStudioExpr" value="3*x^2 - 2*x + cos(x)" style="flex:1;min-width:200px;" aria-label="Integrand f(x)" placeholder="e.g. sin^4 x, cos^3(2x), tan^4 x, sec^3 x, x*e^x" />
               <span class="tool-label">dx</span>
               <button type="button" class="tool-btn primary" id="intStudioBtn">Integrate</button>
             </div>
             <div class="tool-row" style="flex-wrap:wrap;">
               <button type="button" class="mini-btn" data-int-preset="3*x^2 - 2*x + cos(x)">Poly + Trig</button>
+              <button type="button" class="mini-btn" data-int-preset="sin^4 x">sin⁴ x</button>
+              <button type="button" class="mini-btn" data-int-preset="cos^4 x">cos⁴ x</button>
+              <button type="button" class="mini-btn" data-int-preset="tan^3 x">tan³ x</button>
+              <button type="button" class="mini-btn" data-int-preset="sec^4 x">sec⁴ x</button>
+              <button type="button" class="mini-btn" data-int-preset="sin^2(x)*cos^2(x)">sin²x·cos²x</button>
               <button type="button" class="mini-btn" data-int-preset="sin(2*x + 1) + e^(3*x)">u-Sub</button>
               <button type="button" class="mini-btn" data-int-preset="x*e^x">x·eˣ (Parts)</button>
-              <button type="button" class="mini-btn" data-int-preset="x*sin(x)">x·sin(x)</button>
               <button type="button" class="mini-btn" data-int-preset="x*ln(x)">x·ln(x)</button>
               <button type="button" class="mini-btn" data-int-preset="1/(x^2 - 4)">Partial Frac</button>
-              <button type="button" class="mini-btn" data-int-preset="1/(x^2 + 9)">atan</button>
               <button type="button" class="mini-btn" data-int-preset="e^(-x^2)">Gaussian (Num)</button>
             </div>
             <div class="int-textbook" id="intTextbookOut" aria-live="polite"></div>
@@ -4535,8 +4707,10 @@
         const SPECIAL_TOKENS = [
           "sinh⁻¹(", "cosh⁻¹(", "tanh⁻¹(",
           "sin⁻¹(", "cos⁻¹(", "tan⁻¹(",
+          "sec⁻¹(", "csc⁻¹(", "cot⁻¹(",
           "sinh(", "cosh(", "tanh(",
           "sin(", "cos(", "tan(",
+          "sec(", "csc(", "cot(",
           "log₂(", "log(", "ln(", "abs(",
           "√(", "∛(",
           "nCr", "nPr", "mod", "ʸ√", "ANS",
@@ -4704,10 +4878,16 @@
         const FUNC_NAMES = [
           "sinh⁻¹", "cosh⁻¹", "tanh⁻¹",
           "sin⁻¹", "cos⁻¹", "tan⁻¹",
+          "sec⁻¹", "csc⁻¹", "cot⁻¹",
+          "arcsinh", "arccosh", "arctanh",
+          "arcsin", "arccos", "arctan",
+          "arcsec", "arccsc", "arccot",
           "asinh", "acosh", "atanh",
           "asin", "acos", "atan",
+          "asec", "acsc", "acot",
           "sinh", "cosh", "tanh",
-          "sin", "cos", "tan", "sec",
+          "sin", "cos", "tan",
+          "sec", "csc", "cot",
           "log₂", "log2", "log", "ln",
           "abs", "sqrt", "cbrt",
           "√", "∛",
@@ -4813,13 +4993,14 @@
               continue;
             }
 
-            // Custom constants (longest match, identifier boundary check)
+            // Custom constants & single-letter variables (longest match; allows xy, 2xy, xsin(x))
             let matchedCustom = null;
             for (let c = 0; c < customNames.length; c++) {
               const name = customNames[c];
               if (source.startsWith(name, i)) {
                 const nextCh = source[i + name.length] || "";
-                if (!/[A-Za-z0-9_]/.test(nextCh)) {
+                const allowAdjacent = name.length === 1 && nextCh !== "_";
+                if (allowAdjacent || !/[A-Za-z0-9_]/.test(nextCh)) {
                   matchedCustom = name;
                   break;
                 }
@@ -4837,14 +5018,14 @@
               i++;
               continue;
             }
-            if (ch === "e" && !/[A-Za-z0-9_]/.test(source[i + 1] || "")) {
+            if (ch === "e" && source[i + 1] !== "_" && (!/[A-Za-z0-9]/.test(source[i + 1] || "") || customMap.has(source[i + 1]))) {
               tokens.push({ type: "CONST", name: "e" });
               i++;
               continue;
             }
 
-            // Saved variables A, B, C, D, X, Y
-            if (VAR_NAMES.includes(ch) && !/[A-Za-z0-9_]/.test(source[i + 1] || "")) {
+            // Saved variables A, B, C, D, X, Y (allows implicit AB, Xsin(X))
+            if (VAR_NAMES.includes(ch) && source[i + 1] !== "_") {
               const val = varsMap && typeof varsMap[ch] === "number" ? varsMap[ch] : 0;
               tokens.push({ type: "NUM", value: val });
               i++;
@@ -4926,8 +5107,21 @@
               if (Math.abs(c) < 1e-14) throw new MathEvalError("Domain error");
               return cleanZero(1 / c);
             }
+            case "csc": {
+              const rad = angleMode === "DEG" ? toRad(arg) : arg;
+              const s = Math.sin(rad);
+              if (Math.abs(s) < 1e-14) throw new MathEvalError("Domain error");
+              return cleanZero(1 / s);
+            }
+            case "cot": {
+              const rad = angleMode === "DEG" ? toRad(arg) : arg;
+              const s = Math.sin(rad);
+              if (Math.abs(s) < 1e-14) throw new MathEvalError("Domain error");
+              return cleanZero(Math.cos(rad) / s);
+            }
             case "sin⁻¹":
-            case "asin": {
+            case "asin":
+            case "arcsin": {
               if (arg < -1 || arg > 1) {
                 if (Math.abs(arg) <= 1 + 1e-12) arg = Math.sign(arg);
                 else throw new MathEvalError("Domain error");
@@ -4936,7 +5130,8 @@
               return angleMode === "DEG" ? cleanZero(toDeg(res)) : cleanZero(res);
             }
             case "cos⁻¹":
-            case "acos": {
+            case "acos":
+            case "arccos": {
               if (arg < -1 || arg > 1) {
                 if (Math.abs(arg) <= 1 + 1e-12) arg = Math.sign(arg);
                 else throw new MathEvalError("Domain error");
@@ -4945,8 +5140,35 @@
               return angleMode === "DEG" ? cleanZero(toDeg(res)) : cleanZero(res);
             }
             case "tan⁻¹":
-            case "atan": {
+            case "atan":
+            case "arctan": {
               const res = Math.atan(arg);
+              return angleMode === "DEG" ? cleanZero(toDeg(res)) : cleanZero(res);
+            }
+            case "sec⁻¹":
+            case "asec":
+            case "arcsec": {
+              if (Math.abs(arg) < 1) {
+                if (Math.abs(arg) >= 1 - 1e-12) arg = Math.sign(arg);
+                else throw new MathEvalError("Domain error");
+              }
+              const res = Math.acos(1 / arg);
+              return angleMode === "DEG" ? cleanZero(toDeg(res)) : cleanZero(res);
+            }
+            case "csc⁻¹":
+            case "acsc":
+            case "arccsc": {
+              if (Math.abs(arg) < 1) {
+                if (Math.abs(arg) >= 1 - 1e-12) arg = Math.sign(arg);
+                else throw new MathEvalError("Domain error");
+              }
+              const res = Math.asin(1 / arg);
+              return angleMode === "DEG" ? cleanZero(toDeg(res)) : cleanZero(res);
+            }
+            case "cot⁻¹":
+            case "acot":
+            case "arccot": {
+              const res = arg === 0 ? Math.PI / 2 : (arg > 0 ? Math.atan(1 / arg) : Math.PI + Math.atan(1 / arg));
               return angleMode === "DEG" ? cleanZero(toDeg(res)) : cleanZero(res);
             }
             case "sinh":
@@ -4957,13 +5179,16 @@
               return cleanZero(Math.tanh(arg));
             case "sinh⁻¹":
             case "asinh":
+            case "arcsinh":
               return cleanZero(Math.asinh(arg));
             case "cosh⁻¹":
             case "acosh":
+            case "arccosh":
               if (arg < 1) throw new MathEvalError("Domain error");
               return cleanZero(Math.acosh(arg));
             case "tanh⁻¹":
             case "atanh":
+            case "arctanh":
               if (arg <= -1 || arg >= 1) throw new MathEvalError("Domain error");
               return cleanZero(Math.atanh(arg));
             case "log":
@@ -6544,27 +6769,172 @@
         }
 
         /* ===================================================================
-           Clipboard Paste Sanitizer
+           Clipboard Paste & Smart Math Normalizer
            =================================================================== */
+        const SUP_CHAR_MAP = { "⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4", "⁵": "5", "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9", "⁺": "+", "⁻": "-" };
+        function normalizeInverseFuncs(raw) {
+          let s = String(raw || "");
+          // Normalize sin^-1, sin^(-1), sin**-1, sin⁻¹ (with optional spaces) BEFORE superscript expansion
+          const invPairs = [
+            ["sinh", "sinh⁻¹"], ["cosh", "cosh⁻¹"], ["tanh", "tanh⁻¹"],
+            ["sin", "sin⁻¹"], ["cos", "cos⁻¹"], ["tan", "tan⁻¹"],
+            ["sec", "sec⁻¹"], ["csc", "csc⁻¹"], ["cot", "cot⁻¹"],
+          ];
+          invPairs.forEach(([fn, sym]) => {
+            const rePow = new RegExp("\\b" + fn + "\\s*(?:\\^|\\*\\*)\\s*(?:\\(\\s*[−\\-–—]1\\s*\\)|[−\\-–—]1)(?![0-9.])", "gi");
+            s = s.replace(rePow, sym);
+            const reSup = new RegExp("\\b" + fn + "\\s*[⁻\\-–—]¹", "gi");
+            s = s.replace(reSup, sym);
+          });
+          // Normalize arc* and a* names (works with or without parentheses!)
+          const aliasPairs = [
+            ["arcsinh", "sinh⁻¹"], ["arccosh", "cosh⁻¹"], ["arctanh", "tanh⁻¹"],
+            ["arcsin", "sin⁻¹"], ["arccos", "cos⁻¹"], ["arctan", "tan⁻¹"],
+            ["arcsec", "sec⁻¹"], ["arccsc", "csc⁻¹"], ["arccot", "cot⁻¹"],
+            ["asinh", "sinh⁻¹"], ["acosh", "cosh⁻¹"], ["atanh", "tanh⁻¹"],
+            ["asin", "sin⁻¹"], ["acos", "cos⁻¹"], ["atan", "tan⁻¹"],
+            ["asec", "sec⁻¹"], ["acsc", "csc⁻¹"], ["acot", "cot⁻¹"],
+          ];
+          aliasPairs.forEach(([alias, sym]) => {
+            s = s.replace(new RegExp("\\b" + alias + "\\b", "gi"), sym);
+          });
+          return s;
+        }
+        function expandUnicodeSuperscripts(str) {
+          // Leave function inverse marker ⁻¹ intact right after trig/hyperbolic names
+          return String(str).replace(/(sinh|cosh|tanh|sin|cos|tan|sec|csc|cot)(⁻¹)|[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+/gi, (run, fnName, invMark) => {
+            if (invMark) return fnName.toLowerCase() + invMark;
+            if (run === "²" || run === "³") return run;
+            const ascii = run.split("").map((ch) => SUP_CHAR_MAP[ch] || ch).join("");
+            return "^(" + ascii + ")";
+          });
+        }
+        function stripEquationPrefix(raw) {
+          return String(raw || "")
+            .trim()
+            .replace(/^\s*(?:dy\s*\/\s*dx|d[A-Za-z]\s*\/\s*d[A-Za-z]|[fghryz]\s*\(\s*[xyt]\s*\)|[yYrRfFgGhH]'?)\s*=\s*/i, "");
+        }
+        function normalizeEquationToZero(raw) {
+          const s = String(raw || "").trim();
+          const eqIdx = s.indexOf("=");
+          if (eqIdx === -1) return s;
+          const lhs = s.slice(0, eqIdx).trim();
+          const rhs = s.slice(eqIdx + 1).trim();
+          if (!lhs) return rhs;
+          if (!rhs || rhs === "0") return lhs;
+          return "(" + lhs + ")-(" + rhs + ")";
+        }
+        function normalizeTrigPowers(raw) {
+          const s = String(raw || "");
+          const reFn = /(sinh|cosh|tanh|sin|cos|tan|sec|csc|cot)/gi;
+          let out = "";
+          let i = 0;
+          while (i < s.length) {
+            reFn.lastIndex = i;
+            const m = reFn.exec(s);
+            if (!m) { out += s.slice(i); break; }
+            const start = m.index;
+            const prevCh = start > 0 ? s[start - 1] : "";
+            // Skip if part of a longer word like 'asin' (already normalized earlier)
+            if (/[A-Za-z]/.test(prevCh)) {
+              out += s.slice(i, start + m[0].length);
+              i = start + m[0].length;
+              continue;
+            }
+            const fn = m[0].toLowerCase();
+            let j = start + m[0].length;
+            // Skip spaces before power marker
+            let k = j;
+            while (k < s.length && /\s/.test(s[k])) k++;
+            let exp = null;
+            if (s[k] === "²") { exp = "2"; k++; }
+            else if (s[k] === "³") { exp = "3"; k++; }
+            else if (s[k] === "^" || (s[k] === "*" && s[k + 1] === "*")) {
+              k += s[k] === "^" ? 1 : 2;
+              while (k < s.length && /\s/.test(s[k])) k++;
+              if (s[k] === "(") {
+                let d = 0, p = k;
+                while (p < s.length) {
+                  if (s[p] === "(") d++;
+                  else if (s[p] === ")") { d--; if (d === 0) break; }
+                  p++;
+                }
+                if (p < s.length && d === 0) {
+                  exp = s.slice(k + 1, p).trim();
+                  k = p + 1;
+                }
+              } else {
+                const em = s.slice(k).match(/^([+-−]?\d+\.?\d*)/);
+                if (em) {
+                  exp = em[1].replace(/−/g, "-");
+                  k += em[1].length;
+                }
+              }
+            }
+            // Don't touch inverse notation (-1)
+            if (!exp || exp === "-1" || exp === "−1") {
+              out += s.slice(i, start + m[0].length);
+              i = start + m[0].length;
+              continue;
+            }
+            // Now parse the argument after the power: (expr), or simple term like x / 2x / 3*x / pi
+            while (k < s.length && /\s/.test(s[k])) k++;
+            let arg = null;
+            let endIdx = k;
+            if (s[k] === "(") {
+              let d = 0, p = k;
+              while (p < s.length) {
+                if (s[p] === "(") d++;
+                else if (s[p] === ")") { d--; if (d === 0) break; }
+                p++;
+              }
+              if (p < s.length && d === 0) {
+                arg = normalizeTrigPowers(s.slice(k + 1, p));
+                endIdx = p + 1;
+              }
+            } else {
+              const am = s.slice(k).match(/^((?:\d+\.?\d*\*?)?(?:pi|π|[xytA-DX-Y]))(?![A-Za-z_])/i);
+              if (am) {
+                arg = am[1];
+                endIdx = k + am[1].length;
+              }
+            }
+            if (!arg) {
+              out += s.slice(i, start + m[0].length);
+              i = start + m[0].length;
+              continue;
+            }
+            out += s.slice(i, start) + "(" + fn + "(" + arg + "))^(" + exp + ")";
+            i = endIdx;
+          }
+          return out;
+        }
         function sanitizePastedText(text) {
-          return text
+          return normalizeTrigPowers(expandUnicodeSuperscripts(normalizeInverseFuncs(String(text || ""))))
             .replace(/,/g, "")
             .replace(/\s+/g, "")
+            .replace(/[\[\{]/g, "(")
+            .replace(/[\]\}]/g, ")")
+            .replace(/\*\*/g, "^")
+            .replace(/[·∙⋅]/g, "×")
             .replace(/\*/g, "×")
             .replace(/\//g, "÷")
+            .replace(/[–—]/g, "−")
             .replace(/-/g, "−")
             .replace(/\bpi\b/gi, "π")
-            .replace(/asinh\(/gi, "sinh⁻¹(")
-            .replace(/acosh\(/gi, "cosh⁻¹(")
-            .replace(/atanh\(/gi, "tanh⁻¹(")
-            .replace(/asin\(/gi, "sin⁻¹(")
-            .replace(/acos\(/gi, "cos⁻¹(")
-            .replace(/atan\(/gi, "tan⁻¹(")
             .replace(/sqrt\(/gi, "√(")
             .replace(/cbrt\(/gi, "∛(")
             .replace(/log2\(/gi, "log₂(")
             // Convert lowercase scientific exponent like 1.5e-4 or 2e5 into uppercase E
             .replace(/([0-9.])e([+\-−]?[0-9]+)/g, "$1E$2");
+        }
+        function sanitizeCalcQuickText(text) {
+          let s = String(text || "").replace(/=\s*$/, "");
+          // Treat x / X between numbers or parentheses as multiplication inside main calculator
+          s = s.replace(/([0-9.)²³!%])\s*[xX]\s*([0-9.(√∛πe])/g, "$1×$2");
+          s = s.replace(/([0-9.)²³!%])\s*[xX]\s*([0-9.(√∛πe])/g, "$1×$2");
+          s = s.replace(/(^|[\s(+−×÷^])([0-9]+)\s*[xX]\s*(?=[0-9(])/g, "$1$2×");
+          return sanitizePastedText(s);
         }
 
         /* ===================================================================
@@ -7009,21 +7379,41 @@
           if (key >= "0" && key <= "9") { ev.preventDefault(); pulseKey(`[data-key-hint="${key}"]`); inputNumber(key); return; }
           if (key === ".") { ev.preventDefault(); pulseKey('[data-key-hint="."]'); inputDot(); return; }
           if (key === "+") { ev.preventDefault(); pulseKey('[data-key-hint="+"]'); inputOperator("+"); return; }
-          if (key === "-") { ev.preventDefault(); pulseKey('[data-key-hint="-"]'); inputOperator("−"); return; }
-          if (key === "*") { ev.preventDefault(); pulseKey('[data-key-hint="*"]'); inputOperator("×"); return; }
-          if (key === "/") { ev.preventDefault(); pulseKey('[data-key-hint="/"]'); inputOperator("÷"); return; }
+          if (key === "-" || key === "–" || key === "—" || key === "−") { ev.preventDefault(); pulseKey('[data-key-hint="-"]'); inputOperator("−"); return; }
+          if (key === "*") {
+            ev.preventDefault();
+            const prevTok = !state.justEvaluated && state.cursorPos > 0 ? state.tokens[state.cursorPos - 1] : null;
+            if (prevTok === "×") { pulseKey('[data-key-hint="^"]'); inputOperator("^"); }
+            else { pulseKey('[data-key-hint="*"]'); inputOperator("×"); }
+            return;
+          }
+          if (key === "×" || key === "·" || key === "⋅" || key === "∙") { ev.preventDefault(); pulseKey('[data-key-hint="*"]'); inputOperator("×"); return; }
+          if (key === "/" || key === "÷") { ev.preventDefault(); pulseKey('[data-key-hint="/"]'); inputOperator("÷"); return; }
           if (key === "^") { ev.preventDefault(); pulseKey('[data-key-hint="^"]'); inputOperator("^"); return; }
+          if (key === "²" || key === "³") { ev.preventDefault(); inputPostfix(key); return; }
+          if (key === "⁰" || key === "¹" || key === "⁴" || key === "⁵" || key === "⁶" || key === "⁷" || key === "⁸" || key === "⁹") {
+            ev.preventDefault();
+            const supDigit = { "⁰": "0", "¹": "1", "⁴": "4", "⁵": "5", "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9" }[key];
+            inputOperator("^");
+            inputNumber(supDigit);
+            return;
+          }
           if (key === "%") { ev.preventDefault(); pulseKey('[data-key-hint="%"]'); inputPostfix("%"); return; }
           if (key === "!") { ev.preventDefault(); pulseKey('[data-key-hint="!"]'); inputPostfix("!"); return; }
-          if (key === "(" || key === ")") { ev.preventDefault(); pulseKey(`[data-key-hint="${key}"]`); insertTokensAtCursor([key]); return; }
+          if (key === "(" || key === "[" || key === "{") { ev.preventDefault(); pulseKey('[data-key-hint="("]'); insertTokensAtCursor(["("]); return; }
+          if (key === ")" || key === "]" || key === "}") { ev.preventDefault(); pulseKey('[data-key-hint=")"]'); insertTokensAtCursor([")"]); return; }
           if (key === "Enter" || key === "=") { ev.preventDefault(); pulseKey('[data-key-hint="Enter"]'); evaluateCurrent(); return; }
           if (key === "Backspace") { ev.preventDefault(); pulseKey('[data-key-hint="Backspace"]'); deleteBeforeCursor(); return; }
           if (key === "Delete") { ev.preventDefault(); deleteAfterCursor(); return; }
 
           const lower = key.toLowerCase();
-          if (lower === "p") { ev.preventDefault(); pulseKey('[data-key-hint="p"]'); insertTokensAtCursor(["π"]); }
+          if (key === "x") { ev.preventDefault(); pulseKey('[data-key-hint="*"]'); inputOperator("×"); }
+          else if (lower === "p") { ev.preventDefault(); pulseKey('[data-key-hint="p"]'); insertTokensAtCursor(["π"]); }
           else if (key === "e") { ev.preventDefault(); pulseKey('[data-key-hint="e"]'); insertTokensAtCursor(["e"]); }
           else if (key === "E") { ev.preventDefault(); inputExpNotation(); }
+          else if (key === "S") { ev.preventDefault(); pulseKey('[data-key-hint="S"]'); insertTokensAtCursor([state.shifted ? "sinh⁻¹(" : "sin⁻¹("]); }
+          else if (key === "C") { ev.preventDefault(); pulseKey('[data-key-hint="C"]'); insertTokensAtCursor([state.shifted ? "cosh⁻¹(" : "cos⁻¹("]); }
+          else if (key === "T") { ev.preventDefault(); pulseKey('[data-key-hint="T"]'); insertTokensAtCursor([state.shifted ? "tanh⁻¹(" : "tan⁻¹("]); }
           else if (lower === "s") { ev.preventDefault(); pulseKey('[data-key-hint="s"]'); insertTokensAtCursor([state.shifted ? "sinh(" : "sin("]); }
           else if (lower === "c") { ev.preventDefault(); pulseKey('[data-key-hint="c"]'); insertTokensAtCursor([state.shifted ? "cosh(" : "cos("]); }
           else if (lower === "t") { ev.preventDefault(); pulseKey('[data-key-hint="t"]'); insertTokensAtCursor([state.shifted ? "tanh(" : "tan("]); }
@@ -7335,7 +7725,7 @@
 
         // Helper: Evaluate f(x) safely with our recursive-descent parser
         function evalFuncX(rawExpr, xVal) {
-          const cleaned = sanitizePastedText(rawExpr);
+          const cleaned = sanitizePastedText(stripEquationPrefix(rawExpr));
           if (!cleaned) return NaN;
           const varsWithX = { ...state.variables, x: xVal };
           const allConsts = [
@@ -7346,7 +7736,7 @@
         }
 
         function evalFuncT(rawExpr, tVal) {
-          const cleaned = sanitizePastedText(rawExpr);
+          const cleaned = sanitizePastedText(stripEquationPrefix(rawExpr));
           if (!cleaned) return NaN;
           const varsWithT = { ...state.variables, t: tVal };
           const allConsts = [
@@ -7894,7 +8284,7 @@
           });
         });
         function evalFuncXY(rawExpr, xVal, yVal) {
-          const cleaned = sanitizePastedText(rawExpr);
+          const cleaned = sanitizePastedText(stripEquationPrefix(rawExpr));
           if (!cleaned) return NaN;
           const varsXY = { ...state.variables, x: xVal, y: yVal };
           const allConsts = [
@@ -8205,7 +8595,10 @@
         let lastRootVal = null, lastDerivVal = null, lastIntVal = null;
         document.getElementById("solveRootBtn").addEventListener("click", () => {
           const out = document.getElementById("rootResult");
-          const expr = document.getElementById("rootExpr").value.trim();
+          const rawExpr = document.getElementById("rootExpr").value.trim();
+          const expr = normalizeEquationToZero(rawExpr);
+          const hint = document.getElementById("rootEqHint");
+          if (hint) hint.textContent = rawExpr.includes("=") ? "Solving: " + expr + " = 0" : "";
           let x = parseFloat(document.getElementById("rootGuess").value);
           if (!Number.isFinite(x)) x = 0;
           try {
@@ -10464,7 +10857,7 @@
           const cm = s.match(/^(\d+\.?\d*)\*(.+)$/);
           if (cm) { coeff *= parseFloat(cm[1]); s = cm[2]; }
           else {
-            const cm2 = s.match(/^(\d+\.?\d*)(x|sin\(|cos\(|tan\(|sec\(|csc\(|ln\(|e\^|√\()/);
+            const cm2 = s.match(/^(\d+\.?\d*)(\(|x|sin\(|cos\(|tan\(|cot\(|sec\(|csc\(|ln\(|e\^|√\()/);
             if (cm2) { coeff *= parseFloat(cm2[1]); s = s.slice(cm2[1].length); }
           }
 
@@ -10613,11 +11006,208 @@
             const k = coeff * parseFloat(m[1]), a = Math.sqrt(parseFloat(m[2]));
             return { expr: fmtCoeff(k, "asin(x/" + normNum(a) + ")"), rule: "Inverse trig rule: " + fmtCoeff(k, "arcsin(x/" + normNum(a) + ")") };
           }
+          // Trig powers (any integer n = 1..20) & products sin^m(u)*cos^n(u) via reduction formulas
+          function trigPowStr(fnName, uStr, p) {
+            if (p === 0) return "1";
+            if (p === 1) return fnName + "(" + uStr + ")";
+            return "(" + fnName + "(" + uStr + "))^" + p;
+          }
+          function polyAddTerm(map, key, delta) {
+            if (Math.abs(delta) < 1e-12) return;
+            const next = (map.get(key) || 0) + delta;
+            if (Math.abs(next) < 1e-12) map.delete(key);
+            else map.set(key, next);
+          }
+          function integrateTrigPowMap(fnName, uStr, n) {
+            // Returns Map<termKey, coeff> for ∫ fnName(u)^n du (exact closed form)
+            const out = new Map();
+            if (n === 0) { polyAddTerm(out, "LIN", 1); return out; }
+            if (fnName === "sin") {
+              if (n === 1) { polyAddTerm(out, "COS1", -1); return out; }
+              // ∫ sin^n(u) du = -sin^(n-1)(u)cos(u)/n + ((n-1)/n) ∫ sin^(n-2)(u) du
+              let scale = 1;
+              for (let k = n; k >= 2; k -= 2) {
+                polyAddTerm(out, "SP:" + (k - 1), -scale / k);
+                scale *= (k - 1) / k;
+                if (k - 2 === 1) polyAddTerm(out, "COS1", -scale);
+                else if (k - 2 === 0) polyAddTerm(out, "LIN", scale);
+              }
+              return out;
+            }
+            if (fnName === "cos") {
+              if (n === 1) { polyAddTerm(out, "SIN1", 1); return out; }
+              let scale = 1;
+              for (let k = n; k >= 2; k -= 2) {
+                polyAddTerm(out, "CP:" + (k - 1), scale / k);
+                scale *= (k - 1) / k;
+                if (k - 2 === 1) polyAddTerm(out, "SIN1", scale);
+                else if (k - 2 === 0) polyAddTerm(out, "LIN", scale);
+              }
+              return out;
+            }
+            if (fnName === "tan") {
+              let sign = 1;
+              let k = n;
+              while (k >= 2) {
+                if (k === 2) {
+                  polyAddTerm(out, "TP:1", sign);
+                  polyAddTerm(out, "LIN", -sign);
+                  k = 0;
+                } else {
+                  polyAddTerm(out, "TP:" + (k - 1), sign / (k - 1));
+                  sign = -sign;
+                  k -= 2;
+                }
+              }
+              if (k === 1) polyAddTerm(out, "LN_COS", -sign);
+              return out;
+            }
+            if (fnName === "cot") {
+              let sign = 1;
+              let k = n;
+              while (k >= 2) {
+                if (k === 2) {
+                  polyAddTerm(out, "OTP:1", -sign);
+                  polyAddTerm(out, "LIN", -sign);
+                  k = 0;
+                } else {
+                  polyAddTerm(out, "OTP:" + (k - 1), -sign / (k - 1));
+                  sign = -sign;
+                  k -= 2;
+                }
+              }
+              if (k === 1) polyAddTerm(out, "LN_SIN", sign);
+              return out;
+            }
+            if (fnName === "sec") {
+              if (n === 1) { polyAddTerm(out, "LN_SEC_TAN", 1); return out; }
+              if (n === 2) { polyAddTerm(out, "TP:1", 1); return out; }
+              let scale = 1;
+              for (let k = n; k >= 3; k -= 2) {
+                polyAddTerm(out, "SECP:" + (k - 2), scale / (k - 1));
+                scale *= (k - 2) / (k - 1);
+                if (k - 2 === 2) polyAddTerm(out, "TP:1", scale);
+                else if (k - 2 === 1) polyAddTerm(out, "LN_SEC_TAN", scale);
+              }
+              return out;
+            }
+            if (fnName === "csc") {
+              if (n === 1) { polyAddTerm(out, "LN_CSC_COT", -1); return out; }
+              if (n === 2) { polyAddTerm(out, "OTP:1", -1); return out; }
+              let scale = 1;
+              for (let k = n; k >= 3; k -= 2) {
+                polyAddTerm(out, "CSCP:" + (k - 2), -scale / (k - 1));
+                scale *= (k - 2) / (k - 1);
+                if (k - 2 === 2) polyAddTerm(out, "OTP:1", -scale);
+                else if (k - 2 === 1) polyAddTerm(out, "LN_CSC_COT", -scale);
+              }
+              return out;
+            }
+            return null;
+          }
+          function formatTrigMap(map, uStr, scale) {
+            const parts = [];
+            map.forEach((cVal, key) => {
+              const c = cVal * scale;
+              if (Math.abs(c) < 1e-11) return;
+              let body = "";
+              if (key === "LIN") body = "(" + uStr + ")";
+              else if (key === "COS1") body = "cos(" + uStr + ")";
+              else if (key === "SIN1") body = "sin(" + uStr + ")";
+              else if (key === "LN_COS") body = "ln(abs(cos(" + uStr + ")))";
+              else if (key === "LN_SIN") body = "ln(abs(sin(" + uStr + ")))";
+              else if (key === "LN_SEC_TAN") body = "ln(abs(sec(" + uStr + ")+tan(" + uStr + ")))";
+              else if (key === "LN_CSC_COT") body = "ln(abs(csc(" + uStr + ")+cot(" + uStr + ")))";
+              else if (key.startsWith("SP:")) { const p = parseInt(key.slice(3), 10); body = trigPowStr("sin", uStr, p) + "*cos(" + uStr + ")"; }
+              else if (key.startsWith("CP:")) { const p = parseInt(key.slice(3), 10); body = trigPowStr("cos", uStr, p) + "*sin(" + uStr + ")"; }
+              else if (key.startsWith("TP:")) { const p = parseInt(key.slice(3), 10); body = trigPowStr("tan", uStr, p); }
+              else if (key.startsWith("OTP:")) { const p = parseInt(key.slice(4), 10); body = trigPowStr("cot", uStr, p); }
+              else if (key.startsWith("SECP:")) { const p = parseInt(key.slice(5), 10); body = trigPowStr("sec", uStr, p) + "*tan(" + uStr + ")"; }
+              else if (key.startsWith("CSCP:")) { const p = parseInt(key.slice(5), 10); body = trigPowStr("csc", uStr, p) + "*cot(" + uStr + ")"; }
+              else if (key.startsWith("SV:")) { const p = parseInt(key.slice(3), 10); body = trigPowStr("sin", uStr, p); }
+              else if (key.startsWith("CV:")) { const p = parseInt(key.slice(3), 10); body = trigPowStr("cos", uStr, p); }
+              if (!body) return;
+              const absC = Math.abs(c);
+              const piece = Math.abs(absC - 1) < 1e-10 ? body : normNum(absC) + "*" + body;
+              if (!parts.length) parts.push((c < 0 ? "-" : "") + piece);
+              else parts.push((c < 0 ? "-" : "+") + piece);
+            });
+            return parts.length ? parts.join("") : "0";
+          }
+          // Match single trig power: (sin(u))^(n), (sin(u))^n, sin(u)^n
+          let tp = s.match(/^\(?(sin|cos|tan|cot|sec|csc)\(([^()]+)\)\)?\^\(?(\d+)\)?$/);
+          if (tp) {
+            const fnName = tp[1], uRaw = tp[2], nPow = parseInt(tp[3], 10);
+            const lin = parseLinearAxB(uRaw);
+            if (lin && nPow >= 1 && nPow <= 20) {
+              const uStr = fmtLin(lin.a, lin.b);
+              const tmap = integrateTrigPowMap(fnName, uStr, nPow);
+              if (tmap) {
+                const exprOut = formatTrigMap(tmap, uStr, coeff / lin.a);
+                const ruleName = fnName + "^" + nPow + "(" + uStr + ")";
+                const ruleDesc = nPow === 2 && fnName === "sec"
+                  ? "Trig rule: ∫ sec²(u) du = tan(u)"
+                  : nPow === 2 && fnName === "csc"
+                  ? "Trig rule: ∫ csc²(u) du = −cot(u)"
+                  : "Trig reduction formula for ∫ " + ruleName + " dx" + (lin.a !== 1 ? " with u = " + uStr + " (÷" + normNum(lin.a) + ")" : "");
+                return { expr: exprOut, rule: ruleDesc + ": " + exprOut };
+              }
+            }
+          }
+          // Match product sin^m(u)*cos^n(u) (exponent 1 may be omitted)
+          let pm = s.match(/^\(?(sin|cos)\(([^()]+)\)\)?(?:\^\(?(\d+)\)?)?\*?\(?(sin|cos)\(([^()]+)\)\)?(?:\^\(?(\d+)\)?)?$/);
+          if (pm && pm[1] !== pm[4]) {
+            const u1 = parseLinearAxB(pm[2]), u2 = parseLinearAxB(pm[5]);
+            if (u1 && u2 && Math.abs(u1.a - u2.a) < 1e-10 && Math.abs(u1.b - u2.b) < 1e-10) {
+              const p1 = pm[3] ? parseInt(pm[3], 10) : 1;
+              const p2 = pm[6] ? parseInt(pm[6], 10) : 1;
+              const mPow = pm[1] === "sin" ? p1 : p2;
+              const nPow = pm[1] === "cos" ? p1 : p2;
+              if (mPow >= 1 && nPow >= 1 && mPow + nPow <= 18) {
+                const uStr = fmtLin(u1.a, u1.b);
+                const resMap = new Map();
+                const binom = (n, k) => { let r = 1; for (let i = 1; i <= k; i++) r = r * (n - k + i) / i; return r; };
+                if (mPow % 2 === 1) {
+                  // v = cos(u), dv = -sin(u) du -> -(1 - v^2)^k * v^n dv
+                  const kMax = (mPow - 1) / 2;
+                  for (let j = 0; j <= kMax; j++) {
+                    const bc = binom(kMax, j) * (j % 2 === 0 ? -1 : 1);
+                    const pwr = nPow + 2 * j + 1;
+                    polyAddTerm(resMap, "CV:" + pwr, bc / pwr);
+                  }
+                  const exprOut = formatTrigMap(resMap, uStr, coeff / u1.a);
+                  return { expr: exprOut, rule: "Odd sin power (v = cos(" + uStr + ")): ∫ sin^" + mPow + "·cos^" + nPow + " dx" };
+                } else if (nPow % 2 === 1) {
+                  // v = sin(u), dv = cos(u) du -> (1 - v^2)^k * v^m dv
+                  const kMax = (nPow - 1) / 2;
+                  for (let j = 0; j <= kMax; j++) {
+                    const bc = binom(kMax, j) * (j % 2 === 0 ? 1 : -1);
+                    const pwr = mPow + 2 * j + 1;
+                    polyAddTerm(resMap, "SV:" + pwr, bc / pwr);
+                  }
+                  const exprOut = formatTrigMap(resMap, uStr, coeff / u1.a);
+                  return { expr: exprOut, rule: "Odd cos power (v = sin(" + uStr + ")): ∫ sin^" + mPow + "·cos^" + nPow + " dx" };
+                } else {
+                  // Both even: cos^2 = 1 - sin^2 -> sum of sin^(m+2j)
+                  const kMax = nPow / 2;
+                  for (let j = 0; j <= kMax; j++) {
+                    const bc = binom(kMax, j) * (j % 2 === 0 ? 1 : -1);
+                    const sub = integrateTrigPowMap("sin", uStr, mPow + 2 * j);
+                    if (sub) sub.forEach((v, k) => polyAddTerm(resMap, k, bc * v));
+                  }
+                  const exprOut = formatTrigMap(resMap, uStr, coeff / u1.a);
+                  return { expr: exprOut, rule: "Even trig powers (cos² = 1 − sin² + reduction): ∫ sin^" + mPow + "·cos^" + nPow + " dx" };
+                }
+              }
+            }
+          }
+
           return null;
         }
 
         function integrateSymbolic(rawExpr) {
-          const cleaned = String(rawExpr || "")
+          const pre = normalizeTrigPowers(expandUnicodeSuperscripts(normalizeInverseFuncs(String(rawExpr || ""))));
+          const cleaned = pre
             .replace(/\s+/g, "")
             .replace(/×/g, "*")
             .replace(/÷/g, "/")
@@ -12318,6 +12908,343 @@
         drawBayesTree();
         syncSplitRight();
         setMode(prefs.mode);
+        // --- Effortless Math Typing: Quick Type Bar, Easy Polynomial Equation Box & Floating Smart Math Dock ---
+        (function initEasyMathTyping() {
+          // 1) Main Calculator Quick Type-In Bar
+          const sciInput = document.getElementById("sciQuickInput");
+          const sciGo = document.getElementById("sciQuickGoBtn");
+          function applySciQuick(evaluateNow) {
+            if (!sciInput) return;
+            const raw = sciInput.value;
+            if (!raw.trim()) {
+              if (evaluateNow) evaluateCurrent();
+              return;
+            }
+            const cleaned = sanitizeCalcQuickText(raw);
+            const toks = splitIntoTokens(cleaned);
+            if (!toks.length) return;
+            pushUndo();
+            state.tokens = toks;
+            state.cursorPos = toks.length;
+            state.justEvaluated = false;
+            state.hasError = false;
+            renderDisplay();
+            if (evaluateNow) {
+              evaluateCurrent();
+              sciInput.value = "";
+            }
+          }
+          if (sciInput) {
+            sciInput.addEventListener("input", () => {
+              // Live convert ** -> ^ while preserving cursor
+              const pos = sciInput.selectionStart ?? sciInput.value.length;
+              if (sciInput.value.includes("**")) {
+                const before = sciInput.value.slice(0, pos).replace(/\*\*/g, "^");
+                sciInput.value = sciInput.value.replace(/\*\*/g, "^");
+                sciInput.setSelectionRange(before.length, before.length);
+              }
+              const cleaned = sanitizeCalcQuickText(sciInput.value);
+              if (!cleaned) { el.displayPreview.textContent = ""; return; }
+              try {
+                const v = evalSafe(cleaned);
+                el.displayPreview.textContent = "= " + formatNumber(v);
+                el.displayPreview.classList.add("is-ok");
+              } catch {
+                el.displayPreview.classList.remove("is-ok");
+                el.displayPreview.textContent = formatExprForDisplay(cleaned);
+              }
+            });
+            sciInput.addEventListener("keydown", (ev) => {
+              if (ev.key === "Enter" || ev.key === "=") {
+                ev.preventDefault();
+                applySciQuick(true);
+              } else if (ev.key === "Escape") {
+                ev.preventDefault();
+                sciInput.value = "";
+                sciInput.blur();
+                renderDisplay();
+              }
+            });
+          }
+          if (sciGo) sciGo.addEventListener("click", () => applySciQuick(true));
+
+          // 2) Live hint for Root Finder (LHS = RHS -> LHS - (RHS) = 0)
+          const rootInput = document.getElementById("rootExpr");
+          const rootHint = document.getElementById("rootEqHint");
+          const updateRootHint = () => {
+            if (!rootInput || !rootHint) return;
+            const raw = rootInput.value.trim();
+            rootHint.textContent = raw.includes("=") ? "Solving: " + normalizeEquationToZero(raw) + " = 0" : "";
+          };
+          if (rootInput) { rootInput.addEventListener("input", updateRootHint); updateRootHint(); }
+
+          // 3) Easy Polynomial Equation Box (Quadratic & Cubic auto-extractor)
+          const polyInput = document.getElementById("polyEqInput");
+          const polyBtn = document.getElementById("polyEqSolveBtn");
+          const polyHint = document.getElementById("polyEqHint");
+          function solvePolyEquationText() {
+            if (!polyInput) return;
+            const raw = polyInput.value.trim();
+            if (!raw) return;
+            const expr = normalizeEquationToZero(raw);
+            try {
+              const p = (x) => evalFuncX(expr, x);
+              const p0 = p(0), p1 = p(1), pm1 = p(-1), p2 = p(2), pm2 = p(-2), p3 = p(3);
+              if (![p0, p1, pm1, p2, pm2, p3].every(Number.isFinite)) throw new Error("Non-finite");
+              const c0 = cleanNumber(p0);
+              const c3 = cleanNumber((p2 - 3 * p1 + 3 * p0 - pm1) / 6);
+              const c2 = cleanNumber((p1 - 2 * p0 + pm1) / 2);
+              const c1 = cleanNumber((p1 - pm1) / 2 - c3);
+              const polyVal = (x) => c0 + c1 * x + c2 * x * x + c3 * x * x * x;
+              const isCubicOrLess = Math.abs(polyVal(-2) - pm2) < 1e-5 && Math.abs(polyVal(3) - p3) < 1e-5;
+              if (!isCubicOrLess) {
+                // Fall back cleanly to general Root Finder
+                document.getElementById("rootExpr").value = raw;
+                updateRootHint();
+                document.getElementById("solverTabRoot").click();
+                document.getElementById("solveRootBtn").click();
+                if (polyHint) polyHint.textContent = "Switched to general f(x) = 0 Root Finder for this equation.";
+                return;
+              }
+              if (Math.abs(c3) > 1e-9) {
+                document.getElementById("cuA").value = c3;
+                document.getElementById("cuB").value = c2;
+                document.getElementById("cuC").value = c1;
+                document.getElementById("cuD").value = c0;
+                document.getElementById("solveCubicBtn").click();
+                if (polyHint) polyHint.textContent = "Detected cubic: " + c3 + "x³ + " + c2 + "x² + " + c1 + "x + " + c0 + " = 0";
+              } else if (Math.abs(c2) > 1e-9) {
+                document.getElementById("qA").value = c2;
+                document.getElementById("qB").value = c1;
+                document.getElementById("qC").value = c0;
+                document.getElementById("solveQuadBtn").click();
+                if (polyHint) polyHint.textContent = "Detected quadratic: " + c2 + "x² + " + c1 + "x + " + c0 + " = 0";
+              } else if (Math.abs(c1) > 1e-9) {
+                const root = cleanNumber(-c0 / c1);
+                document.getElementById("quadResult").textContent = "Linear equation solution:\nx = " + root;
+                if (polyHint) polyHint.textContent = "Detected linear: " + c1 + "x + " + c0 + " = 0  →  x = " + root;
+              } else {
+                document.getElementById("quadResult").textContent = Math.abs(c0) < 1e-9 ? "Infinite solutions (0 = 0)" : "No solution (" + c0 + " = 0)";
+                if (polyHint) polyHint.textContent = "";
+              }
+            } catch {
+              if (polyHint) polyHint.textContent = "Could not parse equation. Try e.g. x^2 - 5x + 6 = 0 or 2x^2 = 8";
+            }
+          }
+          if (polyBtn) polyBtn.addEventListener("click", solvePolyEquationText);
+          if (polyInput) polyInput.addEventListener("keydown", (ev) => {
+            if (ev.key === "Enter") { ev.preventDefault(); solvePolyEquationText(); }
+          });
+
+          // 4) Floating Cursor-Aware Smart Math Dock for all expression inputs
+          const MATH_INPUT_IDS = new Set([
+            "sciQuickInput", "polyEqInput", "cExpr0", "cExpr1", "cExpr2",
+            "polarExpr", "paramX", "paramY", "surfExpr",
+            "rootExpr", "derivExpr", "intExpr", "symDerivExpr",
+            "intStudioExpr", "taylorExpr", "arcExpr", "impExpr",
+            "odeExpr", "fourierCustomExpr"
+          ]);
+          const dock = document.createElement("div");
+          dock.id = "smartMathDock";
+          dock.className = "smart-math-dock";
+          dock.setAttribute("role", "toolbar");
+          dock.setAttribute("aria-label", "Quick math symbols");
+          const top = document.createElement("div");
+          top.className = "smd-top";
+          const prevEl = document.createElement("div");
+          prevEl.className = "smd-preview";
+          prevEl.textContent = "Easy typing active";
+          const closeBtn = document.createElement("button");
+          closeBtn.type = "button";
+          closeBtn.className = "smd-key smd-done";
+          closeBtn.textContent = "Done";
+          closeBtn.style.height = "26px";
+          closeBtn.style.fontSize = "11.5px";
+          top.appendChild(prevEl);
+          top.appendChild(closeBtn);
+          const keysRow = document.createElement("div");
+          keysRow.className = "smd-keys";
+          dock.appendChild(top);
+          dock.appendChild(keysRow);
+          document.body.appendChild(dock);
+
+          let activeInput = null;
+          let hideTimer = null;
+          const prettyMathPreview = (s) => {
+            if (!s) return "Tap keys for easy power, ×, inverse & =";
+            return normalizeInverseFuncs(s)
+              .replace(/\*\*/g, "^")
+              .replace(/\*/g, "×")
+              .replace(/sqrt\(/gi, "√(")
+              .replace(/cbrt\(/gi, "∛(")
+              .replace(/\bpi\b/gi, "π")
+              .replace(/\^2(?![0-9])/g, "²")
+              .replace(/\^3(?![0-9])/g, "³");
+          };
+          const updateDockPreview = () => {
+            if (!activeInput) return;
+            prevEl.textContent = prettyMathPreview(activeInput.value);
+          };
+          const insertIntoInput = (before, after, wrapMode) => {
+            if (!activeInput) return;
+            const elInp = activeInput;
+            const start = elInp.selectionStart ?? elInp.value.length;
+            const end = elInp.selectionEnd ?? elInp.value.length;
+            const sel = elInp.value.slice(start, end);
+            let replacement = "", cursorOffset = 0;
+            if (wrapMode && sel) {
+              replacement = before + sel + after;
+              cursorOffset = replacement.length;
+            } else {
+              replacement = before + after;
+              cursorOffset = before.length;
+            }
+            elInp.value = elInp.value.slice(0, start) + replacement + elInp.value.slice(end);
+            const nextPos = start + cursorOffset;
+            elInp.focus();
+            elInp.setSelectionRange(nextPos, nextPos);
+            elInp.dispatchEvent(new Event("input", { bubbles: true }));
+            updateDockPreview();
+          };
+          const DOCK_KEYS = [
+            { label: "x", cls: "smd-accent", run: () => insertIntoInput("x", "") },
+            { label: "y", cls: "smd-accent", run: () => insertIntoInput("y", "") },
+            { label: "×", cls: "smd-accent", run: () => insertIntoInput("×", "") },
+            { label: "x²", cls: "smd-accent", run: () => {
+              if (!activeInput) return;
+              const start = activeInput.selectionStart ?? activeInput.value.length;
+              const end = activeInput.selectionEnd ?? activeInput.value.length;
+              const sel = activeInput.value.slice(start, end);
+              if (sel) insertIntoInput("(", ")^2", true);
+              else insertIntoInput("^2", "");
+            }},
+            { label: "x³", cls: "smd-accent", run: () => {
+              if (!activeInput) return;
+              const start = activeInput.selectionStart ?? activeInput.value.length;
+              const end = activeInput.selectionEnd ?? activeInput.value.length;
+              const sel = activeInput.value.slice(start, end);
+              if (sel) insertIntoInput("(", ")^3", true);
+              else insertIntoInput("^3", "");
+            }},
+            { label: "xⁿ", cls: "smd-accent", run: () => {
+              if (!activeInput) return;
+              const start = activeInput.selectionStart ?? activeInput.value.length;
+              const end = activeInput.selectionEnd ?? activeInput.value.length;
+              const sel = activeInput.value.slice(start, end);
+              if (sel) insertIntoInput("(" + sel + ")^(", ")", false);
+              else insertIntoInput("^(", ")");
+            }},
+            { label: "( )", run: () => insertIntoInput("(", ")", true) },
+            { label: "√x", run: () => insertIntoInput("√(", ")", true) },
+            { label: "÷", run: () => insertIntoInput("/", "") },
+            { label: "=", cls: "smd-accent", run: () => insertIntoInput(" = ", "") },
+            { label: "π", run: () => insertIntoInput("π", "") },
+            { label: "eˣ", run: () => insertIntoInput("e^(", ")", true) },
+            { label: "sin", run: () => insertIntoInput("sin(", ")", true) },
+            { label: "cos", run: () => insertIntoInput("cos(", ")", true) },
+            { label: "tan", run: () => insertIntoInput("tan(", ")", true) },
+            { label: "sinⁿ", cls: "smd-accent", run: () => {
+              if (!activeInput) return;
+              const elInp = activeInput;
+              const start = elInp.selectionStart ?? elInp.value.length;
+              const end = elInp.selectionEnd ?? elInp.value.length;
+              const tpl = "sin^4(x)";
+              elInp.value = elInp.value.slice(0, start) + tpl + elInp.value.slice(end);
+              elInp.focus();
+              elInp.setSelectionRange(start + 4, start + 5);
+              elInp.dispatchEvent(new Event("input", { bubbles: true }));
+              updateDockPreview();
+            }},
+            { label: "cosⁿ", cls: "smd-accent", run: () => {
+              if (!activeInput) return;
+              const elInp = activeInput;
+              const start = elInp.selectionStart ?? elInp.value.length;
+              const end = elInp.selectionEnd ?? elInp.value.length;
+              const tpl = "cos^4(x)";
+              elInp.value = elInp.value.slice(0, start) + tpl + elInp.value.slice(end);
+              elInp.focus();
+              elInp.setSelectionRange(start + 4, start + 5);
+              elInp.dispatchEvent(new Event("input", { bubbles: true }));
+              updateDockPreview();
+            }},
+            { label: "sin⁻¹", cls: "smd-accent", run: () => insertIntoInput("sin⁻¹(", ")", true) },
+            { label: "cos⁻¹", cls: "smd-accent", run: () => insertIntoInput("cos⁻¹(", ")", true) },
+            { label: "tan⁻¹", cls: "smd-accent", run: () => insertIntoInput("tan⁻¹(", ")", true) },
+            { label: "1/x", run: () => insertIntoInput("1/(", ")", true) },
+            { label: "ln", run: () => insertIntoInput("ln(", ")", true) },
+            { label: "⌫", run: () => {
+              if (!activeInput) return;
+              const elInp = activeInput;
+              const s = elInp.selectionStart ?? elInp.value.length;
+              const e = elInp.selectionEnd ?? elInp.value.length;
+              if (s !== e) {
+                elInp.value = elInp.value.slice(0, s) + elInp.value.slice(e);
+                elInp.setSelectionRange(s, s);
+              } else if (s > 0) {
+                elInp.value = elInp.value.slice(0, s - 1) + elInp.value.slice(s);
+                elInp.setSelectionRange(s - 1, s - 1);
+              }
+              elInp.focus();
+              elInp.dispatchEvent(new Event("input", { bubbles: true }));
+              updateDockPreview();
+            }},
+            { label: "Clr", run: () => {
+              if (!activeInput) return;
+              activeInput.value = "";
+              activeInput.focus();
+              activeInput.dispatchEvent(new Event("input", { bubbles: true }));
+              updateDockPreview();
+            }},
+          ];
+          DOCK_KEYS.forEach((k) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "smd-key" + (k.cls ? " " + k.cls : "");
+            b.textContent = k.label;
+            b.addEventListener("mousedown", (ev) => ev.preventDefault());
+            b.addEventListener("click", k.run);
+            keysRow.appendChild(b);
+          });
+          closeBtn.addEventListener("mousedown", (ev) => ev.preventDefault());
+          closeBtn.addEventListener("click", () => {
+            dock.classList.remove("open");
+            if (activeInput) activeInput.blur();
+            activeInput = null;
+          });
+
+          document.addEventListener("focusin", (ev) => {
+            const t = ev.target;
+            if (t instanceof HTMLInputElement && MATH_INPUT_IDS.has(t.id)) {
+              if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+              activeInput = t;
+              updateDockPreview();
+              dock.classList.add("open");
+            }
+          });
+          document.addEventListener("focusout", (ev) => {
+            if (ev.target === activeInput) {
+              hideTimer = setTimeout(() => {
+                if (document.activeElement !== activeInput) {
+                  dock.classList.remove("open");
+                }
+              }, 140);
+            }
+          });
+          document.addEventListener("input", (ev) => {
+            const t = ev.target;
+            if (t instanceof HTMLInputElement && MATH_INPUT_IDS.has(t.id)) {
+              // Auto-convert ** to ^ directly in any equation box
+              if (t.id !== "sciQuickInput" && t.value.includes("**")) {
+                const p = t.selectionStart ?? t.value.length;
+                const before = t.value.slice(0, p).replace(/\*\*/g, "^");
+                t.value = t.value.replace(/\*\*/g, "^");
+                t.setSelectionRange(before.length, before.length);
+              }
+              if (t === activeInput) updateDockPreview();
+            }
+          });
+        })();
+
         renderHistory();
         renderDisplay();
       })();
