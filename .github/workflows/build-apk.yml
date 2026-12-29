@@ -64,12 +64,13 @@ jobs:
 
       - name: Install dependencies and build web app
         run: |
-          npm install
+          npm install --no-audit --no-fund
           npm run build
+          test -f dist/index.html
 
       - name: Add Capacitor Android project, configure SDK path & icons, and build debug APK
         run: |
-          npm install --no-save @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8
+          npm install --no-save --no-audit --no-fund @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8
           rm -rf android
           npx cap add android
           SDK_DIR="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
