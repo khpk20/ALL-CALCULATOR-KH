@@ -2041,35 +2041,940 @@
         white-space: nowrap;
       }
 
-      /* Grapher */
+      /* =====================================================================
+         Desmos-Style Graphing Interface (#panel-graph)
+         ===================================================================== */
+      .workspace:has(#panel-graph.active) {
+        max-width: 1440px;
+        padding: 12px 16px 16px;
+        align-items: stretch;
+      }
+      .workspace.is-split:has(#panel-graph.active) {
+        max-width: 1440px;
+      }
+      #panel-graph.desmos-panel {
+        max-width: 1400px;
+        width: 100%;
+        padding: 0;
+        gap: 0;
+        border-radius: 14px;
+        overflow: hidden;
+        height: min(760px, calc(100vh - 140px));
+        min-height: 540px;
+        border: 1px solid var(--border-strong);
+        background-color: var(--bg-chassis);
+      }
+      .desmos-shell {
+        display: flex;
+        flex: 1;
+        min-height: 0;
+        width: 100%;
+        position: relative;
+        overflow: hidden;
+      }
+      /* Left Sidebar — Expression List */
+      .desmos-sidebar {
+        width: 344px;
+        min-width: 300px;
+        max-width: 420px;
+        display: flex;
+        flex-direction: column;
+        background-color: var(--bg-chassis);
+        border-right: 1px solid var(--border-strong);
+        z-index: 4;
+        min-height: 0;
+        position: relative;
+        flex-shrink: 0;
+        transition: margin-left 180ms cubic-bezier(0.16, 1, 0.3, 1), opacity 160ms ease;
+      }
+      .desmos-shell.sidebar-collapsed .desmos-sidebar {
+        margin-left: -344px;
+        opacity: 0;
+        pointer-events: none;
+        border-right: 0;
+      }
+      .desmos-sidebar-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--border-subtle);
+        background-color: var(--bg-elevated);
+        flex-shrink: 0;
+      }
+      .desmos-mode-seg {
+        display: inline-flex;
+        align-items: center;
+        background-color: var(--segmented-bg);
+        border-radius: 8px;
+        padding: 2px;
+        gap: 2px;
+        flex: 1;
+        min-width: 0;
+      }
+      .desmos-mode-seg .tool-btn {
+        flex: 1;
+        height: 28px;
+        padding: 0 6px;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        color: var(--text-secondary);
+        font-size: 11.5px;
+        font-weight: 600;
+        min-width: 0;
+      }
+      .desmos-mode-seg .tool-btn:hover {
+        color: var(--text-primary);
+        background: rgba(128, 128, 128, 0.08);
+      }
+      .desmos-mode-seg .tool-btn[aria-pressed="true"] {
+        background-color: var(--segmented-active-bg);
+        color: var(--segmented-active-text);
+        box-shadow: var(--segmented-active-shadow);
+      }
+      .desmos-icon-action {
+        width: 32px;
+        height: 32px;
+        border-radius: 7px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--text-secondary);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+        font-size: 15px;
+        transition: background-color 120ms ease, color 120ms ease;
+      }
+      .desmos-icon-action:hover {
+        background-color: var(--bg-display);
+        color: var(--text-primary);
+      }
+      .desmos-icon-action svg {
+        width: 17px;
+        height: 17px;
+      }
+      /* Scrollable Expression List */
+      .desmos-expr-scroll {
+        flex: 1;
+        overflow-y: auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        background-color: var(--bg-chassis);
+      }
+      .desmos-expr-list {
+        display: flex;
+        flex-direction: column;
+      }
+      .curve-row.desmos-row {
+        display: flex;
+        align-items: stretch;
+        gap: 0;
+        min-height: 60px;
+        border-bottom: 1px solid var(--border-subtle);
+        background-color: var(--bg-chassis);
+        position: relative;
+        transition: background-color 120ms ease, box-shadow 120ms ease;
+      }
+      .curve-row.desmos-row:focus-within {
+        background-color: var(--bg-elevated);
+        box-shadow: inset 0 0 0 1.5px var(--accent);
+        z-index: 2;
+      }
+      .desmos-gutter {
+        width: 44px;
+        min-width: 44px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        padding: 7px 0 8px;
+        gap: 6px;
+        background-color: var(--bg-elevated);
+        border-right: 1px solid var(--border-subtle);
+        flex-shrink: 0;
+      }
+      .curve-row.desmos-row:focus-within .desmos-gutter {
+        background-color: var(--accent-soft);
+        border-right-color: var(--accent);
+      }
+      .desmos-row-num {
+        font-size: 11px;
+        font-weight: 600;
+        font-family: var(--font-sans);
+        font-variant-numeric: tabular-nums;
+        color: var(--text-muted);
+        line-height: 1;
+        user-select: none;
+      }
+      .curve-swatch.desmos-swatch {
+        width: 24px;
+        height: 24px;
+        border-radius: 999px;
+        border: 2.5px solid var(--swatch-color, #2d70b3);
+        background-color: var(--swatch-color, #2d70b3);
+        margin: 0;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        transition: transform 120ms ease, background-color 120ms ease, opacity 120ms ease;
+      }
+      .curve-swatch.desmos-swatch::after {
+        content: "";
+        width: 11px;
+        height: 2.2px;
+        background: #fff;
+        border-radius: 2px;
+        transform: rotate(-18deg);
+        opacity: 0.92;
+      }
+      .curve-swatch.desmos-swatch.is-dashed::after {
+        background: repeating-linear-gradient(90deg, #fff 0 3px, transparent 3px 5.5px);
+      }
+      .curve-swatch.desmos-swatch.is-dotted::after {
+        background: repeating-linear-gradient(90deg, #fff 0 2px, transparent 2px 4.5px);
+      }
+      .curve-swatch.desmos-swatch.is-off {
+        background-color: transparent !important;
+        opacity: 0.55;
+      }
+      .curve-swatch.desmos-swatch.is-off::after {
+        opacity: 0;
+      }
+      .curve-swatch.desmos-swatch:hover {
+        transform: scale(1.08);
+      }
+      .desmos-expr-main {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 7px 6px 6px 10px;
+        gap: 3px;
+      }
+      .desmos-input-line {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+      }
+      .desmos-fn-prefix {
+        font-family: "Cambria Math", "STIX Two Math", Georgia, serif;
+        font-style: italic;
+        font-size: 13.5px;
+        color: var(--text-muted);
+        white-space: nowrap;
+        user-select: none;
+        flex-shrink: 0;
+      }
+      .desmos-expr-main .tool-input {
+        width: 100%;
+        height: 30px;
+        padding: 0 4px;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--text-primary);
+        font-family: "Cambria Math", "STIX Two Math", Georgia, var(--font-mono);
+        font-size: 16px;
+        font-weight: 500;
+        outline: none;
+        min-width: 0;
+      }
+      .desmos-expr-main .tool-input::placeholder {
+        font-family: var(--font-sans);
+        font-size: 13px;
+        font-style: normal;
+        color: var(--text-muted);
+        opacity: 0.72;
+      }
+      .desmos-expr-sub {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        min-height: 16px;
+      }
+      .desmos-expr-preview {
+        font-family: "Cambria Math", "STIX Two Math", Georgia, serif;
+        font-size: 12.5px;
+        color: var(--text-secondary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        min-width: 0;
+      }
+      .desmos-expr-info {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+        font-size: 10.5px;
+        color: var(--text-muted);
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+      .desmos-expr-info.is-err {
+        color: var(--error-color);
+        font-weight: 600;
+      }
+      .desmos-row-actions {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        padding: 4px 4px 4px 0;
+        flex-shrink: 0;
+      }
+      .desmos-row-btn {
+        width: 22px;
+        height: 22px;
+        border: 0;
+        border-radius: 5px;
+        background: transparent;
+        color: var(--text-muted);
+        font-size: 15px;
+        line-height: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        opacity: 0.65;
+        transition: opacity 120ms ease, background-color 120ms ease, color 120ms ease;
+      }
+      .desmos-row-btn:hover {
+        opacity: 1;
+        background-color: var(--bg-display);
+        color: var(--text-primary);
+      }
+      .desmos-row-btn.is-style {
+        font-size: 11px;
+      }
+      .desmos-add-slider-bar {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 5px 10px 6px 54px;
+        border-bottom: 1px solid var(--border-subtle);
+        background-color: var(--bg-elevated);
+        font-size: 12px;
+        color: var(--text-secondary);
+      }
+      .desmos-add-slider-btn {
+        height: 24px;
+        padding: 0 9px;
+        border-radius: 5px;
+        border: 1px solid var(--border-strong);
+        background-color: var(--bg-chassis);
+        color: var(--text-primary);
+        font-family: "Cambria Math", "STIX Two Math", Georgia, serif;
+        font-style: italic;
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 120ms ease, border-color 120ms ease;
+      }
+      .desmos-add-slider-btn:hover {
+        border-color: var(--accent);
+        background-color: var(--accent-soft);
+        color: var(--accent);
+      }
+      /* Desmos Slider Rows */
+      .desmos-slider-row {
+        display: flex;
+        align-items: stretch;
+        border-bottom: 1px solid var(--border-subtle);
+        background-color: var(--bg-chassis);
+        min-height: 58px;
+      }
+      .desmos-slider-body {
+        flex: 1;
+        padding: 7px 8px 8px 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        min-width: 0;
+      }
+      .desmos-slider-head {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-family: "Cambria Math", "STIX Two Math", Georgia, serif;
+        font-size: 15px;
+        color: var(--text-primary);
+      }
+      .desmos-slider-head .desmos-var {
+        font-style: italic;
+        font-weight: 600;
+      }
+      .desmos-slider-val {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--accent);
+      }
+      .desmos-slider-track-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .desmos-slider-bound {
+        width: 38px;
+        height: 22px;
+        padding: 0 3px;
+        text-align: center;
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+        font-size: 10.5px;
+        color: var(--text-muted);
+        border: 1px solid transparent;
+        border-radius: 4px;
+        background: transparent;
+      }
+      .desmos-slider-bound:hover,
+      .desmos-slider-bound:focus {
+        border-color: var(--border-strong);
+        background: var(--bg-elevated);
+        color: var(--text-primary);
+        outline: none;
+      }
+      .desmos-slider-range {
+        flex: 1;
+        accent-color: #2d70b3;
+        height: 4px;
+        cursor: pointer;
+        min-width: 0;
+      }
+      [data-theme="dark"] .desmos-slider-range {
+        accent-color: #60a5fa;
+      }
+      .desmos-play-btn {
+        width: 26px;
+        height: 26px;
+        border-radius: 999px;
+        border: 1px solid var(--border-strong);
+        background-color: var(--bg-elevated);
+        color: var(--text-primary);
+        font-size: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+      .desmos-play-btn.is-playing {
+        background-color: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+      }
+      /* Add Expression Row */
+      .desmos-add-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 12px;
+        border-bottom: 1px solid var(--border-subtle);
+        color: var(--text-secondary);
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        background: transparent;
+        border-left: 0;
+        border-right: 0;
+        border-top: 0;
+        width: 100%;
+        text-align: left;
+        transition: background-color 120ms ease, color 120ms ease;
+      }
+      .desmos-add-row:hover {
+        background-color: var(--bg-elevated);
+        color: var(--text-primary);
+      }
+      .desmos-add-plus {
+        width: 24px;
+        height: 24px;
+        border-radius: 6px;
+        border: 1px dashed var(--border-strong);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        line-height: 1;
+        color: var(--text-muted);
+      }
+      /* Collapsible Sidebar Drawers (Presets, Shade, Table, Keypad) */
+      .desmos-sidebar-footer {
+        border-top: 1px solid var(--border-subtle);
+        background-color: var(--bg-elevated);
+        display: flex;
+        flex-direction: column;
+        flex-shrink: 0;
+      }
+      .desmos-drawer-tabs {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        padding: 5px 8px;
+        overflow-x: auto;
+      }
+      .desmos-drawer-tab {
+        height: 30px;
+        padding: 0 9px;
+        border-radius: 7px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--text-secondary);
+        font-size: 11.5px;
+        font-weight: 600;
+        white-space: nowrap;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        flex-shrink: 0;
+        transition: background-color 120ms ease, color 120ms ease;
+      }
+      .desmos-drawer-tab:hover {
+        background-color: var(--bg-display);
+        color: var(--text-primary);
+      }
+      .desmos-drawer-tab[aria-expanded="true"] {
+        background-color: var(--accent-soft);
+        color: var(--accent);
+        border-color: var(--accent-border);
+      }
+      .desmos-drawer-body {
+        display: none;
+        padding: 10px 10px 12px;
+        border-top: 1px solid var(--border-subtle);
+        background-color: var(--bg-chassis);
+        max-height: 230px;
+        overflow-y: auto;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .desmos-drawer-body.is-open {
+        display: flex;
+      }
+      .desmos-preset-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .desmos-keypad-grid {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 5px;
+      }
+      .desmos-kp-btn {
+        height: 36px;
+        border-radius: 7px;
+        border: 1px solid var(--border-subtle);
+        background-color: var(--key-num-bg);
+        color: var(--text-primary);
+        font-family: "Cambria Math", "STIX Two Math", Georgia, serif;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: background-color 100ms ease, border-color 100ms ease;
+      }
+      .desmos-kp-btn:hover {
+        background-color: var(--key-num-hover);
+        border-color: var(--border-strong);
+      }
+      .desmos-kp-btn.is-fn {
+        font-family: var(--font-sans);
+        font-size: 12px;
+        background-color: var(--key-sci-bg);
+      }
+      .desmos-kp-btn.is-var {
+        font-style: italic;
+        color: var(--accent);
+      }
+      /* Polar / Parametric / 3D Mode Input Strips */
+      .desmos-special-box {
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--border-subtle);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        background-color: var(--bg-chassis);
+      }
+      .desmos-special-box .tool-input {
+        font-family: "Cambria Math", "STIX Two Math", Georgia, var(--font-mono);
+        font-size: 15px;
+      }
+      /* Right Zone — Full-Bleed Desmos Graph Canvas */
+      .desmos-stage {
+        flex: 1;
+        min-width: 0;
+        min-height: 0;
+        position: relative;
+        background-color: #ffffff;
+        display: flex;
+      }
+      [data-theme="dark"] .desmos-stage {
+        background-color: #11151d;
+      }
       .graph-wrap {
         position: relative;
         width: 100%;
-        height: 410px;
-        border-radius: 12px;
-        border: 1px solid var(--border-display);
-        background-color: var(--bg-display);
+        height: 100%;
+        border: 0;
+        border-radius: 0;
+        background-color: #ffffff;
         overflow: hidden;
       }
-      .graph-canvas { width: 100%; height: 100%; display: block; cursor: crosshair; touch-action: none; }
+      [data-theme="dark"] .graph-wrap {
+        background-color: #11151d;
+      }
+      .graph-canvas {
+        width: 100%;
+        height: 100%;
+        display: block;
+        cursor: grab;
+        touch-action: none;
+      }
+      .graph-canvas:active {
+        cursor: grabbing;
+      }
+      .graph-canvas.is-poi-hover {
+        cursor: pointer;
+      }
       .graph-hud {
         position: absolute;
-        top: 10px;
-        left: 10px;
-        background-color: var(--bg-chassis);
+        bottom: 12px;
+        left: 14px;
+        background-color: rgba(255, 255, 255, 0.92);
         border: 1px solid var(--border-subtle);
         border-radius: 7px;
-        padding: 4px 9px;
+        padding: 4px 10px;
         font-family: var(--font-mono);
         font-variant-numeric: tabular-nums;
         font-size: 11.5px;
-        color: var(--text-primary);
+        color: #1f242c;
         pointer-events: none;
-        opacity: 0.94;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
       }
+      [data-theme="dark"] .graph-hud {
+        background-color: rgba(19, 24, 34, 0.92);
+        color: var(--text-primary);
+        border-color: var(--border-strong);
+      }
+      .desmos-mode-badge {
+        position: absolute;
+        bottom: 12px;
+        right: 14px;
+        font-size: 11px;
+        font-family: var(--font-mono);
+        color: var(--text-muted);
+        background-color: rgba(255, 255, 255, 0.84);
+        padding: 3px 8px;
+        border-radius: 5px;
+        pointer-events: none;
+      }
+      [data-theme="dark"] .desmos-mode-badge {
+        background-color: rgba(17, 21, 29, 0.84);
+      }
+      /* Collapse Handle on Left Edge of Canvas */
+      .desmos-collapse-btn {
+        position: absolute;
+        top: 12px;
+        left: 10px;
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        border: 1px solid var(--border-strong);
+        background-color: rgba(255, 255, 255, 0.94);
+        color: #1f242c;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        z-index: 6;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+        font-size: 16px;
+        transition: background-color 120ms ease, transform 120ms ease;
+      }
+      [data-theme="dark"] .desmos-collapse-btn {
+        background-color: rgba(24, 32, 47, 0.94);
+        color: var(--text-primary);
+      }
+      .desmos-collapse-btn:hover {
+        background-color: var(--bg-elevated);
+      }
+      /* Floating Top-Right Desmos Toolbar (Wrench, +, -, Home) */
+      .desmos-float-tools {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        z-index: 6;
+      }
+      .desmos-zoom-stack {
+        display: flex;
+        flex-direction: column;
+        border: 1px solid var(--border-strong);
+        border-radius: 8px;
+        overflow: hidden;
+        background-color: rgba(255, 255, 255, 0.94);
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+      }
+      [data-theme="dark"] .desmos-zoom-stack {
+        background-color: rgba(24, 32, 47, 0.94);
+      }
+      .desmos-tool-btn {
+        width: 38px;
+        height: 38px;
+        border: 0;
+        border-radius: 8px;
+        background-color: rgba(255, 255, 255, 0.94);
+        color: #1f242c;
+        font-size: 18px;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        border: 1px solid var(--border-strong);
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+        transition: background-color 120ms ease, color 120ms ease;
+      }
+      [data-theme="dark"] .desmos-tool-btn {
+        background-color: rgba(24, 32, 47, 0.94);
+        color: var(--text-primary);
+      }
+      .desmos-zoom-stack .desmos-tool-btn {
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        background: transparent;
+      }
+      .desmos-zoom-stack .desmos-tool-btn + .desmos-tool-btn,
+      .desmos-zoom-stack .desmos-zoom-pct,
+      .desmos-zoom-stack .desmos-zoom-pct + .desmos-tool-btn {
+        border-top: 1px solid var(--border-subtle);
+      }
+      .desmos-zoom-pct {
+        width: 38px;
+        height: 24px;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        color: var(--text-secondary);
+        font-family: var(--font-mono);
+        font-size: 9.5px;
+        font-weight: 700;
+        line-height: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        padding: 0;
+        font-variant-numeric: tabular-nums;
+      }
+      .desmos-zoom-pct:hover {
+        background-color: var(--bg-display);
+        color: var(--accent);
+      }
+      .desmos-tool-btn:hover {
+        background-color: var(--bg-display);
+      }
+      .desmos-tool-btn[aria-expanded="true"],
+      .desmos-tool-btn[aria-pressed="true"] {
+        background-color: var(--accent-soft);
+        color: var(--accent);
+        border-color: var(--accent-border);
+      }
+      .desmos-tool-btn svg {
+        width: 18px;
+        height: 18px;
+      }
+      /* Desmos Wrench Settings Popover */
+      .desmos-settings-popover {
+        position: absolute;
+        top: 12px;
+        right: 60px;
+        width: 268px;
+        background-color: var(--bg-chassis);
+        border: 1px solid var(--border-strong);
+        border-radius: 10px;
+        box-shadow: var(--shadow-popover);
+        padding: 12px 14px;
+        display: none;
+        flex-direction: column;
+        gap: 10px;
+        z-index: 8;
+        font-size: 12.5px;
+        color: var(--text-primary);
+      }
+      .desmos-settings-popover.is-open {
+        display: flex;
+      }
+      .desmos-set-title {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--text-secondary);
+        padding-bottom: 6px;
+        border-bottom: 1px solid var(--border-subtle);
+      }
+      .desmos-check-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 7px 10px;
+      }
+      .desmos-check {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+        font-size: 12px;
+        color: var(--text-primary);
+        user-select: none;
+      }
+      .desmos-check input {
+        accent-color: var(--accent);
+        width: 15px;
+        height: 15px;
+      }
+      .desmos-axis-row {
+        display: grid;
+        grid-template-columns: 20px 1fr auto 1fr;
+        align-items: center;
+        gap: 5px;
+        font-family: "Cambria Math", "STIX Two Math", Georgia, serif;
+        font-size: 13px;
+      }
+      .desmos-axis-row input {
+        height: 28px;
+        padding: 0 6px;
+        border: 1px solid var(--border-subtle);
+        border-radius: 6px;
+        background: var(--bg-elevated);
+        color: var(--text-primary);
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        width: 100%;
+        min-width: 0;
+      }
+      .desmos-set-actions {
+        display: flex;
+        gap: 6px;
+        padding-top: 6px;
+        border-top: 1px solid var(--border-subtle);
+      }
+      .desmos-set-actions .tool-btn {
+        flex: 1;
+        height: 30px;
+        font-size: 11.5px;
+      }
+      .desmos-zoom-section {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding-top: 6px;
+        border-top: 1px solid var(--border-subtle);
+      }
+      .desmos-zoom-slider-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 11.5px;
+        color: var(--text-secondary);
+      }
+      .desmos-zoom-slider-row input[type="range"] {
+        flex: 1;
+        accent-color: var(--accent);
+        cursor: pointer;
+      }
+      .desmos-zoom-slider-row output {
+        min-width: 40px;
+        text-align: right;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--text-primary);
+        font-variant-numeric: tabular-nums;
+      }
+      .desmos-zoom-presets {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 4px;
+      }
+      .desmos-zoom-chip {
+        height: 24px;
+        border: 1px solid var(--border-subtle);
+        border-radius: 5px;
+        background: var(--bg-elevated);
+        color: var(--text-secondary);
+        font-family: var(--font-mono);
+        font-size: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        padding: 0;
+      }
+      .desmos-zoom-chip:hover {
+        border-color: var(--accent-border);
+        color: var(--accent);
+        background: var(--accent-soft);
+      }
+      /* Keep generic curve-row/swatch defaults for non-graph fallback */
       .curve-row { display: grid; grid-template-columns: 28px 34px 1fr auto; gap: 8px; align-items: center; }
       .curve-swatch { width: 14px; height: 14px; border-radius: 4px; border: none; margin: 0 auto; cursor: pointer; }
       .curve-swatch.is-off { opacity: 0.25; }
+      @media (max-width: 820px) {
+        #panel-graph.desmos-panel {
+          height: auto;
+          min-height: 0;
+          max-height: none;
+        }
+        .desmos-shell {
+          flex-direction: column-reverse;
+        }
+        .desmos-stage {
+          height: 46vh;
+          min-height: 290px;
+          max-height: 420px;
+          flex: none;
+          width: 100%;
+        }
+        .desmos-sidebar {
+          width: 100%;
+          min-width: 0;
+          max-width: none;
+          border-right: 0;
+          border-top: 1px solid var(--border-strong);
+          max-height: 420px;
+        }
+        .desmos-shell.sidebar-collapsed .desmos-sidebar {
+          margin-left: 0;
+          display: none;
+        }
+        .desmos-collapse-btn {
+          display: none;
+        }
+        .desmos-settings-popover {
+          right: 12px;
+          top: 56px;
+          width: min(268px, calc(100vw - 44px));
+        }
+        .desmos-tool-btn {
+          width: 40px;
+          height: 40px;
+        }
+      }
 
       /* Matrix */
       .mat-grid { display: grid; gap: 6px; }
@@ -2900,12 +3805,12 @@
           </button>
 
           <a
-            href="/SciCal-KH.apk?v=1.1.0"
+            href="/SciCal-KH.apk?v=1.3.0"
             download="SciCal-KH.apk"
             class="icon-btn"
             id="downloadApkLink"
-            aria-label="Download SciCal-KH Android APK v1.1.0"
-            title="Download SciCal-KH signed Android APK (137 KB, v1.1.0, offline)"
+            aria-label="Download SciCal-KH Android APK v1.3.0"
+            title="Download SciCal-KH signed Android APK (v1.3.0, offline)"
             style="text-decoration:none;"
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -3310,107 +4215,325 @@
         </aside>
 
         <!-- MODE: 2D Function Grapher -->
-        <section class="tool-panel" id="panel-graph" data-view="graph" aria-label="2D Function Grapher">
-          <div class="tool-head">
-            <h2 class="tool-title">2D Function Grapher</h2>
-            <div class="tool-row">
-              <button type="button" class="tool-btn" data-gmode="cart" aria-pressed="true">y=f(x)</button>
-              <button type="button" class="tool-btn" data-gmode="polar" aria-pressed="false">r(θ)</button>
-              <button type="button" class="tool-btn" data-gmode="param" aria-pressed="false">x(t),y(t)</button>
-              <button type="button" class="tool-btn" data-gmode="surf" aria-pressed="false">3D z(x,y)</button>
-              <button type="button" class="tool-btn" id="graphMarkersBtn" aria-pressed="true" title="Toggle root, extrema, and intersection markers">Markers</button>
-              <button type="button" class="tool-btn" id="graphZoomInBtn" aria-label="Zoom in">+</button>
-              <button type="button" class="tool-btn" id="graphZoomOutBtn" aria-label="Zoom out">−</button>
-              <button type="button" class="tool-btn" id="graphResetBtn">Reset View</button>
-              <button type="button" class="tool-btn primary" id="graphExportPngBtn">Export PNG</button>
-            </div>
-          </div>
+        <section class="tool-panel desmos-panel" id="panel-graph" data-view="graph" aria-label="Desmos-style Graphing Calculator">
+          <div class="desmos-shell" id="desmosShell">
+            <!-- Left Sidebar: Numbered Expression List -->
+            <aside class="desmos-sidebar" aria-label="Graphing expressions">
+              <div class="desmos-sidebar-top">
+                <div class="desmos-mode-seg" role="tablist" aria-label="Graph coordinate mode">
+                  <button type="button" class="tool-btn" data-gmode="cart" aria-pressed="true">y=f(x)</button>
+                  <button type="button" class="tool-btn" data-gmode="polar" aria-pressed="false">r(θ)</button>
+                  <button type="button" class="tool-btn" data-gmode="param" aria-pressed="false">Param</button>
+                  <button type="button" class="tool-btn" data-gmode="surf" aria-pressed="false">3D z</button>
+                </div>
+                <button type="button" class="desmos-icon-action" id="desmosSidebarHideBtn" title="Hide expression list" aria-label="Hide expression list">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="11 17 6 12 11 7"></polyline>
+                    <polyline points="18 17 13 12 18 7"></polyline>
+                  </svg>
+                </button>
+              </div>
 
-          <div class="graph-wrap" id="graph2dWrap">
-            <canvas class="graph-canvas" id="graphCanvas"></canvas>
-            <div class="graph-hud" id="graphHud">Hover to trace · Drag to pan · Scroll to zoom</div>
-          </div>
-          <div class="graph-wrap" id="graph3dWrap" style="display:none;">
-            <canvas class="surface-canvas" id="surfaceCanvas"></canvas>
-            <div class="graph-hud" id="surfaceHud">Drag to rotate 3D surface · Scroll to zoom</div>
-          </div>
+              <div class="desmos-expr-scroll">
+                <!-- Cartesian Numbered Expression Rows -->
+                <div class="desmos-expr-list" id="desmosExprList">
+                  <div class="curve-row desmos-row" data-row-idx="0">
+                    <div class="desmos-gutter">
+                      <span class="desmos-row-num">1</span>
+                      <button type="button" class="curve-swatch desmos-swatch" id="cVis0" style="--swatch-color:#c74440;" title="Toggle expression 1 (Shift+click for line style)" aria-label="Toggle f1 visibility"></button>
+                    </div>
+                    <div class="desmos-expr-main">
+                      <div class="desmos-input-line">
+                        <input type="text" class="tool-input" id="cExpr0" value="sin(x)" placeholder="y = sin(x) or y < x^2" aria-label="Expression 1" autocomplete="off" spellcheck="false" />
+                      </div>
+                      <div class="desmos-expr-sub">
+                        <span class="desmos-expr-preview" id="cPrev0"></span>
+                        <span class="desmos-expr-info" id="cInfo0"></span>
+                      </div>
+                    </div>
+                    <div class="desmos-row-actions">
+                      <button type="button" class="desmos-row-btn" data-clear-row="0" title="Clear expression" aria-label="Clear expression 1">×</button>
+                      <button type="button" class="desmos-row-btn is-style" data-style-row="0" title="Cycle line style (solid / dashed / dotted)" aria-label="Cycle line style for expression 1">⋯</button>
+                    </div>
+                  </div>
+                  <div class="curve-row desmos-row" data-row-idx="1">
+                    <div class="desmos-gutter">
+                      <span class="desmos-row-num">2</span>
+                      <button type="button" class="curve-swatch desmos-swatch" id="cVis1" style="--swatch-color:#2d70b3;" title="Toggle expression 2 (Shift+click for line style)" aria-label="Toggle f2 visibility"></button>
+                    </div>
+                    <div class="desmos-expr-main">
+                      <div class="desmos-input-line">
+                        <input type="text" class="tool-input" id="cExpr1" value="x^2 / 4 - 2" placeholder="y = x^2 - 2" aria-label="Expression 2" autocomplete="off" spellcheck="false" />
+                      </div>
+                      <div class="desmos-expr-sub">
+                        <span class="desmos-expr-preview" id="cPrev1"></span>
+                        <span class="desmos-expr-info" id="cInfo1"></span>
+                      </div>
+                    </div>
+                    <div class="desmos-row-actions">
+                      <button type="button" class="desmos-row-btn" data-clear-row="1" title="Clear expression" aria-label="Clear expression 2">×</button>
+                      <button type="button" class="desmos-row-btn is-style" data-style-row="1" title="Cycle line style (solid / dashed / dotted)" aria-label="Cycle line style for expression 2">⋯</button>
+                    </div>
+                  </div>
+                  <div class="curve-row desmos-row" data-row-idx="2">
+                    <div class="desmos-gutter">
+                      <span class="desmos-row-num">3</span>
+                      <button type="button" class="curve-swatch desmos-swatch" id="cVis2" style="--swatch-color:#388c46;" title="Toggle expression 3 (Shift+click for line style)" aria-label="Toggle f3 visibility"></button>
+                    </div>
+                    <div class="desmos-expr-main">
+                      <div class="desmos-input-line">
+                        <input type="text" class="tool-input" id="cExpr2" value="" placeholder="Try a*sin(b*x), y < cos(x), or x = 2" aria-label="Expression 3" autocomplete="off" spellcheck="false" />
+                      </div>
+                      <div class="desmos-expr-sub">
+                        <span class="desmos-expr-preview" id="cPrev2"></span>
+                        <span class="desmos-expr-info" id="cInfo2"></span>
+                      </div>
+                    </div>
+                    <div class="desmos-row-actions">
+                      <button type="button" class="desmos-row-btn" data-clear-row="2" title="Clear expression" aria-label="Clear expression 3">×</button>
+                      <button type="button" class="desmos-row-btn is-style" data-style-row="2" title="Cycle line style (solid / dashed / dotted)" aria-label="Cycle line style for expression 3">⋯</button>
+                    </div>
+                  </div>
+                </div>
 
-          <div class="tool-card">
-            <div class="curve-row">
-              <button type="button" class="curve-swatch" id="cVis0" style="background:#0891b2;" title="Toggle curve 1" aria-label="Toggle f1 visibility"></button>
-              <span class="tool-label">f₁(x)</span>
-              <input type="text" class="tool-input" id="cExpr0" value="sin(x)" aria-label="Function 1 expression" />
-              <span class="tool-label" style="color:var(--text-muted);font-family:var(--font-mono);font-size:11px;" id="cInfo0"></span>
-            </div>
-            <div class="curve-row">
-              <button type="button" class="curve-swatch" id="cVis1" style="background:#d97706;" title="Toggle curve 2" aria-label="Toggle f2 visibility"></button>
-              <span class="tool-label">f₂(x)</span>
-              <input type="text" class="tool-input" id="cExpr1" value="x^2 / 4 - 2" aria-label="Function 2 expression" />
-              <span class="tool-label" style="color:var(--text-muted);font-family:var(--font-mono);font-size:11px;" id="cInfo1"></span>
-            </div>
-            <div class="curve-row">
-              <button type="button" class="curve-swatch" id="cVis2" style="background:#7c3aed;" title="Toggle curve 3" aria-label="Toggle f3 visibility"></button>
-              <span class="tool-label">f₃(x)</span>
-              <input type="text" class="tool-input" id="cExpr2" value="" placeholder="e.g. cos(x) or e^(-x^2)" aria-label="Function 3 expression" />
-              <span class="tool-label" style="color:var(--text-muted);font-family:var(--font-mono);font-size:11px;" id="cInfo2"></span>
-            </div>
-            <div class="tool-row" style="padding-top:4px;">
-              <button type="button" class="tool-btn" data-graph-preset="sin(x)|cos(x)|">Trig</button>
-              <button type="button" class="tool-btn" data-graph-preset="x^3 - 3*x|3*x^2 - 3|">Cubic &amp; f'</button>
-              <button type="button" class="tool-btn" data-graph-preset="e^(-x^2)|1/(1+x^2)|">Bell curves</button>
-              <button type="button" class="tool-btn" data-graph-preset="ln(x)|log(x)|">Logs</button>
-              <span class="tool-label" id="graphNote" style="margin-left:auto;color:var(--text-muted);font-weight:400;"></span>
-            </div>
+                <!-- Dynamic extra expressions container -->
+                <div class="desmos-expr-list" id="desmosExtraList"></div>
 
-            <!-- Polar & Parametric inputs -->
-            <div id="graphPolarRow" class="curve-row" style="display:none;grid-template-columns:48px 1fr auto;padding-top:4px;">
-              <span class="tool-label">r(θ)</span>
-              <input type="text" class="tool-input" id="polarExpr" value="3*cos(4*t)" aria-label="Polar function r(t)" placeholder="Use t as θ (e.g. 3*cos(4*t))" />
-              <span class="tool-label" style="font-size:11px;color:var(--text-muted);">t ∈ [0, 2π]</span>
-            </div>
-            <div id="graphParamRow" class="tool-grid-2" style="display:none;padding-top:4px;gap:8px;">
-              <input type="text" class="tool-input" id="paramX" value="3*cos(t)" aria-label="Parametric x(t)" placeholder="x(t)" />
-              <input type="text" class="tool-input" id="paramY" value="2*sin(3*t)" aria-label="Parametric y(t)" placeholder="y(t)" />
-            </div>
-            <div id="graphSurfRow" class="tool-row" style="display:none;padding-top:4px;gap:8px;flex-wrap:wrap;">
-              <span class="tool-label">z(x, y)</span>
-              <input type="text" class="tool-input" id="surfExpr" value="sin(x)*cos(y)" style="flex:1;min-width:160px;" aria-label="3D surface z(x, y)" placeholder="e.g. sin(x)*cos(y)" />
-              <button type="button" class="tool-btn" data-surf-preset="sin(x)*cos(y)">Waves</button>
-              <button type="button" class="tool-btn" data-surf-preset="(x^2 - y^2)/8">Saddle</button>
-              <button type="button" class="tool-btn" data-surf-preset="cos(√(x^2+y^2))">Ripple</button>
-            </div>
-          </div>
+                <!-- Auto-detected parameter slider suggestions -->
+                <div id="desmosSliderSuggest"></div>
 
-          <!-- Shaded Definite Integral & Table of Values -->
-          <div class="tool-grid-2">
-            <div class="tool-card">
-              <div class="tool-row" style="justify-content:space-between;">
-                <span class="tool-label">Shade Integral ∫[a, b] f₁(x) dx</span>
-                <div class="tool-row">
-                  <button type="button" class="mini-btn" id="openIntegralFromGraphBtn" title="Open f₁(x) in Integral Studio">Studio ↗</button>
-                  <button type="button" class="mini-btn" id="shadeToggleBtn" aria-pressed="false">Off</button>
+                <!-- Active Desmos-style parameter sliders -->
+                <div id="desmosSlidersHost"></div>
+
+                <!-- + Add expression button -->
+                <button type="button" class="desmos-add-row" id="desmosAddExprBtn">
+                  <span class="desmos-add-plus">+</span>
+                  <span>Add expression</span>
+                </button>
+
+                <!-- Polar, Parametric & 3D Special Input Strips -->
+                <div id="graphPolarRow" class="desmos-special-box" style="display:none;">
+                  <div class="tool-row" style="justify-content:space-between;">
+                    <span class="tool-label" style="font-family:Georgia,serif;font-style:italic;font-size:14px;">r(θ)</span>
+                    <span class="tool-label" style="font-size:11px;color:var(--text-muted);">use t as θ · t ∈ [0, 2π]</span>
+                  </div>
+                  <input type="text" class="tool-input" id="polarExpr" value="3*cos(4*t)" aria-label="Polar function r(t)" placeholder="e.g. 3*cos(4*t)" />
+                  <div class="desmos-preset-grid">
+                    <button type="button" class="mini-btn" data-polar-preset="3*cos(4*t)">Rose</button>
+                    <button type="button" class="mini-btn" data-polar-preset="2+2*cos(t)">Cardioid</button>
+                    <button type="button" class="mini-btn" data-polar-preset="0.45*t">Spiral</button>
+                    <button type="button" class="mini-btn" data-polar-preset="3*sin(5*t)">5-Petal</button>
+                  </div>
+                </div>
+
+                <div id="graphParamRow" class="desmos-special-box" style="display:none;">
+                  <span class="tool-label" style="font-size:12px;color:var(--text-secondary);">Parametric curve (x(t), y(t))</span>
+                  <input type="text" class="tool-input" id="paramX" value="3*cos(t)" aria-label="Parametric x(t)" placeholder="x(t)" />
+                  <input type="text" class="tool-input" id="paramY" value="2*sin(3*t)" aria-label="Parametric y(t)" placeholder="y(t)" />
+                  <div class="desmos-preset-grid">
+                    <button type="button" class="mini-btn" data-param-preset="3*cos(t)|2*sin(3*t)">Lissajous</button>
+                    <button type="button" class="mini-btn" data-param-preset="3*cos(t)|3*sin(t)">Circle</button>
+                    <button type="button" class="mini-btn" data-param-preset="2*cos(t)^3|2*sin(t)^3">Astroid</button>
+                    <button type="button" class="mini-btn" data-param-preset="t-sin(t)|1-cos(t)">Cycloid</button>
+                  </div>
+                </div>
+
+                <div id="graphSurfRow" class="desmos-special-box" style="display:none;">
+                  <span class="tool-label" style="font-family:Georgia,serif;font-style:italic;font-size:14px;">z(x, y)</span>
+                  <input type="text" class="tool-input" id="surfExpr" value="sin(x)*cos(y)" aria-label="3D surface z(x, y)" placeholder="e.g. sin(x)*cos(y)" />
+                  <div class="desmos-preset-grid">
+                    <button type="button" class="tool-btn" style="height:28px;font-size:11.5px;" data-surf-preset="sin(x)*cos(y)">Waves</button>
+                    <button type="button" class="tool-btn" style="height:28px;font-size:11.5px;" data-surf-preset="(x^2 - y^2)/8">Saddle</button>
+                    <button type="button" class="tool-btn" style="height:28px;font-size:11.5px;" data-surf-preset="cos(√(x^2+y^2))">Ripple</button>
+                  </div>
                 </div>
               </div>
-              <div class="tool-grid-2" style="gap:8px;">
-                <input type="number" step="any" class="tool-input" id="shadeA" value="0" aria-label="Shade lower limit a" placeholder="a" />
-                <input type="number" step="any" class="tool-input" id="shadeB" value="3.14159" aria-label="Shade upper limit b" placeholder="b" />
-              </div>
-              <div class="tool-result" id="shadeResult">Enable shade to compute area under f₁(x).</div>
-            </div>
-            <div class="tool-card">
-              <div class="tool-row" style="justify-content:space-between;">
-                <span class="tool-label">Table of Values</span>
-                <div class="tool-row">
-                  <button type="button" class="mini-btn" id="tblGenBtn">Update</button>
-                  <button type="button" class="mini-btn" id="tblCsvBtn">CSV</button>
+
+              <!-- Collapsible Bottom Drawers: Keypad, Presets, Shade, Table -->
+              <div class="desmos-sidebar-footer">
+                <div class="desmos-drawer-body" id="desmosDrawerKeypad">
+                  <div class="desmos-keypad-grid">
+                    <button type="button" class="desmos-kp-btn is-var" data-dkp="x">x</button>
+                    <button type="button" class="desmos-kp-btn is-var" data-dkp="y">y</button>
+                    <button type="button" class="desmos-kp-btn" data-dkp="^2">a²</button>
+                    <button type="button" class="desmos-kp-btn" data-dkp="^">aᵇ</button>
+                    <button type="button" class="desmos-kp-btn" data-dkp="√(" data-dkp-cursor="2">√</button>
+                    <button type="button" class="desmos-kp-btn" data-dkp="abs(">|a|</button>
+
+                    <button type="button" class="desmos-kp-btn is-fn" data-dkp="sin(">sin</button>
+                    <button type="button" class="desmos-kp-btn is-fn" data-dkp="cos(">cos</button>
+                    <button type="button" class="desmos-kp-btn is-fn" data-dkp="tan(">tan</button>
+                    <button type="button" class="desmos-kp-btn is-fn" data-dkp="ln(">ln</button>
+                    <button type="button" class="desmos-kp-btn is-fn" data-dkp="log(">log</button>
+                    <button type="button" class="desmos-kp-btn" data-dkp="π">π</button>
+
+                    <button type="button" class="desmos-kp-btn" data-dkp="(">(</button>
+                    <button type="button" class="desmos-kp-btn" data-dkp=")">)</button>
+                    <button type="button" class="desmos-kp-btn" data-dkp=" < ">&lt;</button>
+                    <button type="button" class="desmos-kp-btn" data-dkp=" <= ">≤</button>
+                    <button type="button" class="desmos-kp-btn" data-dkp=" > ">&gt;</button>
+                    <button type="button" class="desmos-kp-btn" data-dkp=" >= ">≥</button>
+
+                    <button type="button" class="desmos-kp-btn is-fn" data-dkp="asin(">sin⁻¹</button>
+                    <button type="button" class="desmos-kp-btn is-fn" data-dkp="acos(">cos⁻¹</button>
+                    <button type="button" class="desmos-kp-btn is-fn" data-dkp="atan(">tan⁻¹</button>
+                    <button type="button" class="desmos-kp-btn is-var" data-dkp="a">a</button>
+                    <button type="button" class="desmos-kp-btn is-var" data-dkp="b">b</button>
+                    <button type="button" class="desmos-kp-btn" data-dkp=" = ">=</button>
+
+                    <button type="button" class="desmos-kp-btn is-fn" data-dkp="mod(" title="Modulo mod(x, y)">mod</button>
+                    <button type="button" class="desmos-kp-btn is-fn" data-dkp="floor(" title="Greatest integer function ⌊x⌋">⌊x⌋</button>
+                    <button type="button" class="desmos-kp-btn is-fn" data-dkp="ceil(" title="Least integer / ceiling ⌈x⌉">⌈x⌉</button>
+                    <button type="button" class="desmos-kp-btn is-fn" data-dkp="frac(" title="Fractional part x − ⌊x⌋">frac</button>
+                    <button type="button" class="desmos-kp-btn is-fn" data-dkp="sgn(" title="Sign function −1, 0, +1">sgn</button>
+                    <button type="button" class="desmos-kp-btn" data-dkp=",">,</button>
+
+                    <button type="button" class="desmos-kp-btn is-fn" data-dkp="round(" title="Round to integer or round(x, d)">round</button>
+                    <button type="button" class="desmos-kp-btn is-fn" data-dkp="trunc(" title="Truncate toward zero">trunc</button>
+                    <button type="button" class="desmos-kp-btn is-fn" data-dkp="step(" title="Unit step / Heaviside function">step</button>
+                    <button type="button" class="desmos-kp-btn is-fn" data-dkp="min(" title="Minimum min(a, b, ...)">min</button>
+                    <button type="button" class="desmos-kp-btn is-fn" data-dkp="max(" title="Maximum max(a, b, ...)">max</button>
+                    <button type="button" class="desmos-kp-btn is-fn" data-dkp="exp(" title="Exponential eˣ">exp</button>
+                  </div>
+                </div>
+
+                <div class="desmos-drawer-body" id="desmosDrawerPresets">
+                  <div class="desmos-preset-grid">
+                    <button type="button" class="tool-btn" style="height:29px;font-size:11.5px;" data-graph-preset="sin(x)|cos(x)|">Trig</button>
+                    <button type="button" class="tool-btn" style="height:29px;font-size:11.5px;" data-graph-preset="x^3 - 3*x|3*x^2 - 3|">Cubic &amp; f'</button>
+                    <button type="button" class="tool-btn" style="height:29px;font-size:11.5px;" data-graph-preset="e^(-x^2)|1/(1+x^2)|">Bell curves</button>
+                    <button type="button" class="tool-btn" style="height:29px;font-size:11.5px;" data-graph-preset="ln(x)|log(x)|">Logs</button>
+                    <button type="button" class="tool-btn" style="height:29px;font-size:11.5px;" data-graph-preset="a*sin(b*x)|x^2/4 - 2|">Wave slider</button>
+                    <button type="button" class="tool-btn" style="height:29px;font-size:11.5px;" data-graph-preset="y < sin(x)|y >= -cos(x)|">Inequalities</button>
+                    <button type="button" class="tool-btn" style="height:29px;font-size:11.5px;" data-graph-preset="mod(x, 2)|abs(mod(x, 4) - 2)|">mod(x, 2)</button>
+                    <button type="button" class="tool-btn" style="height:29px;font-size:11.5px;" data-graph-preset="floor(x)|x|">Floor ⌊x⌋</button>
+                    <button type="button" class="tool-btn" style="height:29px;font-size:11.5px;" data-graph-preset="ceil(x)|floor(x)|">Ceil ⌈x⌉</button>
+                    <button type="button" class="tool-btn" style="height:29px;font-size:11.5px;" data-graph-preset="frac(x)|x - floor(x)|">Sawtooth</button>
+                    <button type="button" class="tool-btn" style="height:29px;font-size:11.5px;" data-graph-preset="sgn(x)|step(x) + 1.5|">Sign &amp; Step</button>
+                    <button type="button" class="tool-btn" style="height:29px;font-size:11.5px;" data-graph-preset="mod(abs(x), 3)|abs(x) - 2|">|x| mod 3</button>
+                  </div>
+                </div>
+
+                <div class="desmos-drawer-body" id="desmosDrawerShade">
+                  <div class="tool-row" style="justify-content:space-between;">
+                    <span class="tool-label" style="font-size:12px;">Shade ∫[a, b] f₁(x) dx</span>
+                    <div class="tool-row" style="gap:5px;">
+                      <button type="button" class="mini-btn" id="openIntegralFromGraphBtn" title="Open f₁(x) in Integral Studio">Studio ↗</button>
+                      <button type="button" class="mini-btn" id="shadeToggleBtn" aria-pressed="false">Off</button>
+                    </div>
+                  </div>
+                  <div class="tool-grid-2" style="gap:8px;">
+                    <input type="number" step="any" class="tool-input" id="shadeA" value="0" aria-label="Shade lower limit a" placeholder="a" style="height:30px;" />
+                    <input type="number" step="any" class="tool-input" id="shadeB" value="3.14159" aria-label="Shade upper limit b" placeholder="b" style="height:30px;" />
+                  </div>
+                  <div class="tool-result" id="shadeResult" style="font-size:12.5px;padding:7px 9px;">Enable shade to compute area under f₁(x).</div>
+                </div>
+
+                <div class="desmos-drawer-body" id="desmosDrawerTable">
+                  <div class="tool-row" style="justify-content:space-between;">
+                    <span class="tool-label" style="font-size:12px;">Table of Values</span>
+                    <div class="tool-row" style="gap:5px;">
+                      <button type="button" class="mini-btn" id="tblGenBtn">Update</button>
+                      <button type="button" class="mini-btn" id="tblCsvBtn">CSV</button>
+                    </div>
+                  </div>
+                  <div class="tool-grid-3" style="gap:6px;">
+                    <input type="number" step="any" class="tool-input" id="tblStart" value="-4" style="height:28px;font-size:12px;" aria-label="Table start" />
+                    <input type="number" step="any" class="tool-input" id="tblEnd" value="4" style="height:28px;font-size:12px;" aria-label="Table end" />
+                    <input type="number" step="any" class="tool-input" id="tblStep" value="1" style="height:28px;font-size:12px;" aria-label="Table step" />
+                  </div>
+                  <div class="tbl-scroll" style="max-height:130px;"><table class="data-tbl" id="graphValTable"></table></div>
+                </div>
+
+                <div class="desmos-drawer-tabs">
+                  <button type="button" class="desmos-drawer-tab" data-ddrawer="desmosDrawerKeypad" aria-expanded="false">⌨ Keys</button>
+                  <button type="button" class="desmos-drawer-tab" data-ddrawer="desmosDrawerPresets" aria-expanded="false">Examples</button>
+                  <button type="button" class="desmos-drawer-tab" data-ddrawer="desmosDrawerShade" aria-expanded="false">∫ Area</button>
+                  <button type="button" class="desmos-drawer-tab" data-ddrawer="desmosDrawerTable" aria-expanded="false">Table</button>
                 </div>
               </div>
-              <div class="tool-grid-3" style="gap:6px;">
-                <input type="number" step="any" class="tool-input" id="tblStart" value="-4" style="height:30px;" aria-label="Table start" />
-                <input type="number" step="any" class="tool-input" id="tblEnd" value="4" style="height:30px;" aria-label="Table end" />
-                <input type="number" step="any" class="tool-input" id="tblStep" value="1" style="height:30px;" aria-label="Table step" />
+            </aside>
+
+            <!-- Right Zone: Full-Height Desmos Coordinate Plane -->
+            <div class="desmos-stage">
+              <button type="button" class="desmos-collapse-btn" id="desmosSidebarShowBtn" title="Show expression list" aria-label="Show expression list" style="display:none;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true">
+                  <polyline points="13 17 18 12 13 7"></polyline>
+                  <polyline points="6 17 11 12 6 7"></polyline>
+                </svg>
+              </button>
+
+              <!-- Floating Top-Right Desmos Controls: Wrench, Zoom Stack, Home -->
+              <div class="desmos-float-tools">
+                <button type="button" class="desmos-tool-btn" id="desmosSettingsBtn" aria-expanded="false" aria-controls="desmosSettingsPopover" title="Graph settings" aria-label="Graph settings">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
+                  </svg>
+                </button>
+                <div class="desmos-zoom-stack">
+                  <button type="button" class="desmos-tool-btn" id="graphZoomInBtn" aria-label="Zoom in" title="Zoom in (+)">+</button>
+                  <button type="button" class="desmos-zoom-pct" id="graphZoomPct" aria-label="Reset zoom to 100%" title="Click to reset zoom to 100%">100%</button>
+                  <button type="button" class="desmos-tool-btn" id="graphZoomOutBtn" aria-label="Zoom out" title="Zoom out (−)">−</button>
+                </div>
+                <button type="button" class="desmos-tool-btn" id="graphResetBtn" aria-label="Reset view" title="Default zoom">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 10.5 12 3l9 7.5"></path>
+                    <path d="M5 10v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9"></path>
+                  </svg>
+                </button>
               </div>
-              <div class="tbl-scroll" style="max-height:130px;"><table class="data-tbl" id="graphValTable"></table></div>
+
+              <!-- Desmos Wrench Settings Popover -->
+              <div class="desmos-settings-popover" id="desmosSettingsPopover" role="dialog" aria-label="Graph settings">
+                <div class="desmos-set-title">Graph Settings</div>
+                <div class="desmos-check-grid">
+                  <label class="desmos-check"><input type="checkbox" id="dOptGrid" checked /> Grid</label>
+                  <label class="desmos-check"><input type="checkbox" id="dOptMinor" checked /> Minor Grid</label>
+                  <label class="desmos-check"><input type="checkbox" id="dOptNums" checked /> Axis Numbers</label>
+                  <label class="desmos-check"><input type="checkbox" id="dOptArrows" checked /> Arrows</label>
+                </div>
+                <div class="desmos-axis-row">
+                  <span>x</span>
+                  <input type="number" step="any" id="dBoundXMin" aria-label="X minimum" placeholder="min" />
+                  <span>≤ x ≤</span>
+                  <input type="number" step="any" id="dBoundXMax" aria-label="X maximum" placeholder="max" />
+                </div>
+                <div class="desmos-axis-row">
+                  <span>y</span>
+                  <input type="number" step="any" id="dBoundYMin" aria-label="Y minimum" placeholder="min" />
+                  <span>≤ y ≤</span>
+                  <input type="number" step="any" id="dBoundYMax" aria-label="Y maximum" placeholder="max" />
+                </div>
+                <div class="desmos-zoom-section">
+                  <div class="desmos-zoom-slider-row">
+                    <label for="dZoomSlider">Zoom</label>
+                    <input type="range" id="dZoomSlider" min="0" max="100" step="0.5" value="48" aria-label="Zoom level" />
+                    <output id="dZoomOut">100%</output>
+                  </div>
+                  <div class="desmos-zoom-presets">
+                    <button type="button" class="desmos-zoom-chip" data-zoom-mult="0.25">0.25×</button>
+                    <button type="button" class="desmos-zoom-chip" data-zoom-mult="0.5">0.5×</button>
+                    <button type="button" class="desmos-zoom-chip" data-zoom-mult="1">1×</button>
+                    <button type="button" class="desmos-zoom-chip" data-zoom-mult="2">2×</button>
+                    <button type="button" class="desmos-zoom-chip" data-zoom-mult="4">4×</button>
+                    <button type="button" class="desmos-zoom-chip" data-zoom-mult="10">10×</button>
+                  </div>
+                </div>
+                <div class="desmos-set-actions">
+                  <button type="button" class="tool-btn" id="graphMarkersBtn" aria-pressed="true" title="Toggle root, extrema, and intersection points">Points</button>
+                  <button type="button" class="tool-btn primary" id="graphExportPngBtn">Export PNG</button>
+                </div>
+              </div>
+
+              <div class="graph-wrap" id="graph2dWrap">
+                <canvas class="graph-canvas" id="graphCanvas"></canvas>
+                <div class="graph-hud" id="graphHud">Hover curve or point · Drag to pan · Scroll / pinch to zoom</div>
+                <div class="desmos-mode-badge" id="graphNote"></div>
+              </div>
+              <div class="graph-wrap" id="graph3dWrap" style="display:none;">
+                <canvas class="surface-canvas" id="surfaceCanvas" style="height:100%;border:0;border-radius:0;"></canvas>
+                <div class="graph-hud" id="surfaceHud">Drag to rotate 3D surface · Scroll to zoom</div>
+              </div>
             </div>
           </div>
         </section>
@@ -4888,7 +6011,10 @@
           "sinh", "cosh", "tanh",
           "sin", "cos", "tan",
           "sec", "csc", "cot",
-          "log₂", "log2", "log", "ln",
+          "log₂", "log2", "logb", "log", "ln",
+          "heaviside", "floor", "round", "trunc",
+          "ceil", "frac", "sign", "step",
+          "sgn", "exp", "gcd", "lcm", "min", "max",
           "abs", "sqrt", "cbrt",
           "√", "∛",
         ];
@@ -4973,7 +6099,17 @@
               continue;
             }
             if (source.startsWith("mod", i)) {
-              tokens.push({ type: "OP", value: "mod" });
+              const afterMod = source[i + 3] || "";
+              if (afterMod === "(") {
+                tokens.push({ type: "FUNC", value: "mod" });
+              } else {
+                tokens.push({ type: "OP", value: "mod" });
+              }
+              i += 3;
+              continue;
+            }
+            if (source.startsWith("int(", i)) {
+              tokens.push({ type: "FUNC", value: "int" });
               i += 3;
               continue;
             }
@@ -5032,9 +6168,10 @@
               continue;
             }
 
-            // Parentheses
+            // Parentheses & argument separator
             if (ch === "(") { tokens.push({ type: "LPAREN" }); i++; continue; }
             if (ch === ")") { tokens.push({ type: "RPAREN" }); i++; continue; }
+            if (ch === ",") { tokens.push({ type: "COMMA" }); i++; continue; }
 
             // Postfix operators
             if (ch === "²" || ch === "³" || ch === "!" || ch === "%") {
@@ -5210,8 +6347,96 @@
               return Math.cbrt(arg);
             case "abs":
               return Math.abs(arg);
+            case "floor":
+            case "int":
+              return cleanZero(Math.floor(arg + 1e-12));
+            case "ceil":
+              return cleanZero(Math.ceil(arg - 1e-12));
+            case "round":
+              return cleanZero(Math.round(arg));
+            case "trunc":
+              return cleanZero(Math.trunc(arg));
+            case "frac": {
+              const f = arg - Math.floor(arg + 1e-12);
+              return cleanZero(f < 0 ? 0 : (f > 1 - 1e-12 ? 0 : f));
+            }
+            case "sign":
+            case "sgn":
+              return Math.abs(arg) < 1e-12 ? 0 : (arg > 0 ? 1 : -1);
+            case "step":
+            case "heaviside":
+              return arg >= -1e-12 ? 1 : 0;
+            case "exp": {
+              const res = Math.exp(arg);
+              if (!Number.isFinite(res)) throw new MathEvalError("Overflow");
+              return cleanZero(res);
+            }
             default:
               throw new MathEvalError("Unknown function");
+          }
+        }
+
+        function mathModEuclid(a, b) {
+          if (b === 0) throw new MathEvalError("Division by zero");
+          let r = a - b * Math.floor(a / b);
+          if (Math.abs(r - b) < 1e-12 || Math.abs(r) < 1e-12) r = 0;
+          return cleanZero(r);
+        }
+
+        function mathGcdInt(a, b) {
+          if (Math.abs(a - Math.round(a)) > 1e-9 || Math.abs(b - Math.round(b)) > 1e-9) {
+            throw new MathEvalError("Integers required");
+          }
+          let x = Math.abs(Math.round(a));
+          let y = Math.abs(Math.round(b));
+          while (y !== 0) {
+            const t = y;
+            y = x % y;
+            x = t;
+          }
+          return x;
+        }
+
+        function applyMultiFunction(name, args, angleMode) {
+          if (args.length === 0) throw new MathEvalError("Missing argument");
+          if (args.length === 1) {
+            if (name === "mod" || name === "gcd" || name === "lcm" || name === "logb") {
+              throw new MathEvalError("Requires 2 arguments");
+            }
+            if (name === "min" || name === "max") return args[0];
+            return applyFunction(name, args[0], angleMode);
+          }
+          switch (name) {
+            case "mod":
+              if (args.length !== 2) throw new MathEvalError("mod takes 2 arguments");
+              return mathModEuclid(args[0], args[1]);
+            case "round": {
+              if (args.length !== 2) throw new MathEvalError("round takes 1 or 2 arguments");
+              const decimals = Math.round(args[1]);
+              if (!Number.isFinite(decimals) || decimals < -12 || decimals > 12) throw new MathEvalError("Domain error");
+              const factor = Math.pow(10, decimals);
+              return cleanZero(Math.round(args[0] * factor) / factor);
+            }
+            case "min":
+              return Math.min(...args);
+            case "max":
+              return Math.max(...args);
+            case "gcd":
+              return args.reduce((acc, v) => mathGcdInt(acc, v));
+            case "lcm":
+              return args.reduce((acc, v) => {
+                const g = mathGcdInt(acc, v);
+                if (g === 0) return 0;
+                return Math.abs(Math.round(acc) / g * Math.round(v));
+              });
+            case "logb": {
+              if (args.length !== 2) throw new MathEvalError("logb takes 2 arguments");
+              const [x, base] = args;
+              if (x <= 0 || base <= 0 || Math.abs(base - 1) < 1e-12) throw new MathEvalError("Domain error");
+              return cleanZero(Math.log(x) / Math.log(base));
+            }
+            default:
+              throw new MathEvalError("Too many arguments");
           }
         }
 
@@ -5252,8 +6477,7 @@
                   if (right === 0) throw new MathEvalError("Division by zero");
                   left = left / right;
                 } else {
-                  if (right === 0) throw new MathEvalError("Division by zero");
-                  left = left % right;
+                  left = mathModEuclid(left, right);
                 }
                 if (!Number.isFinite(left)) throw new MathEvalError("Overflow");
               } else if (startsImplicitMul(tok)) {
@@ -5343,16 +6567,22 @@
             }
             if (tok.type === "FUNC") {
               consume();
-              let arg;
               if (peek() && peek().type === "LPAREN") {
                 consume();
-                arg = parseAdd();
+                const args = [];
+                if (peek() && peek().type !== "RPAREN") {
+                  args.push(parseAdd());
+                  while (peek() && peek().type === "COMMA") {
+                    consume();
+                    args.push(parseAdd());
+                  }
+                }
                 const close = peek();
                 if (!close || close.type !== "RPAREN") throw new MathEvalError("Missing closing parenthesis");
                 consume();
-              } else {
-                arg = parseUnary();
+                return applyMultiFunction(tok.value, args, angleMode);
               }
+              const arg = parseUnary();
               return applyFunction(tok.value, arg, angleMode);
             }
             throw new MathEvalError("Syntax error");
@@ -6910,8 +8140,24 @@
           return out;
         }
         function sanitizePastedText(text) {
-          return normalizeTrigPowers(expandUnicodeSuperscripts(normalizeInverseFuncs(String(text || ""))))
-            .replace(/,/g, "")
+          let s = normalizeTrigPowers(expandUnicodeSuperscripts(normalizeInverseFuncs(String(text || ""))));
+          // Strip thousands-separator commas (e.g. 1,000,000) while preserving function argument commas (e.g. mod(x, 3))
+          let prev;
+          do {
+            prev = s;
+            s = s.replace(/(\d),(\d{3})(?!\d)/g, "$1$2");
+          } while (s !== prev);
+          // Greatest integer ⌊...⌋ and ceiling ⌈...⌉ notation
+          do {
+            prev = s;
+            s = s.replace(/⌊([^⌊⌋]+)⌋/g, "floor($1)");
+            s = s.replace(/⌈([^⌈⌉]+)⌉/g, "ceil($1)");
+          } while (s !== prev);
+          // Pipe absolute value |expr| -> abs(expr)
+          s = s.replace(/\|([^|]+)\|/g, "abs($1)");
+          // Infix modulo % (e.g. x % 2, (x+1)%3) -> mod; keeps postfix percent like 50% intact
+          s = s.replace(/([0-9A-Za-zπ)²³!])\s*%\s*(?=[0-9A-Za-zπ(√∛.])/g, "$1 mod ");
+          return s
             .replace(/\s+/g, "")
             .replace(/[\[\{]/g, "(")
             .replace(/[\]\}]/g, ")")
@@ -7747,80 +8993,597 @@
         }
 
         /* ===================================================================
-           MODULE: Offline 2D Function Grapher (Pan, Zoom, Trace, Roots, PNG)
+           MODULE: Desmos-Style Offline Graphing Engine
+           (Multi-row Expressions, Inequalities, Animated Sliders, POI Callouts,
+            Minor Grid, Arrows, Pinch-Zoom, Wrench Settings, Polar/Param/3D)
            =================================================================== */
         const graphCanvas = document.getElementById("graphCanvas");
         const graphHud = document.getElementById("graphHud");
         const graphNote = document.getElementById("graphNote");
         const gCtx = graphCanvas.getContext("2d");
+
+        const DESMOS_PALETTE_LIGHT = ["#c74440", "#2d70b3", "#388c46", "#6042a6", "#fa7e19", "#374151"];
+        const DESMOS_PALETTE_DARK  = ["#ef6461", "#5ca8f6", "#58c46c", "#a182e8", "#fb923c", "#cbd5e1"];
+        const LINE_STYLES = ["solid", "dashed", "dotted"];
+
         const graphState = {
           cx: 0, cy: 0, scale: 52, // pixels per unit
           gmode: "cart",
           shade: false,
           showMarkers: true,
+          showGrid: true,
+          showMinorGrid: true,
+          showAxisNumbers: true,
+          showArrows: true,
           vis: [true, true, true],
-          colors: ["#0891b2", "#d97706", "#7c3aed"],
+          styles: ["solid", "solid", "solid"],
+          colors: [...DESMOS_PALETTE_LIGHT],
+          extraRows: [], // [{ id, expr, vis, style, colorIdx }]
+          nextExtraId: 3,
+          sliders: {},   // { a: { val: 1, min: -10, max: 10, step: 0.1, playing: false, dir: 1 } }
+          sliderRaf: null,
+          lastSliderTs: 0,
           dragging: false,
           dragStart: null,
           hoverPx: null,
+          hoveredPoi: null,
+          activeExprInput: document.getElementById("cExpr0"),
+          touchPts: new Map(),
+          pinchDist: null,
+          pinchScale: null,
         };
 
+        function getDesmosColor(idx) {
+          const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+          const pal = isDark ? DESMOS_PALETTE_DARK : DESMOS_PALETTE_LIGHT;
+          return pal[idx % pal.length];
+        }
+
+        function syncSwatchColors() {
+          [0, 1, 2].forEach((i) => {
+            const sw = document.getElementById("cVis" + i);
+            if (sw) {
+              const col = getDesmosColor(i);
+              sw.style.setProperty("--swatch-color", col);
+              sw.classList.toggle("is-off", !graphState.vis[i]);
+              sw.classList.toggle("is-dashed", graphState.styles[i] === "dashed");
+              sw.classList.toggle("is-dotted", graphState.styles[i] === "dotted");
+            }
+          });
+          graphState.extraRows.forEach((row) => {
+            const sw = document.getElementById("cVis" + row.id);
+            if (sw) {
+              sw.style.setProperty("--swatch-color", getDesmosColor(row.colorIdx));
+              sw.classList.toggle("is-off", !row.vis);
+              sw.classList.toggle("is-dashed", row.style === "dashed");
+              sw.classList.toggle("is-dotted", row.style === "dotted");
+            }
+          });
+        }
+
         function readGraphCss() {
-          const cs = getComputedStyle(document.documentElement);
+          const isDark = document.documentElement.getAttribute("data-theme") === "dark";
           return {
-            bg: cs.getPropertyValue("--bg-display").trim(),
-            grid: cs.getPropertyValue("--border-subtle").trim(),
-            axis: cs.getPropertyValue("--text-muted").trim(),
-            text: cs.getPropertyValue("--text-primary").trim(),
+            isDark,
+            bg: isDark ? "#11151d" : "#ffffff",
+            minorGrid: isDark ? "#1a2130" : "#eceef2",
+            majorGrid: isDark ? "#283347" : "#cfd5df",
+            axis: isDark ? "#8ea0ba" : "#1f242c",
+            labelText: isDark ? "#a7b4c8" : "#374151",
+            poiFill: isDark ? "#94a3b8" : "#787f8a",
+            poiStroke: isDark ? "#11151d" : "#ffffff",
+            calloutBg: isDark ? "rgba(17, 21, 29, 0.94)" : "rgba(255, 255, 255, 0.95)",
+            calloutBorder: isDark ? "#3b4b66" : "#cfd5df",
+            calloutText: isDark ? "#f1f5f9" : "#111827",
           };
         }
 
+        function getSliderVarMap() {
+          const out = {};
+          Object.keys(graphState.sliders).forEach((k) => {
+            const s = graphState.sliders[k];
+            if (s && Number.isFinite(s.val)) out[k] = s.val;
+          });
+          return out;
+        }
+
+        function evalGraphX(rawExpr, xVal) {
+          const cleaned = sanitizePastedText(stripEquationPrefix(rawExpr));
+          if (!cleaned) return NaN;
+          const sliderVars = getSliderVarMap();
+          const varsWithX = { ...state.variables, ...sliderVars, x: xVal };
+          const allConsts = [
+            ...state.customConstants,
+            ...Object.keys(sliderVars).map((k) => ({ name: k, numValue: sliderVars[k] })),
+            { name: "x", numValue: xVal },
+          ];
+          return evaluateExpression(autoCloseParens(cleaned), state.angleMode, state.lastAns, varsWithX, allConsts);
+        }
+
+        function evalGraphT(rawExpr, tVal) {
+          const cleaned = sanitizePastedText(stripEquationPrefix(rawExpr));
+          if (!cleaned) return NaN;
+          const sliderVars = getSliderVarMap();
+          const varsWithT = { ...state.variables, ...sliderVars, t: tVal };
+          const allConsts = [
+            ...state.customConstants,
+            ...Object.keys(sliderVars).map((k) => ({ name: k, numValue: sliderVars[k] })),
+            { name: "t", numValue: tVal },
+          ];
+          return evaluateExpression(autoCloseParens(cleaned), state.angleMode, state.lastAns, varsWithT, allConsts);
+        }
+
+        function evalGraphConst(rawExpr) {
+          const cleaned = sanitizePastedText(rawExpr);
+          if (!cleaned) return NaN;
+          const sliderVars = getSliderVarMap();
+          const vars = { ...state.variables, ...sliderVars };
+          const allConsts = [
+            ...state.customConstants,
+            ...Object.keys(sliderVars).map((k) => ({ name: k, numValue: sliderVars[k] })),
+          ];
+          return evaluateExpression(autoCloseParens(cleaned), state.angleMode, state.lastAns, vars, allConsts);
+        }
+
+        // Parse Desmos-style expression: supports y=..., f(x)=..., y<..., y<=..., y>..., y>=..., x=c, x<c, bare expr
+        function parseGraphEntry(raw) {
+          const s = (raw || "").trim().replace(/≤/g, "<=").replace(/≥/g, ">=");
+          if (!s) return { kind: "empty", expr: "" };
+          const vxMatch = s.match(/^x\s*(<=|>=|<|>|=)\s*(.+)$/i);
+          if (vxMatch) {
+            return { kind: "vertical", op: vxMatch[1], rhs: vxMatch[2].trim(), expr: vxMatch[2].trim() };
+          }
+          const yIneq = s.match(/^(?:y|[a-zA-Z]\w*\s*\(\s*x\s*\))\s*(<=|>=|<|>)\s*(.+)$/i);
+          if (yIneq) {
+            return { kind: "yineq", op: yIneq[1], rhs: yIneq[2].trim(), expr: yIneq[2].trim() };
+          }
+          const yEq = s.match(/^(?:y|[a-zA-Z]\w*\s*\(\s*x\s*\))\s*=\s*(.+)$/i);
+          if (yEq) {
+            return { kind: "func", op: "=", rhs: yEq[1].trim(), expr: yEq[1].trim() };
+          }
+          return { kind: "func", op: "=", rhs: s, expr: s };
+        }
+
+        function prettyGraphText(raw) {
+          const s = (raw || "").trim();
+          if (!s) return "";
+          return s
+            .replace(/\*/g, "·")
+            .replace(/<=/g, "≤")
+            .replace(/>=/g, "≥")
+            .replace(/\bpi\b/gi, "π")
+            .replace(/\bsqrt\(/gi, "√(")
+            .replace(/\bfloor\(([^()]+)\)/gi, "⌊$1⌋")
+            .replace(/\bceil\(([^()]+)\)/gi, "⌈$1⌉")
+            .replace(/\babs\(([^()]+)\)/gi, "|$1|")
+            .replace(/\^2\b/g, "²")
+            .replace(/\^3\b/g, "³");
+        }
+
+        function isStepExpr(expr) {
+          return /(floor|ceil|trunc|round|frac|mod|sgn|sign|step|heaviside|int\(|⌊|⌈|%)/i.test(expr || "");
+        }
+
+        function getAllCartesianEntries() {
+          const list = [0, 1, 2].map((i) => {
+            const el = document.getElementById("cExpr" + i);
+            return {
+              id: i,
+              colorIdx: i,
+              expr: el ? el.value.trim() : "",
+              vis: graphState.vis[i],
+              style: graphState.styles[i] || "solid",
+              infoEl: document.getElementById("cInfo" + i),
+              prevEl: document.getElementById("cPrev" + i),
+            };
+          });
+          graphState.extraRows.forEach((r) => {
+            const el = document.getElementById("cExpr" + r.id);
+            list.push({
+              id: r.id,
+              colorIdx: r.colorIdx,
+              expr: el ? el.value.trim() : r.expr,
+              vis: r.vis,
+              style: r.style || "solid",
+              infoEl: document.getElementById("cInfo" + r.id),
+              prevEl: document.getElementById("cPrev" + r.id),
+            });
+          });
+          return list;
+        }
+
+        // Detect free single-letter slider parameters (excluding x, y, t, r, e, function names)
+        const RESERVED_IDENT = new Set([
+          "sin", "cos", "tan", "sec", "csc", "cot",
+          "asin", "acos", "atan", "asec", "acsc", "acot",
+          "arcsin", "arccos", "arctan", "arcsec", "arccsc", "arccot",
+          "sinh", "cosh", "tanh", "asinh", "acosh", "atanh",
+          "arcsinh", "arccosh", "arctanh",
+          "ln", "log", "logb", "exp", "abs", "sqrt", "cbrt",
+          "floor", "ceil", "round", "trunc", "frac", "int",
+          "sign", "sgn", "step", "heaviside",
+          "min", "max", "mod", "gcd", "lcm",
+          "ans", "pi", "theta", "deg", "rad",
+          "x", "y", "t", "e",
+        ]);
+        function detectMissingSliders() {
+          const exprs = [];
+          if (graphState.gmode === "cart") {
+            getAllCartesianEntries().forEach((e) => { if (e.expr) exprs.push(parseGraphEntry(e.expr).expr); });
+          } else if (graphState.gmode === "polar") {
+            exprs.push(document.getElementById("polarExpr").value || "");
+          } else if (graphState.gmode === "param") {
+            exprs.push(document.getElementById("paramX").value || "");
+            exprs.push(document.getElementById("paramY").value || "");
+          }
+          const found = new Set();
+          exprs.forEach((raw) => {
+            const clean = String(raw || "");
+            const re = /[a-zA-Z]+/g;
+            let m;
+            while ((m = re.exec(clean)) !== null) {
+              const word = m[0];
+              const nextChar = clean[m.index + word.length];
+              if (nextChar === "(") continue;
+              const low = word.toLowerCase();
+              if (RESERVED_IDENT.has(low)) continue;
+              if (word.length === 1 && /[a-z]/.test(word)) {
+                if (state.variables && Object.prototype.hasOwnProperty.call(state.variables, word)) continue;
+                if (Object.prototype.hasOwnProperty.call(graphState.sliders, word)) continue;
+                found.add(word);
+              }
+            }
+          });
+          return Array.from(found).slice(0, 6);
+        }
+
+        function renderSliderSuggestions() {
+          const host = document.getElementById("desmosSliderSuggest");
+          if (!host) return;
+          const missing = detectMissingSliders();
+          if (!missing.length) { host.innerHTML = ""; return; }
+          const bar = document.createElement("div");
+          bar.className = "desmos-add-slider-bar";
+          const lbl = document.createElement("span");
+          lbl.textContent = "Add slider:";
+          bar.appendChild(lbl);
+          missing.forEach((name) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "desmos-add-slider-btn";
+            b.textContent = name;
+            b.addEventListener("click", () => addSlider(name));
+            bar.appendChild(b);
+          });
+          if (missing.length > 1) {
+            const allBtn = document.createElement("button");
+            allBtn.type = "button";
+            allBtn.className = "desmos-add-slider-btn";
+            allBtn.style.fontStyle = "normal";
+            allBtn.textContent = "all";
+            allBtn.addEventListener("click", () => missing.forEach((name) => addSlider(name)));
+            bar.appendChild(allBtn);
+          }
+          host.innerHTML = "";
+          host.appendChild(bar);
+        }
+
+        function addSlider(name, initVal = 1) {
+          if (!graphState.sliders[name]) {
+            graphState.sliders[name] = { val: initVal, min: -10, max: 10, step: 0.1, playing: false, dir: 1 };
+          }
+          renderSliders();
+          renderSliderSuggestions();
+          drawGraph();
+        }
+
+        function stopSliderLoopIfIdle() {
+          const anyPlaying = Object.values(graphState.sliders).some((s) => s.playing);
+          if (!anyPlaying && graphState.sliderRaf) {
+            cancelAnimationFrame(graphState.sliderRaf);
+            graphState.sliderRaf = null;
+          }
+        }
+
+        function stepSliders(ts) {
+          if (!graphState.lastSliderTs) graphState.lastSliderTs = ts;
+          const dt = Math.min(0.08, (ts - graphState.lastSliderTs) / 1000);
+          graphState.lastSliderTs = ts;
+          let changed = false;
+          Object.keys(graphState.sliders).forEach((name) => {
+            const s = graphState.sliders[name];
+            if (!s.playing) return;
+            const span = Math.max(0.001, s.max - s.min);
+            s.val += s.dir * dt * (span * 0.28);
+            if (s.val >= s.max) { s.val = s.max; s.dir = -1; }
+            if (s.val <= s.min) { s.val = s.min; s.dir = 1; }
+            const rng = document.getElementById("dSliderRange_" + name);
+            const valEl = document.getElementById("dSliderVal_" + name);
+            if (rng) rng.value = String(s.val);
+            if (valEl) valEl.textContent = String(Number(s.val.toFixed(2)));
+            changed = true;
+          });
+          if (changed) drawGraph();
+          if (Object.values(graphState.sliders).some((s) => s.playing)) {
+            graphState.sliderRaf = requestAnimationFrame(stepSliders);
+          } else {
+            graphState.sliderRaf = null;
+          }
+        }
+
+        function renderSliders() {
+          const host = document.getElementById("desmosSlidersHost");
+          if (!host) return;
+          host.innerHTML = "";
+          Object.keys(graphState.sliders).forEach((name, idx) => {
+            const s = graphState.sliders[name];
+            const row = document.createElement("div");
+            row.className = "desmos-slider-row";
+
+            const gutter = document.createElement("div");
+            gutter.className = "desmos-gutter";
+            const play = document.createElement("button");
+            play.type = "button";
+            play.className = "desmos-play-btn" + (s.playing ? " is-playing" : "");
+            play.textContent = s.playing ? "❚❚" : "▶";
+            play.title = s.playing ? "Pause " + name : "Animate " + name;
+            play.setAttribute("aria-label", play.title);
+            play.addEventListener("click", () => {
+              s.playing = !s.playing;
+              play.classList.toggle("is-playing", s.playing);
+              play.textContent = s.playing ? "❚❚" : "▶";
+              if (s.playing && !graphState.sliderRaf) {
+                graphState.lastSliderTs = 0;
+                graphState.sliderRaf = requestAnimationFrame(stepSliders);
+              } else {
+                stopSliderLoopIfIdle();
+              }
+            });
+            const num = document.createElement("span");
+            num.className = "desmos-row-num";
+            num.textContent = "s" + (idx + 1);
+            gutter.appendChild(num);
+            gutter.appendChild(play);
+
+            const body = document.createElement("div");
+            body.className = "desmos-slider-body";
+            const head = document.createElement("div");
+            head.className = "desmos-slider-head";
+            head.innerHTML = '<span class="desmos-var"></span><span>=</span><span class="desmos-slider-val"></span>';
+            head.querySelector(".desmos-var").textContent = name;
+            const valEl = head.querySelector(".desmos-slider-val");
+            valEl.id = "dSliderVal_" + name;
+            valEl.textContent = String(Number(s.val.toFixed(2)));
+
+            const track = document.createElement("div");
+            track.className = "desmos-slider-track-row";
+            const minIn = document.createElement("input");
+            minIn.type = "number"; minIn.step = "any";
+            minIn.className = "desmos-slider-bound";
+            minIn.value = String(s.min);
+            minIn.setAttribute("aria-label", name + " minimum");
+            const rng = document.createElement("input");
+            rng.type = "range";
+            rng.id = "dSliderRange_" + name;
+            rng.className = "desmos-slider-range";
+            rng.min = String(s.min);
+            rng.max = String(s.max);
+            rng.step = String((s.max - s.min) / 400);
+            rng.value = String(s.val);
+            const maxIn = document.createElement("input");
+            maxIn.type = "number"; maxIn.step = "any";
+            maxIn.className = "desmos-slider-bound";
+            maxIn.value = String(s.max);
+            maxIn.setAttribute("aria-label", name + " maximum");
+
+            rng.addEventListener("input", () => {
+              s.val = parseFloat(rng.value);
+              valEl.textContent = String(Number(s.val.toFixed(2)));
+              drawGraph();
+            });
+            const updateBounds = () => {
+              const mn = parseFloat(minIn.value), mx = parseFloat(maxIn.value);
+              if (Number.isFinite(mn) && Number.isFinite(mx) && mx > mn) {
+                s.min = mn; s.max = mx;
+                rng.min = String(mn); rng.max = String(mx);
+                rng.step = String((mx - mn) / 400);
+                if (s.val < mn) s.val = mn;
+                if (s.val > mx) s.val = mx;
+                rng.value = String(s.val);
+                valEl.textContent = String(Number(s.val.toFixed(2)));
+                drawGraph();
+              }
+            };
+            minIn.addEventListener("change", updateBounds);
+            maxIn.addEventListener("change", updateBounds);
+
+            track.appendChild(minIn);
+            track.appendChild(rng);
+            track.appendChild(maxIn);
+            body.appendChild(head);
+            body.appendChild(track);
+
+            const acts = document.createElement("div");
+            acts.className = "desmos-row-actions";
+            const del = document.createElement("button");
+            del.type = "button";
+            del.className = "desmos-row-btn";
+            del.textContent = "×";
+            del.title = "Remove slider " + name;
+            del.addEventListener("click", () => {
+              delete graphState.sliders[name];
+              stopSliderLoopIfIdle();
+              renderSliders();
+              renderSliderSuggestions();
+              drawGraph();
+            });
+            acts.appendChild(del);
+
+            row.appendChild(gutter);
+            row.appendChild(body);
+            row.appendChild(acts);
+            host.appendChild(row);
+          });
+        }
+
+        function renderExtraRows() {
+          const host = document.getElementById("desmosExtraList");
+          if (!host) return;
+          host.innerHTML = "";
+          graphState.extraRows.forEach((r, idx) => {
+            const rowEl = document.createElement("div");
+            rowEl.className = "curve-row desmos-row";
+            rowEl.dataset.rowIdx = String(r.id);
+
+            const gutter = document.createElement("div");
+            gutter.className = "desmos-gutter";
+            const num = document.createElement("span");
+            num.className = "desmos-row-num";
+            num.textContent = String(4 + idx);
+            const sw = document.createElement("button");
+            sw.type = "button";
+            sw.id = "cVis" + r.id;
+            sw.className = "curve-swatch desmos-swatch" + (r.vis ? "" : " is-off") + (r.style === "dashed" ? " is-dashed" : r.style === "dotted" ? " is-dotted" : "");
+            sw.style.setProperty("--swatch-color", getDesmosColor(r.colorIdx));
+            sw.title = "Toggle visibility (Shift+click for line style)";
+            sw.addEventListener("click", (ev) => {
+              if (ev.shiftKey) {
+                r.style = LINE_STYLES[(LINE_STYLES.indexOf(r.style) + 1) % LINE_STYLES.length];
+              } else {
+                r.vis = !r.vis;
+              }
+              syncSwatchColors();
+              drawGraph();
+            });
+            gutter.appendChild(num);
+            gutter.appendChild(sw);
+
+            const main = document.createElement("div");
+            main.className = "desmos-expr-main";
+            const line = document.createElement("div");
+            line.className = "desmos-input-line";
+            const inp = document.createElement("input");
+            inp.type = "text";
+            inp.className = "tool-input";
+            inp.id = "cExpr" + r.id;
+            inp.value = r.expr;
+            inp.placeholder = "Expression, inequality, or x = c";
+            inp.autocomplete = "off";
+            inp.spellcheck = false;
+            inp.addEventListener("focus", () => { graphState.activeExprInput = inp; });
+            inp.addEventListener("input", () => {
+              r.expr = inp.value;
+              renderSliderSuggestions();
+              drawGraph();
+            });
+            line.appendChild(inp);
+
+            const sub = document.createElement("div");
+            sub.className = "desmos-expr-sub";
+            const prev = document.createElement("span");
+            prev.className = "desmos-expr-preview";
+            prev.id = "cPrev" + r.id;
+            const info = document.createElement("span");
+            info.className = "desmos-expr-info";
+            info.id = "cInfo" + r.id;
+            sub.appendChild(prev);
+            sub.appendChild(info);
+            main.appendChild(line);
+            main.appendChild(sub);
+
+            const acts = document.createElement("div");
+            acts.className = "desmos-row-actions";
+            const del = document.createElement("button");
+            del.type = "button";
+            del.className = "desmos-row-btn";
+            del.textContent = "×";
+            del.title = "Delete expression";
+            del.addEventListener("click", () => {
+              graphState.extraRows = graphState.extraRows.filter((x) => x.id !== r.id);
+              renderExtraRows();
+              renderSliderSuggestions();
+              drawGraph();
+            });
+            const sty = document.createElement("button");
+            sty.type = "button";
+            sty.className = "desmos-row-btn is-style";
+            sty.textContent = "⋯";
+            sty.title = "Cycle line style";
+            sty.addEventListener("click", () => {
+              r.style = LINE_STYLES[(LINE_STYLES.indexOf(r.style) + 1) % LINE_STYLES.length];
+              syncSwatchColors();
+              drawGraph();
+            });
+            acts.appendChild(del);
+            acts.appendChild(sty);
+
+            rowEl.appendChild(gutter);
+            rowEl.appendChild(main);
+            rowEl.appendChild(acts);
+            host.appendChild(rowEl);
+          });
+        }
+
         function niceStep(scale) {
-          const targetPx = 70;
+          const targetPx = 88;
           const raw = targetPx / scale;
           const mag = Math.pow(10, Math.floor(Math.log10(raw)));
           const r = raw / mag;
-          if (r < 2) return mag;
-          if (r < 5) return 2 * mag;
-          return 5 * mag;
+          if (r < 1.6) return { major: mag, subs: 5 };
+          if (r < 3.5) return { major: 2 * mag, subs: 4 };
+          if (r < 7.5) return { major: 5 * mag, subs: 5 };
+          return { major: 10 * mag, subs: 5 };
+        }
+
+        function fmtCoord(v) {
+          if (!Number.isFinite(v)) return "undef";
+          if (Math.abs(v) < 1e-9) return "0";
+          if (Math.abs(v) >= 1e5 || Math.abs(v) < 1e-3) return v.toExponential(2);
+          return String(Number(v.toPrecision(4)));
         }
 
         function findRootsAndExtrema(expr, xMin, xMax) {
           const samples = 260;
           const dx = (xMax - xMin) / samples;
+          const jumpLimit = isStepExpr(expr) ? 0.45 : Math.max(2.5, (xMax - xMin) * 0.45);
           const roots = [];
           const extrema = [];
           let prevX = xMin, prevY = NaN, prevSlope = NaN;
           for (let i = 0; i <= samples; i++) {
             const x = xMin + i * dx;
             let y;
-            try { y = evalFuncX(expr, x); } catch { y = NaN; }
+            try { y = evalGraphX(expr, x); } catch { y = NaN; }
             if (Number.isFinite(y) && Number.isFinite(prevY)) {
-              // Root crossing
+              const dy = Math.abs(y - prevY);
+              if (dy > jumpLimit) {
+                prevSlope = NaN;
+                prevX = x; prevY = y;
+                continue;
+              }
               if (prevY === 0 || (prevY < 0 && y > 0) || (prevY > 0 && y < 0)) {
                 let a = prevX, b = x, fa = prevY;
                 for (let k = 0; k < 22; k++) {
                   const m = (a + b) / 2;
                   let fm;
-                  try { fm = evalFuncX(expr, m); } catch { break; }
+                  try { fm = evalGraphX(expr, m); } catch { break; }
                   if (!Number.isFinite(fm)) break;
                   if (Math.abs(fm) < 1e-10) { a = b = m; break; }
                   if ((fa < 0 && fm < 0) || (fa > 0 && fm > 0)) { a = m; fa = fm; } else { b = m; }
                 }
                 const rx = (a + b) / 2;
                 let ry;
-                try { ry = evalFuncX(expr, rx); } catch { ry = NaN; }
-                if (Number.isFinite(ry) && Math.abs(ry) < 1e-2) roots.push({ x: rx, y: 0 });
+                try { ry = evalGraphX(expr, rx); } catch { ry = NaN; }
+                if (Number.isFinite(ry) && Math.abs(ry) < 1e-2) roots.push({ x: rx, y: 0, kind: "root" });
               }
               const slope = (y - prevY) / dx;
               if (Number.isFinite(prevSlope) && ((prevSlope < 0 && slope > 0) || (prevSlope > 0 && slope < 0))) {
                 const ex = prevX;
                 let ey;
-                try { ey = evalFuncX(expr, ex); } catch { ey = NaN; }
+                try { ey = evalGraphX(expr, ex); } catch { ey = NaN; }
                 if (Number.isFinite(ey)) {
                   const h = dx * 0.25;
                   try {
-                    const yl = evalFuncX(expr, ex - h), yr = evalFuncX(expr, ex + h);
+                    const yl = evalGraphX(expr, ex - h), yr = evalGraphX(expr, ex + h);
                     if (Math.abs(yr - yl) / (2 * h) < Math.abs(slope) * 4) {
                       extrema.push({ x: ex, y: ey, kind: prevSlope < 0 ? "min" : "max" });
                     }
@@ -7837,20 +9600,21 @@
         }
 
         function findIntersections(exprA, exprB, xMin, xMax) {
-          const samples = 280;
+          const samples = 260;
           const dx = (xMax - xMin) / samples;
+          const jumpLimit = (isStepExpr(exprA) || isStepExpr(exprB)) ? 0.45 : Math.max(2.5, (xMax - xMin) * 0.45);
           const pts = [];
           const diff = (x) => {
-            try { return evalFuncX(exprA, x) - evalFuncX(exprB, x); } catch { return NaN; }
+            try { return evalGraphX(exprA, x) - evalGraphX(exprB, x); } catch { return NaN; }
           };
           let prevX = xMin;
           let prevD = diff(xMin);
           for (let i = 1; i <= samples; i++) {
             const x = xMin + i * dx;
             const d = diff(x);
-            if (Number.isFinite(d) && Number.isFinite(prevD) && (prevD === 0 || (prevD < 0 && d > 0) || (prevD > 0 && d < 0))) {
+            if (Number.isFinite(d) && Number.isFinite(prevD) && Math.abs(d - prevD) <= jumpLimit && (prevD === 0 || (prevD < 0 && d > 0) || (prevD > 0 && d < 0))) {
               let a = prevX, b = x, da = prevD;
-              for (let k = 0; k < 24; k++) {
+              for (let k = 0; k < 22; k++) {
                 const m = (a + b) / 2;
                 const dm = diff(m);
                 if (!Number.isFinite(dm)) break;
@@ -7859,10 +9623,10 @@
               }
               const ix = (a + b) / 2;
               let iy;
-              try { iy = evalFuncX(exprA, ix); } catch { iy = NaN; }
+              try { iy = evalGraphX(exprA, ix); } catch { iy = NaN; }
               if (Number.isFinite(iy) && Math.abs(diff(ix)) < 1e-2) {
                 if (!pts.some((p) => Math.abs(p.x - ix) < dx * 0.5)) {
-                  pts.push({ x: ix, y: iy });
+                  pts.push({ x: ix, y: iy, kind: "int" });
                 }
               }
             }
@@ -7870,6 +9634,64 @@
             prevD = d;
           }
           return pts.slice(0, 12);
+        }
+
+        function drawCalloutPill(ctx, x, y, text, c, dotColor) {
+          ctx.save();
+          ctx.font = '600 11.5px ui-monospace, "SF Mono", Consolas, monospace';
+          const padX = 7, h = 21;
+          const tw = ctx.measureText(text).width;
+          const bw = tw + padX * 2;
+          let bx = x + 10;
+          let by = y - h - 8;
+          const cw = ctx.canvas.clientWidth || 800;
+          const ch = ctx.canvas.clientHeight || 400;
+          if (bx + bw > cw - 8) bx = x - bw - 10;
+          if (by < 8) by = y + 10;
+          if (by + h > ch - 8) by = ch - h - 8;
+          const r = 6;
+          ctx.beginPath();
+          ctx.moveTo(bx + r, by);
+          ctx.lineTo(bx + bw - r, by);
+          ctx.quadraticCurveTo(bx + bw, by, bx + bw, by + r);
+          ctx.lineTo(bx + bw, by + h - r);
+          ctx.quadraticCurveTo(bx + bw, by + h, bx + bw - r, by + h);
+          ctx.lineTo(bx + r, by + h);
+          ctx.quadraticCurveTo(bx, by + h, bx, by + h - r);
+          ctx.lineTo(bx, by + r);
+          ctx.quadraticCurveTo(bx, by, bx + r, by);
+          ctx.closePath();
+          ctx.fillStyle = c.calloutBg;
+          ctx.shadowColor = "rgba(15, 23, 42, 0.14)";
+          ctx.shadowBlur = 8;
+          ctx.shadowOffsetY = 2;
+          ctx.fill();
+          ctx.shadowColor = "transparent";
+          ctx.strokeStyle = dotColor || c.calloutBorder;
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+          ctx.fillStyle = c.calloutText;
+          ctx.textBaseline = "middle";
+          ctx.fillText(text, bx + padX, by + h / 2 + 0.5);
+          ctx.restore();
+        }
+
+        function setDashForStyle(ctx, style) {
+          if (style === "dashed") ctx.setLineDash([8, 6]);
+          else if (style === "dotted") ctx.setLineDash([2.5, 5]);
+          else ctx.setLineDash([]);
+        }
+
+        function syncBoundsInputs(xMin, xMax, yMin, yMax) {
+          const ae = document.activeElement;
+          const set = (id, v) => {
+            const el = document.getElementById(id);
+            if (el && ae !== el) el.value = String(Number(v.toPrecision(4)));
+          };
+          set("dBoundXMin", xMin);
+          set("dBoundXMax", xMax);
+          set("dBoundYMin", yMin);
+          set("dBoundYMax", yMax);
         }
 
         function drawGraph() {
@@ -7892,69 +9714,120 @@
 
           const xMin = toMathX(0), xMax = toMathX(W);
           const yMin = toMathY(H), yMax = toMathY(0);
+          syncBoundsInputs(xMin, xMax, yMin, yMax);
+          syncZoomUI();
+          syncSwatchColors();
 
-          // Grid lines
-          const step = niceStep(graphState.scale);
-          gCtx.lineWidth = 1;
-          gCtx.strokeStyle = c.grid;
-          gCtx.beginPath();
-          for (let gx = Math.floor(xMin / step) * step; gx <= xMax; gx += step) {
-            const px = Math.round(toPxX(gx)) + 0.5;
-            gCtx.moveTo(px, 0); gCtx.lineTo(px, H);
+          // Desmos-style Minor + Major Grid
+          const { major: step, subs } = niceStep(graphState.scale);
+          const minorStep = step / subs;
+          if (graphState.showGrid && graphState.showMinorGrid) {
+            gCtx.lineWidth = 1;
+            gCtx.strokeStyle = c.minorGrid;
+            gCtx.beginPath();
+            for (let gx = Math.floor(xMin / minorStep) * minorStep; gx <= xMax; gx += minorStep) {
+              const px = Math.round(toPxX(gx)) + 0.5;
+              gCtx.moveTo(px, 0); gCtx.lineTo(px, H);
+            }
+            for (let gy = Math.floor(yMin / minorStep) * minorStep; gy <= yMax; gy += minorStep) {
+              const py = Math.round(toPxY(gy)) + 0.5;
+              gCtx.moveTo(0, py); gCtx.lineTo(W, py);
+            }
+            gCtx.stroke();
           }
-          for (let gy = Math.floor(yMin / step) * step; gy <= yMax; gy += step) {
-            const py = Math.round(toPxY(gy)) + 0.5;
-            gCtx.moveTo(0, py); gCtx.lineTo(W, py);
+          if (graphState.showGrid) {
+            gCtx.lineWidth = 1;
+            gCtx.strokeStyle = c.majorGrid;
+            gCtx.beginPath();
+            for (let gx = Math.floor(xMin / step) * step; gx <= xMax; gx += step) {
+              const px = Math.round(toPxX(gx)) + 0.5;
+              gCtx.moveTo(px, 0); gCtx.lineTo(px, H);
+            }
+            for (let gy = Math.floor(yMin / step) * step; gy <= yMax; gy += step) {
+              const py = Math.round(toPxY(gy)) + 0.5;
+              gCtx.moveTo(0, py); gCtx.lineTo(W, py);
+            }
+            gCtx.stroke();
           }
-          gCtx.stroke();
 
-          // Axes
-          gCtx.strokeStyle = c.axis;
-          gCtx.lineWidth = 1.4;
-          gCtx.beginPath();
+          // Desmos Bold Axes + Optional Arrowheads
           const axY = toPxY(0), axX = toPxX(0);
+          gCtx.strokeStyle = c.axis;
+          gCtx.lineWidth = 1.7;
+          gCtx.beginPath();
           if (axY >= 0 && axY <= H) { gCtx.moveTo(0, axY); gCtx.lineTo(W, axY); }
           if (axX >= 0 && axX <= W) { gCtx.moveTo(axX, 0); gCtx.lineTo(axX, H); }
           gCtx.stroke();
 
-          // Tick labels
-          gCtx.fillStyle = c.axis;
-          gCtx.font = "11px " + getComputedStyle(document.documentElement).getPropertyValue("--font-mono");
-          for (let gx = Math.floor(xMin / step) * step; gx <= xMax; gx += step) {
-            if (Math.abs(gx) < step * 0.01) continue;
-            const px = toPxX(gx);
-            const ly = Math.min(H - 6, Math.max(14, axY + 14));
-            gCtx.fillText(String(Number(gx.toPrecision(4))), px + 3, ly);
-          }
-          for (let gy = Math.floor(yMin / step) * step; gy <= yMax; gy += step) {
-            if (Math.abs(gy) < step * 0.01) continue;
-            const py = toPxY(gy);
-            const lx = Math.min(W - 40, Math.max(4, axX + 5));
-            gCtx.fillText(String(Number(gy.toPrecision(4))), lx, py - 3);
+          if (graphState.showArrows) {
+            gCtx.fillStyle = c.axis;
+            if (axY >= 6 && axY <= H - 6) {
+              gCtx.beginPath(); gCtx.moveTo(W - 1, axY); gCtx.lineTo(W - 9, axY - 4.2); gCtx.lineTo(W - 9, axY + 4.2); gCtx.closePath(); gCtx.fill();
+              gCtx.beginPath(); gCtx.moveTo(1, axY); gCtx.lineTo(9, axY - 4.2); gCtx.lineTo(9, axY + 4.2); gCtx.closePath(); gCtx.fill();
+            }
+            if (axX >= 6 && axX <= W - 6) {
+              gCtx.beginPath(); gCtx.moveTo(axX, 1); gCtx.lineTo(axX - 4.2, 9); gCtx.lineTo(axX + 4.2, 9); gCtx.closePath(); gCtx.fill();
+              gCtx.beginPath(); gCtx.moveTo(axX, H - 1); gCtx.lineTo(axX - 4.2, H - 9); gCtx.lineTo(axX + 4.2, H - 9); gCtx.closePath(); gCtx.fill();
+            }
           }
 
-          // Plot curves based on mode (cart / polar / param)
-          const exprs = [0, 1, 2].map((i) => document.getElementById("cExpr" + i).value.trim());
-          const shadeOut = document.getElementById("shadeResult");
+          // Haloed Desmos Axis Tick Labels
+          if (graphState.showAxisNumbers) {
+            gCtx.font = "500 11.5px ui-sans-serif, system-ui, sans-serif";
+            gCtx.lineWidth = 3.5;
+            gCtx.strokeStyle = c.bg;
+            gCtx.fillStyle = c.labelText;
+            gCtx.textAlign = "center";
+            gCtx.textBaseline = "top";
+            for (let gx = Math.floor(xMin / step) * step; gx <= xMax; gx += step) {
+              if (Math.abs(gx) < step * 0.01) continue;
+              const px = toPxX(gx);
+              if (px < 16 || px > W - 18) continue;
+              const ly = Math.min(H - 18, Math.max(6, axY + 5));
+              const txt = fmtCoord(gx);
+              gCtx.strokeText(txt, px, ly);
+              gCtx.fillText(txt, px, ly);
+            }
+            gCtx.textAlign = "right";
+            gCtx.textBaseline = "middle";
+            for (let gy = Math.floor(yMin / step) * step; gy <= yMax; gy += step) {
+              if (Math.abs(gy) < step * 0.01) continue;
+              const py = toPxY(gy);
+              if (py < 14 || py > H - 14) continue;
+              const lx = Math.min(W - 8, Math.max(34, axX - 6));
+              const txt = fmtCoord(gy);
+              gCtx.strokeText(txt, lx, py);
+              gCtx.fillText(txt, lx, py);
+            }
+            // Origin "0"
+            if (axX > 18 && axX < W - 12 && axY > 12 && axY < H - 18) {
+              gCtx.strokeText("0", axX - 6, axY + 11);
+              gCtx.fillText("0", axX - 6, axY + 11);
+            }
+            gCtx.textAlign = "left";
+            gCtx.textBaseline = "alphabetic";
+          }
+
           graphNote.textContent =
             (graphState.gmode === "cart" ? "Cartesian" : graphState.gmode === "polar" ? "Polar r(θ)" : "Parametric") +
             " · " + state.angleMode;
-          let traceBest = null;
 
+          // Polar Mode
           if (graphState.gmode === "polar") {
             const pExpr = document.getElementById("polarExpr").value.trim();
             const tMax = state.angleMode === "DEG" ? 360 : Math.PI * 2;
-            const steps = 600;
+            const steps = 640;
             if (pExpr) {
-              gCtx.strokeStyle = "#0891b2";
-              gCtx.lineWidth = 2.4;
+              gCtx.strokeStyle = getDesmosColor(1);
+              gCtx.lineWidth = 2.6;
+              gCtx.lineJoin = "round";
               gCtx.beginPath();
               let penDown = false;
               for (let i = 0; i <= steps; i++) {
                 const t = (i / steps) * tMax;
                 const rad = state.angleMode === "DEG" ? (t * Math.PI) / 180 : t;
                 let r;
-                try { r = evalFuncT(pExpr, t); } catch { r = NaN; }
+                try { r = evalGraphT(pExpr, t); } catch { r = NaN; }
                 if (Number.isFinite(r) && Math.abs(r) < 1e5) {
                   const px = toPxX(r * Math.cos(rad));
                   const py = toPxY(r * Math.sin(rad));
@@ -7964,29 +9837,28 @@
               }
               gCtx.stroke();
             }
-            if (graphState.hoverPx) {
-              const hx = toMathX(graphState.hoverPx.x), hy = toMathY(graphState.hoverPx.y);
-              graphHud.textContent = "x = " + Number(hx.toPrecision(4)) + ", y = " + Number(hy.toPrecision(4));
-            } else {
-              graphHud.textContent = "Polar r(θ) · t ∈ [0, " + (state.angleMode === "DEG" ? "360°" : "2π") + "]";
-            }
+            graphHud.textContent = graphState.hoverPx
+              ? "(" + fmtCoord(toMathX(graphState.hoverPx.x)) + ", " + fmtCoord(toMathY(graphState.hoverPx.y)) + ")"
+              : "Polar r(θ) · t ∈ [0, " + (state.angleMode === "DEG" ? "360°" : "2π") + "]";
             return;
           }
 
+          // Parametric Mode
           if (graphState.gmode === "param") {
             const pxExpr = document.getElementById("paramX").value.trim();
             const pyExpr = document.getElementById("paramY").value.trim();
             const tMax = state.angleMode === "DEG" ? 360 : Math.PI * 2;
-            const steps = 600;
+            const steps = 640;
             if (pxExpr && pyExpr) {
-              gCtx.strokeStyle = "#d97706";
-              gCtx.lineWidth = 2.4;
+              gCtx.strokeStyle = getDesmosColor(0);
+              gCtx.lineWidth = 2.6;
+              gCtx.lineJoin = "round";
               gCtx.beginPath();
               let penDown = false;
               for (let i = 0; i <= steps; i++) {
                 const t = (i / steps) * tMax;
                 let xv, yv;
-                try { xv = evalFuncT(pxExpr, t); yv = evalFuncT(pyExpr, t); } catch { xv = NaN; yv = NaN; }
+                try { xv = evalGraphT(pxExpr, t); yv = evalGraphT(pyExpr, t); } catch { xv = NaN; yv = NaN; }
                 if (Number.isFinite(xv) && Number.isFinite(yv) && Math.abs(xv) < 1e5 && Math.abs(yv) < 1e5) {
                   const px = toPxX(xv), py = toPxY(yv);
                   if (penDown) gCtx.lineTo(px, py); else gCtx.moveTo(px, py);
@@ -7995,45 +9867,48 @@
               }
               gCtx.stroke();
             }
-            if (graphState.hoverPx) {
-              const hx = toMathX(graphState.hoverPx.x), hy = toMathY(graphState.hoverPx.y);
-              graphHud.textContent = "x = " + Number(hx.toPrecision(4)) + ", y = " + Number(hy.toPrecision(4));
-            } else {
-              graphHud.textContent = "Parametric (x(t), y(t)) · t ∈ [0, " + (state.angleMode === "DEG" ? "360°" : "2π") + "]";
-            }
+            graphHud.textContent = graphState.hoverPx
+              ? "(" + fmtCoord(toMathX(graphState.hoverPx.x)) + ", " + fmtCoord(toMathY(graphState.hoverPx.y)) + ")"
+              : "Parametric (x(t), y(t)) · t ∈ [0, " + (state.angleMode === "DEG" ? "360°" : "2π") + "]";
             return;
           }
 
-          // Shaded definite integral under f₁(x) on [shadeA, shadeB]
-          if (graphState.shade && exprs[0] && graphState.vis[0]) {
+          // Cartesian Mode: Shaded Integral under f1(x)
+          const entries = getAllCartesianEntries();
+          const firstEntry = entries[0];
+          const firstParsed = firstEntry ? parseGraphEntry(firstEntry.expr) : { kind: "empty", expr: "" };
+          const shadeOut = document.getElementById("shadeResult");
+
+          if (graphState.shade && firstParsed.kind === "func" && firstParsed.expr && firstEntry.vis) {
             const aRaw = parseFloat(document.getElementById("shadeA").value);
             const bRaw = parseFloat(document.getElementById("shadeB").value);
             if (Number.isFinite(aRaw) && Number.isFinite(bRaw) && aRaw !== bRaw) {
               const lo = Math.min(aRaw, bRaw), hi = Math.max(aRaw, bRaw);
               const samples = 140;
               const y0Px = toPxY(0);
+              const col0 = getDesmosColor(0);
               gCtx.save();
-              gCtx.fillStyle = "rgba(8, 145, 178, 0.22)";
+              gCtx.globalAlpha = 0.2;
+              gCtx.fillStyle = col0;
               gCtx.beginPath();
               gCtx.moveTo(toPxX(lo), y0Px);
               for (let i = 0; i <= samples; i++) {
                 const xv = lo + (i / samples) * (hi - lo);
                 let yv;
-                try { yv = evalFuncX(exprs[0], xv); } catch { yv = NaN; }
-                if (Number.isFinite(yv) && Math.abs(yv) < 1e6) {
-                  gCtx.lineTo(toPxX(xv), toPxY(yv));
-                }
+                try { yv = evalGraphX(firstParsed.expr, xv); } catch { yv = NaN; }
+                if (Number.isFinite(yv) && Math.abs(yv) < 1e6) gCtx.lineTo(toPxX(xv), toPxY(yv));
               }
               gCtx.lineTo(toPxX(hi), y0Px);
               gCtx.closePath();
               gCtx.fill();
-              gCtx.strokeStyle = "rgba(8, 145, 178, 0.55)";
-              gCtx.lineWidth = 1;
+              gCtx.globalAlpha = 0.65;
+              gCtx.strokeStyle = col0;
+              gCtx.lineWidth = 1.2;
               gCtx.beginPath();
               gCtx.moveTo(toPxX(lo), y0Px);
               let loY = 0, hiY = 0;
-              try { loY = evalFuncX(exprs[0], lo); } catch {}
-              try { hiY = evalFuncX(exprs[0], hi); } catch {}
+              try { loY = evalGraphX(firstParsed.expr, lo); } catch {}
+              try { hiY = evalGraphX(firstParsed.expr, hi); } catch {}
               if (Number.isFinite(loY)) gCtx.lineTo(toPxX(lo), toPxY(loY));
               gCtx.moveTo(toPxX(hi), y0Px);
               if (Number.isFinite(hiY)) gCtx.lineTo(toPxX(hi), toPxY(hiY));
@@ -8041,7 +9916,7 @@
               gCtx.restore();
               if (shadeOut) {
                 try {
-                  const area = adaptiveSimpson(exprs[0], aRaw, bRaw);
+                  const area = adaptiveSimpson(firstParsed.expr, aRaw, bRaw);
                   shadeOut.textContent = Number.isFinite(area)
                     ? "∫[" + aRaw + ", " + bRaw + "] f₁(x) dx ≈ " + formatNumber(area)
                     : "Integral diverged on [" + aRaw + ", " + bRaw + "]";
@@ -8056,115 +9931,300 @@
             shadeOut.textContent = "Enable shade to compute area under f₁(x).";
           }
 
-          exprs.forEach((expr, idx) => {
-            const infoEl = document.getElementById("cInfo" + idx);
-            if (!expr || !graphState.vis[idx]) { infoEl.textContent = ""; return; }
-            const col = graphState.colors[idx];
-            gCtx.strokeStyle = col;
-            gCtx.lineWidth = 2.2;
-            gCtx.beginPath();
-            let penDown = false, prevPy = 0, validCount = 0;
-            const pxStep = 1.5;
+          // Plot All Expressions (Functions, Inequalities, Vertical Lines)
+          const pois = [];
+          const activeFuncs = [];
+          let traceBest = null;
+
+          entries.forEach((entry, idx) => {
+            const parsed = parseGraphEntry(entry.expr);
+            if (entry.prevEl) entry.prevEl.textContent = entry.expr ? prettyGraphText(entry.expr) : "";
+            if (!entry.expr || !entry.vis) {
+              if (entry.infoEl) { entry.infoEl.textContent = ""; entry.infoEl.classList.remove("is-err"); }
+              return;
+            }
+            const col = getDesmosColor(entry.colorIdx);
+
+            // Vertical line / x inequality
+            if (parsed.kind === "vertical") {
+              let xVal = NaN;
+              try { xVal = evalGraphConst(parsed.rhs); } catch { xVal = NaN; }
+              if (!Number.isFinite(xVal)) {
+                if (entry.infoEl) { entry.infoEl.textContent = "error"; entry.infoEl.classList.add("is-err"); }
+                return;
+              }
+              const px = toPxX(xVal);
+              if (parsed.op !== "=") {
+                gCtx.save();
+                gCtx.fillStyle = col;
+                gCtx.globalAlpha = 0.16;
+                if (parsed.op === "<" || parsed.op === "<=") gCtx.fillRect(0, 0, Math.max(0, px), H);
+                else gCtx.fillRect(Math.min(W, px), 0, Math.max(0, W - px), H);
+                gCtx.restore();
+              }
+              gCtx.save();
+              gCtx.strokeStyle = col;
+              gCtx.lineWidth = 2.5;
+              const isStrict = parsed.op === "<" || parsed.op === ">";
+              setDashForStyle(gCtx, isStrict ? "dashed" : entry.style);
+              gCtx.beginPath(); gCtx.moveTo(px, 0); gCtx.lineTo(px, H); gCtx.stroke();
+              gCtx.restore();
+              if (entry.infoEl) { entry.infoEl.textContent = "x=" + fmtCoord(xVal); entry.infoEl.classList.remove("is-err"); }
+              if (graphState.showMarkers && axY >= 0 && axY <= H) {
+                pois.push({ x: xVal, y: 0, px, py: axY, col, kind: "root" });
+              }
+              return;
+            }
+
+            // Function or y-inequality
+            const pts = [];
+            let validCount = 0;
+            const pxStep = 1.25;
+            const isStep = isStepExpr(parsed.expr);
+            const isPureFloor = /^\s*(floor|int)\s*\(\s*x\s*\)\s*$|^\s*⌊\s*x\s*⌋\s*$/i.test(parsed.expr);
+            const isPureCeil = /^\s*ceil\s*\(\s*x\s*\)\s*$|^\s*⌈\s*x\s*⌉\s*$/i.test(parsed.expr);
             for (let px = 0; px <= W; px += pxStep) {
               const x = toMathX(px);
               let y;
-              try { y = evalFuncX(expr, x); } catch { y = NaN; }
+              try { y = evalGraphX(parsed.expr, x); } catch { y = NaN; }
               if (Number.isFinite(y) && Math.abs(y) < 1e7) {
-                const py = toPxY(y);
+                pts.push({ px, py: toPxY(y), x, y, ok: true });
                 validCount++;
-                if (penDown && Math.abs(py - prevPy) < H * 1.4) {
-                  gCtx.lineTo(px, py);
+              } else {
+                pts.push({ px, py: NaN, x, y: NaN, ok: false });
+              }
+            }
+
+            if (validCount === 0) {
+              if (entry.infoEl) { entry.infoEl.textContent = "error"; entry.infoEl.classList.add("is-err"); }
+              return;
+            }
+            if (entry.infoEl) entry.infoEl.classList.remove("is-err");
+
+            const isDiscontinuous = (p, prevPy, prevDpy) => {
+              const dpy = Math.abs(p.py - prevPy);
+              if (dpy >= H * 1.4) return true;
+              if (isStep && dpy > Math.max(4, prevDpy * 3.5 + 2.5)) return true;
+              return false;
+            };
+
+            // Shade half-plane for inequalities
+            if (parsed.kind === "yineq") {
+              const shadeTop = parsed.op === ">" || parsed.op === ">=";
+              const boundY = shadeTop ? -2 : H + 2;
+              gCtx.save();
+              gCtx.fillStyle = col;
+              gCtx.globalAlpha = 0.17;
+              let seg = [];
+              const flush = () => {
+                if (seg.length < 2) { seg = []; return; }
+                gCtx.beginPath();
+                gCtx.moveTo(seg[0].px, boundY);
+                seg.forEach((p) => gCtx.lineTo(p.px, Math.max(-20, Math.min(H + 20, p.py))));
+                gCtx.lineTo(seg[seg.length - 1].px, boundY);
+                gCtx.closePath();
+                gCtx.fill();
+                seg = [];
+              };
+              let prevPy = NaN, prevDpy = 0;
+              pts.forEach((p) => {
+                if (p.ok && (!Number.isFinite(prevPy) || !isDiscontinuous(p, prevPy, prevDpy))) {
+                  if (Number.isFinite(prevPy)) prevDpy = Math.abs(p.py - prevPy);
+                  seg.push(p);
+                  prevPy = p.py;
                 } else {
-                  gCtx.moveTo(px, py);
+                  flush();
+                  prevPy = p.ok ? p.py : NaN;
+                  prevDpy = 0;
+                  if (p.ok) seg.push(p);
                 }
-                prevPy = py; penDown = true;
-              } else { penDown = false; }
+              });
+              flush();
+              gCtx.restore();
             }
+
+            // Stroke curve with Desmos crisp anti-aliased line weight (clean breaks on step jumps & asymptotes)
+            gCtx.save();
+            gCtx.strokeStyle = col;
+            gCtx.lineWidth = 2.6;
+            gCtx.lineJoin = "round";
+            gCtx.lineCap = "round";
+            const isStrict = parsed.kind === "yineq" && (parsed.op === "<" || parsed.op === ">");
+            setDashForStyle(gCtx, isStrict ? "dashed" : entry.style);
+            gCtx.beginPath();
+            let penDown = false, prevPy = 0, prevDpy = 0;
+            const jumpDots = [];
+            pts.forEach((p) => {
+              if (p.ok) {
+                if (penDown && !isDiscontinuous(p, prevPy, prevDpy)) {
+                  gCtx.lineTo(p.px, p.py);
+                  prevDpy = Math.abs(p.py - prevPy);
+                } else {
+                  if (penDown && (isPureFloor || isPureCeil) && graphState.scale >= 22) {
+                    const jx = isPureFloor ? Math.round(p.x) : Math.round(p.x);
+                    if (jx >= xMin - 0.1 && jx <= xMax + 0.1) {
+                      jumpDots.push({ x: jx, yLeft: isPureFloor ? jx - 1 : jx, yRight: jx, floor: isPureFloor });
+                    }
+                  }
+                  gCtx.moveTo(p.px, p.py);
+                  prevDpy = 0;
+                }
+                prevPy = p.py; penDown = true;
+              } else {
+                penDown = false;
+                prevDpy = 0;
+              }
+            });
             gCtx.stroke();
-            infoEl.textContent = validCount > 0 ? "" : "error";
 
-            // Roots & Extrema markers
-            if (graphState.showMarkers && validCount > 0) {
-              const { roots, extrema } = findRootsAndExtrema(expr, xMin, xMax);
-              roots.forEach((pt) => {
-                const px = toPxX(pt.x), py = toPxY(0);
-                gCtx.fillStyle = col;
-                gCtx.beginPath(); gCtx.arc(px, py, 4, 0, Math.PI * 2); gCtx.fill();
-                gCtx.strokeStyle = c.bg; gCtx.lineWidth = 1.4; gCtx.stroke();
+            // Desmos-style solid/open jump endpoint circles for greatest integer floor(x) and ceil(x)
+            if (jumpDots.length > 0 && jumpDots.length <= 45) {
+              gCtx.setLineDash([]);
+              gCtx.lineWidth = 2;
+              jumpDots.forEach((jd) => {
+                const jpx = toPxX(jd.x);
+                const pyL = toPxY(jd.yLeft);
+                const pyR = toPxY(jd.yRight);
+                if (jd.floor) {
+                  // Open dot on left limit (x, x-1), solid dot on included point (x, x)
+                  if (pyL >= -8 && pyL <= H + 8) {
+                    gCtx.fillStyle = c.bg;
+                    gCtx.beginPath(); gCtx.arc(jpx, pyL, 4.2, 0, Math.PI * 2); gCtx.fill();
+                    gCtx.strokeStyle = col; gCtx.stroke();
+                  }
+                  if (pyR >= -8 && pyR <= H + 8) {
+                    gCtx.fillStyle = col;
+                    gCtx.beginPath(); gCtx.arc(jpx, pyR, 4.2, 0, Math.PI * 2); gCtx.fill();
+                  }
+                } else {
+                  // ceil(x): solid dot on left (x, x), open dot on right (x, x+1)
+                  if (pyL >= -8 && pyL <= H + 8) {
+                    gCtx.fillStyle = col;
+                    gCtx.beginPath(); gCtx.arc(jpx, pyL, 4.2, 0, Math.PI * 2); gCtx.fill();
+                  }
+                  const pyCeilR = toPxY(jd.x + 1);
+                  if (pyCeilR >= -8 && pyCeilR <= H + 8) {
+                    gCtx.fillStyle = c.bg;
+                    gCtx.beginPath(); gCtx.arc(jpx, pyCeilR, 4.2, 0, Math.PI * 2); gCtx.fill();
+                    gCtx.strokeStyle = col; gCtx.stroke();
+                  }
+                }
               });
+            }
+            gCtx.restore();
+
+            activeFuncs.push({ idx, expr: parsed.expr, col });
+
+            // Roots, y-intercept & extrema
+            if (graphState.showMarkers) {
+              const { roots, extrema } = findRootsAndExtrema(parsed.expr, xMin, xMax);
+              roots.forEach((pt) => pois.push({ x: pt.x, y: 0, px: toPxX(pt.x), py: toPxY(0), col, kind: "root" }));
               extrema.forEach((pt) => {
-                const px = toPxX(pt.x), py = toPxY(pt.y);
-                if (py < -10 || py > H + 10) return;
-                gCtx.fillStyle = c.bg;
-                gCtx.beginPath(); gCtx.arc(px, py, 4.2, 0, Math.PI * 2); gCtx.fill();
-                gCtx.strokeStyle = col; gCtx.lineWidth = 2; gCtx.stroke();
+                const py = toPxY(pt.y);
+                if (py >= -10 && py <= H + 10) pois.push({ x: pt.x, y: pt.y, px: toPxX(pt.x), py, col, kind: pt.kind });
               });
-              infoEl.textContent = roots.length + "r · " + extrema.length + "e";
+              if (xMin <= 0 && xMax >= 0) {
+                try {
+                  const y0 = evalGraphX(parsed.expr, 0);
+                  const py0 = toPxY(y0);
+                  if (Number.isFinite(y0) && py0 >= -10 && py0 <= H + 10) {
+                    if (!pois.some((p) => Math.hypot(p.px - axX, p.py - py0) < 6)) {
+                      pois.push({ x: 0, y: y0, px: axX, py: py0, col, kind: "yint" });
+                    }
+                  }
+                } catch {}
+              }
+              if (entry.infoEl) entry.infoEl.textContent = roots.length + "r · " + extrema.length + "e";
+            } else if (entry.infoEl) {
+              entry.infoEl.textContent = "";
             }
 
-            // Crosshair trace closest curve
-            if (graphState.hoverPx && validCount > 0) {
+            // Trace closest curve
+            if (graphState.hoverPx && parsed.kind === "func") {
               const hx = toMathX(graphState.hoverPx.x);
               try {
-                const hy = evalFuncX(expr, hx);
+                const hy = evalGraphX(parsed.expr, hx);
                 if (Number.isFinite(hy)) {
                   const py = toPxY(hy);
                   const dist = Math.abs(py - graphState.hoverPx.y);
                   if (!traceBest || dist < traceBest.dist) {
-                    traceBest = { idx, expr, x: hx, y: hy, px: graphState.hoverPx.x, py, col, dist };
+                    traceBest = { idx, expr: parsed.expr, x: hx, y: hy, px: graphState.hoverPx.x, py, col, dist };
                   }
                 }
-              } catch { /* ignore */ }
+              } catch {}
             }
           });
 
-          // Pairwise curve-to-curve intersection markers (diamond shape)
-          if (graphState.showMarkers) {
-            const pairs = [[0, 1], [0, 2], [1, 2]];
+          // Pairwise curve intersections
+          if (graphState.showMarkers && activeFuncs.length >= 2) {
             let interCount = 0;
-            pairs.forEach(([i, j]) => {
-              if (!exprs[i] || !exprs[j] || !graphState.vis[i] || !graphState.vis[j]) return;
-              const pts = findIntersections(exprs[i], exprs[j], xMin, xMax);
-              pts.forEach((pt) => {
-                const px = toPxX(pt.x), py = toPxY(pt.y);
-                if (py < -12 || py > H + 12) return;
-                interCount++;
-                gCtx.save();
-                gCtx.translate(px, py);
-                gCtx.rotate(Math.PI / 4);
-                gCtx.fillStyle = "#e11d48";
-                gCtx.fillRect(-4, -4, 8, 8);
-                gCtx.strokeStyle = c.bg;
-                gCtx.lineWidth = 1.4;
-                gCtx.strokeRect(-4, -4, 8, 8);
-                gCtx.restore();
-              });
-            });
-            if (interCount > 0) {
-              graphNote.textContent += " · " + interCount + "× int";
+            for (let a = 0; a < activeFuncs.length; a++) {
+              for (let b = a + 1; b < activeFuncs.length; b++) {
+                const pts = findIntersections(activeFuncs[a].expr, activeFuncs[b].expr, xMin, xMax);
+                pts.forEach((pt) => {
+                  const px = toPxX(pt.x), py = toPxY(pt.y);
+                  if (py < -12 || py > H + 12) return;
+                  interCount++;
+                  pois.push({ x: pt.x, y: pt.y, px, py, col: "#e11d48", kind: "int" });
+                });
+              }
             }
+            if (interCount > 0) graphNote.textContent += " · " + interCount + "× int";
           }
 
-          // Crosshair overlay
-          if (traceBest) {
-            gCtx.strokeStyle = c.axis;
-            gCtx.lineWidth = 1;
-            gCtx.setLineDash([4, 4]);
+          // Detect hovered Desmos gray POI dot
+          let hoveredPoi = null;
+          if (graphState.hoverPx && pois.length) {
+            let bestDist = 14;
+            pois.forEach((p) => {
+              const d = Math.hypot(p.px - graphState.hoverPx.x, p.py - graphState.hoverPx.y);
+              if (d < bestDist) { bestDist = d; hoveredPoi = p; }
+            });
+          }
+          graphState.hoveredPoi = hoveredPoi;
+          graphCanvas.classList.toggle("is-poi-hover", Boolean(hoveredPoi));
+
+          // Draw subtle Desmos gray POI dots
+          pois.forEach((p) => {
+            if (p === hoveredPoi) return;
             gCtx.beginPath();
-            gCtx.moveTo(traceBest.px, 0); gCtx.lineTo(traceBest.px, H);
-            gCtx.moveTo(0, traceBest.py); gCtx.lineTo(W, traceBest.py);
+            gCtx.arc(p.px, p.py, p.kind === "int" ? 4.4 : 4, 0, Math.PI * 2);
+            gCtx.fillStyle = c.poiFill;
+            gCtx.fill();
+            gCtx.strokeStyle = c.poiStroke;
+            gCtx.lineWidth = 1.6;
             gCtx.stroke();
-            gCtx.setLineDash([]);
+          });
+
+          // Highlight snapped POI OR traced curve dot with Desmos floating label
+          if (hoveredPoi) {
+            gCtx.beginPath();
+            gCtx.arc(hoveredPoi.px, hoveredPoi.py, 6.2, 0, Math.PI * 2);
+            gCtx.fillStyle = hoveredPoi.col;
+            gCtx.fill();
+            gCtx.strokeStyle = c.poiStroke;
+            gCtx.lineWidth = 2;
+            gCtx.stroke();
+            const label = "(" + fmtCoord(hoveredPoi.x) + ", " + fmtCoord(hoveredPoi.y) + ")";
+            drawCalloutPill(gCtx, hoveredPoi.px, hoveredPoi.py, label, c, hoveredPoi.col);
+            const tag = hoveredPoi.kind === "root" ? "Root " : hoveredPoi.kind === "int" ? "Intersection " : hoveredPoi.kind === "yint" ? "y-int " : hoveredPoi.kind === "min" ? "Min " : "Max ";
+            graphHud.textContent = tag + label;
+          } else if (traceBest && traceBest.dist < 28) {
+            gCtx.beginPath();
+            gCtx.arc(traceBest.px, traceBest.py, 5.2, 0, Math.PI * 2);
             gCtx.fillStyle = traceBest.col;
-            gCtx.beginPath(); gCtx.arc(traceBest.px, traceBest.py, 5, 0, Math.PI * 2); gCtx.fill();
-            gCtx.strokeStyle = "#fff"; gCtx.lineWidth = 1.5; gCtx.stroke();
-            graphHud.textContent =
-              "f" + (traceBest.idx + 1) + "(" + Number(traceBest.x.toPrecision(5)) + ") = " + Number(traceBest.y.toPrecision(6));
+            gCtx.fill();
+            gCtx.strokeStyle = "#fff";
+            gCtx.lineWidth = 2;
+            gCtx.stroke();
+            const label = "(" + fmtCoord(traceBest.x) + ", " + fmtCoord(traceBest.y) + ")";
+            drawCalloutPill(gCtx, traceBest.px, traceBest.py, label, c, traceBest.col);
+            graphHud.textContent = "f" + (traceBest.idx + 1) + "(" + fmtCoord(traceBest.x) + ") = " + fmtCoord(traceBest.y);
           } else if (graphState.hoverPx) {
             const hx = toMathX(graphState.hoverPx.x), hy = toMathY(graphState.hoverPx.y);
-            graphHud.textContent = "x = " + Number(hx.toPrecision(4)) + ", y = " + Number(hy.toPrecision(4));
+            graphHud.textContent = "(" + fmtCoord(hx) + ", " + fmtCoord(hy) + ")";
           } else {
-            graphHud.textContent = "Hover to trace · Drag to pan · Scroll to zoom";
+            graphHud.textContent = "Hover curve or point · Drag to pan · Scroll / pinch to zoom";
           }
         }
 
@@ -8181,7 +10241,7 @@
             const rows = [];
             for (let t = start; t <= end + 1e-12 && rows.length < maxRows; t += step) {
               let r = NaN;
-              try { if (pExpr) r = evalFuncT(pExpr, t); } catch {}
+              try { if (pExpr) r = evalGraphT(pExpr, t); } catch {}
               rows.push([Number(t.toPrecision(6)), Number.isFinite(r) ? Number(r.toPrecision(6)) : "—"]);
             }
             return { headers: ["θ", "r(θ)"], rows };
@@ -8192,8 +10252,8 @@
             const rows = [];
             for (let t = start; t <= end + 1e-12 && rows.length < maxRows; t += step) {
               let xv = NaN, yv = NaN;
-              try { if (xExpr) xv = evalFuncT(xExpr, t); } catch {}
-              try { if (yExpr) yv = evalFuncT(yExpr, t); } catch {}
+              try { if (xExpr) xv = evalGraphT(xExpr, t); } catch {}
+              try { if (yExpr) yv = evalGraphT(yExpr, t); } catch {}
               rows.push([
                 Number(t.toPrecision(6)),
                 Number.isFinite(xv) ? Number(xv.toPrecision(6)) : "—",
@@ -8202,19 +10262,21 @@
             }
             return { headers: ["t", "x(t)", "y(t)"], rows };
           }
-          const exprs = [0, 1, 2].map((i) => document.getElementById("cExpr" + i).value.trim());
+          const entries = getAllCartesianEntries().filter((e, i) => i < 3 || e.expr);
           const rows = [];
           for (let x = start; x <= end + 1e-12 && rows.length < maxRows; x += step) {
             const r = [Number(x.toPrecision(6))];
-            exprs.forEach((expr) => {
-              if (!expr) { r.push("—"); return; }
+            entries.forEach((entry) => {
+              const parsed = parseGraphEntry(entry.expr);
+              if (parsed.kind === "empty" || parsed.kind === "vertical") { r.push("—"); return; }
               let y = NaN;
-              try { y = evalFuncX(expr, x); } catch {}
+              try { y = evalGraphX(parsed.expr, x); } catch {}
               r.push(Number.isFinite(y) ? Number(y.toPrecision(6)) : "—");
             });
             rows.push(r);
           }
-          return { headers: ["x", "f₁(x)", "f₂(x)", "f₃(x)"], rows };
+          const headers = ["x", ...entries.map((_, i) => "f" + (i + 1) + "(x)")];
+          return { headers, rows };
         }
 
         function buildGraphTable() {
@@ -8267,22 +10329,170 @@
           showToast("Exported graph-table.csv");
         }
 
+        // Wire the 3 primary expression rows
         [0, 1, 2].forEach((i) => {
-          document.getElementById("cExpr" + i).addEventListener("input", drawGraph);
+          const inp = document.getElementById("cExpr" + i);
+          inp.addEventListener("focus", () => { graphState.activeExprInput = inp; });
+          inp.addEventListener("input", () => { renderSliderSuggestions(); drawGraph(); });
           const sw = document.getElementById("cVis" + i);
-          sw.addEventListener("click", () => {
-            graphState.vis[i] = !graphState.vis[i];
-            sw.classList.toggle("is-off", !graphState.vis[i]);
+          sw.addEventListener("click", (ev) => {
+            if (ev.shiftKey) {
+              graphState.styles[i] = LINE_STYLES[(LINE_STYLES.indexOf(graphState.styles[i]) + 1) % LINE_STYLES.length];
+            } else {
+              graphState.vis[i] = !graphState.vis[i];
+            }
+            syncSwatchColors();
             drawGraph();
           });
         });
+        document.querySelectorAll("[data-clear-row]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const idx = parseInt(btn.dataset.clearRow, 10);
+            const inp = document.getElementById("cExpr" + idx);
+            if (inp) { inp.value = ""; inp.focus(); }
+            renderSliderSuggestions();
+            drawGraph();
+          });
+        });
+        document.querySelectorAll("[data-style-row]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const idx = parseInt(btn.dataset.styleRow, 10);
+            graphState.styles[idx] = LINE_STYLES[(LINE_STYLES.indexOf(graphState.styles[idx]) + 1) % LINE_STYLES.length];
+            syncSwatchColors();
+            drawGraph();
+          });
+        });
+        document.getElementById("desmosAddExprBtn").addEventListener("click", () => {
+          const id = graphState.nextExtraId++;
+          const colorIdx = 3 + graphState.extraRows.length;
+          graphState.extraRows.push({ id, expr: "", vis: true, style: "solid", colorIdx });
+          renderExtraRows();
+          const newInp = document.getElementById("cExpr" + id);
+          if (newInp) { newInp.focus(); graphState.activeExprInput = newInp; }
+        });
+
+        // Presets
         document.querySelectorAll("[data-graph-preset]").forEach((b) => {
           b.addEventListener("click", () => {
             const parts = b.dataset.graphPreset.split("|");
-            [0, 1, 2].forEach((i) => { document.getElementById("cExpr" + i).value = parts[i] || ""; });
+            [0, 1, 2].forEach((i) => {
+              document.getElementById("cExpr" + i).value = parts[i] || "";
+              graphState.vis[i] = true;
+            });
+            if (parts.join(" ").includes("a*sin(b*x)")) {
+              if (!graphState.sliders.a) graphState.sliders.a = { val: 2, min: -6, max: 6, step: 0.1, playing: false, dir: 1 };
+              if (!graphState.sliders.b) graphState.sliders.b = { val: 1.5, min: 0.2, max: 5, step: 0.05, playing: false, dir: 1 };
+              renderSliders();
+            }
+            renderSliderSuggestions();
             drawGraph();
           });
         });
+        document.querySelectorAll("[data-polar-preset]").forEach((b) => {
+          b.addEventListener("click", () => {
+            document.getElementById("polarExpr").value = b.dataset.polarPreset;
+            drawGraph();
+          });
+        });
+        document.querySelectorAll("[data-param-preset]").forEach((b) => {
+          b.addEventListener("click", () => {
+            const [px, py] = b.dataset.paramPreset.split("|");
+            document.getElementById("paramX").value = px || "";
+            document.getElementById("paramY").value = py || "";
+            drawGraph();
+          });
+        });
+
+        // Sidebar collapse / show
+        const desmosShell = document.getElementById("desmosShell");
+        const sidebarShowBtn = document.getElementById("desmosSidebarShowBtn");
+        document.getElementById("desmosSidebarHideBtn").addEventListener("click", () => {
+          desmosShell.classList.add("sidebar-collapsed");
+          sidebarShowBtn.style.display = "inline-flex";
+          setTimeout(drawGraph, 200);
+        });
+        sidebarShowBtn.addEventListener("click", () => {
+          desmosShell.classList.remove("sidebar-collapsed");
+          sidebarShowBtn.style.display = "none";
+          setTimeout(drawGraph, 200);
+        });
+
+        // Bottom Drawers (Keypad, Examples, Area, Table)
+        document.querySelectorAll("[data-ddrawer]").forEach((tab) => {
+          tab.addEventListener("click", () => {
+            const targetId = tab.dataset.ddrawer;
+            const willOpen = tab.getAttribute("aria-expanded") !== "true";
+            document.querySelectorAll("[data-ddrawer]").forEach((t) => {
+              const el = document.getElementById(t.dataset.ddrawer);
+              const open = t === tab && willOpen;
+              t.setAttribute("aria-expanded", String(open));
+              if (el) el.classList.toggle("is-open", open);
+            });
+            if (willOpen && targetId === "desmosDrawerTable") buildGraphTable();
+          });
+        });
+
+        // Compact Desmos Math Keypad insertion
+        document.querySelectorAll("[data-dkp]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const target = graphState.activeExprInput || document.getElementById("cExpr0");
+            if (!target) return;
+            const ins = btn.dataset.dkp;
+            const start = target.selectionStart ?? target.value.length;
+            const end = target.selectionEnd ?? target.value.length;
+            target.value = target.value.slice(0, start) + ins + target.value.slice(end);
+            const cur = start + (btn.dataset.dkpCursor ? parseInt(btn.dataset.dkpCursor, 10) : ins.length);
+            target.focus();
+            target.setSelectionRange(cur, cur);
+            target.dispatchEvent(new Event("input", { bubbles: true }));
+          });
+        });
+
+        // Wrench Graph Settings Popover
+        const settingsBtn = document.getElementById("desmosSettingsBtn");
+        const settingsPop = document.getElementById("desmosSettingsPopover");
+        settingsBtn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          const open = !settingsPop.classList.contains("is-open");
+          settingsPop.classList.toggle("is-open", open);
+          settingsBtn.setAttribute("aria-expanded", String(open));
+        });
+        document.addEventListener("click", (ev) => {
+          if (settingsPop.classList.contains("is-open") && !settingsPop.contains(ev.target) && ev.target !== settingsBtn) {
+            settingsPop.classList.remove("is-open");
+            settingsBtn.setAttribute("aria-expanded", "false");
+          }
+        });
+        const optMap = [
+          ["dOptGrid", "showGrid"],
+          ["dOptMinor", "showMinorGrid"],
+          ["dOptNums", "showAxisNumbers"],
+          ["dOptArrows", "showArrows"],
+        ];
+        optMap.forEach(([id, key]) => {
+          const el = document.getElementById(id);
+          if (el) el.addEventListener("change", () => { graphState[key] = el.checked; drawGraph(); });
+        });
+        ["dBoundXMin", "dBoundXMax", "dBoundYMin", "dBoundYMax"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.addEventListener("change", () => {
+            const rect = graphCanvas.getBoundingClientRect();
+            const x0 = parseFloat(document.getElementById("dBoundXMin").value);
+            const x1 = parseFloat(document.getElementById("dBoundXMax").value);
+            const y0 = parseFloat(document.getElementById("dBoundYMin").value);
+            const y1 = parseFloat(document.getElementById("dBoundYMax").value);
+            if (id.includes("X") && Number.isFinite(x0) && Number.isFinite(x1) && x1 > x0 && rect.width > 0) {
+              graphState.cx = (x0 + x1) / 2;
+              graphState.scale = Math.min(800, Math.max(4, rect.width / (x1 - x0)));
+            } else if (id.includes("Y") && Number.isFinite(y0) && Number.isFinite(y1) && y1 > y0 && rect.height > 0) {
+              graphState.cy = (y0 + y1) / 2;
+              graphState.scale = Math.min(800, Math.max(4, rect.height / (y1 - y0)));
+            }
+            drawGraph();
+          });
+        });
+
         function evalFuncXY(rawExpr, xVal, yVal) {
           const cleaned = sanitizePastedText(stripEquationPrefix(rawExpr));
           if (!cleaned) return NaN;
@@ -8308,8 +10518,8 @@
           surfaceCanvas.height = Math.round(rect.height * dpr);
           surfCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
           const W = rect.width, H = rect.height;
-          const cs = getComputedStyle(document.documentElement);
-          surfCtx.fillStyle = cs.getPropertyValue("--bg-display").trim();
+          const c = readGraphCss();
+          surfCtx.fillStyle = c.bg;
           surfCtx.fillRect(0, 0, W, H);
 
           const expr = (document.getElementById("surfExpr").value || "").trim();
@@ -8352,10 +10562,10 @@
           const quads = [];
           for (let i = 0; i < N; i++) {
             for (let j = 0; j < N; j++) {
-              const a = grid[i][j], b = grid[i + 1][j], c = grid[i + 1][j + 1], d = grid[i][j + 1];
-              if (!Number.isFinite(a.z) || !Number.isFinite(b.z) || !Number.isFinite(c.z) || !Number.isFinite(d.z)) continue;
-              const pa = proj(a.x, a.y, a.z), pb = proj(b.x, b.y, b.z), pc = proj(c.x, c.y, c.z), pd = proj(d.x, d.y, d.z);
-              const avgZ = (a.z + b.z + c.z + d.z) / 4;
+              const a = grid[i][j], b = grid[i + 1][j], cPt = grid[i + 1][j + 1], d = grid[i][j + 1];
+              if (!Number.isFinite(a.z) || !Number.isFinite(b.z) || !Number.isFinite(cPt.z) || !Number.isFinite(d.z)) continue;
+              const pa = proj(a.x, a.y, a.z), pb = proj(b.x, b.y, b.z), pc = proj(cPt.x, cPt.y, cPt.z), pd = proj(d.x, d.y, d.z);
+              const avgZ = (a.z + b.z + cPt.z + d.z) / 4;
               const t = Math.max(0, Math.min(1, (avgZ - zMin) / (zMax - zMin)));
               const depth = (pa.depth + pb.depth + pc.depth + pd.depth) / 4;
               quads.push({ pts: [pa, pb, pc, pd], t, depth });
@@ -8365,7 +10575,7 @@
           quads.forEach((q) => {
             const hue = 220 - q.t * 190;
             surfCtx.fillStyle = "hsla(" + hue.toFixed(0) + ", 78%, 52%, 0.78)";
-            surfCtx.strokeStyle = "rgba(15, 23, 42, 0.25)";
+            surfCtx.strokeStyle = c.isDark ? "rgba(255,255,255,0.12)" : "rgba(15, 23, 42, 0.22)";
             surfCtx.lineWidth = 0.7;
             surfCtx.beginPath();
             surfCtx.moveTo(q.pts[0].sx, q.pts[0].sy);
@@ -8377,7 +10587,8 @@
             surfCtx.stroke();
           });
           const hud = document.getElementById("surfaceHud");
-          if (hud) hud.textContent = "z ∈ [" + cleanNumber(zMin) + ", " + cleanNumber(zMax) + "] · Drag to rotate · Scroll to zoom";
+          if (hud) hud.textContent = "z ∈ [" + cleanNumber(zMin) + ", " + cleanNumber(zMax) + "] · Zoom " + Math.round(surfState.zoom * 100) + "% · Drag to rotate";
+          syncZoomUI();
         }
         if (surfaceCanvas) {
           surfaceCanvas.addEventListener("pointerdown", (ev) => {
@@ -8395,7 +10606,7 @@
           surfaceCanvas.addEventListener("pointerup", () => { surfState.dragging = false; });
           surfaceCanvas.addEventListener("wheel", (ev) => {
             ev.preventDefault();
-            surfState.zoom = Math.max(0.45, Math.min(2.6, surfState.zoom * (ev.deltaY < 0 ? 1.1 : 0.91)));
+            surfState.zoom = Math.max(0.35, Math.min(3.5, surfState.zoom * (ev.deltaY < 0 ? 1.12 : 1 / 1.12)));
             drawSurface3D();
           }, { passive: false });
         }
@@ -8417,21 +10628,23 @@
             const isPolar = graphState.gmode === "polar";
             const isParam = graphState.gmode === "param";
             const isSurf = graphState.gmode === "surf";
-            document.getElementById("graphPolarRow").style.display = isPolar ? "grid" : "none";
-            document.getElementById("graphParamRow").style.display = isParam ? "grid" : "none";
+            document.getElementById("graphPolarRow").style.display = isPolar ? "flex" : "none";
+            document.getElementById("graphParamRow").style.display = isParam ? "flex" : "none";
             document.getElementById("graphSurfRow").style.display = isSurf ? "flex" : "none";
             document.getElementById("graph2dWrap").style.display = isSurf ? "none" : "block";
             document.getElementById("graph3dWrap").style.display = isSurf ? "block" : "none";
-            [0, 1, 2].forEach((i) => {
-              const row = document.getElementById("cExpr" + i).closest(".curve-row");
-              if (row) row.style.display = isCart ? "" : "none";
-            });
+            document.getElementById("desmosExprList").style.display = isCart ? "flex" : "none";
+            document.getElementById("desmosExtraList").style.display = isCart ? "flex" : "none";
+            document.getElementById("desmosAddExprBtn").style.display = isCart ? "flex" : "none";
+            renderSliderSuggestions();
             if (isSurf) drawSurface3D();
             else { drawGraph(); buildGraphTable(); }
           });
         });
         ["polarExpr", "paramX", "paramY"].forEach((id) => {
-          document.getElementById(id).addEventListener("input", drawGraph);
+          const el = document.getElementById(id);
+          el.addEventListener("focus", () => { graphState.activeExprInput = el; });
+          el.addEventListener("input", () => { renderSliderSuggestions(); drawGraph(); });
         });
         document.getElementById("shadeToggleBtn").addEventListener("click", (ev) => {
           graphState.shade = !graphState.shade;
@@ -8449,39 +10662,191 @@
           ev.currentTarget.setAttribute("aria-pressed", String(graphState.showMarkers));
           drawGraph();
         });
-        document.getElementById("graphZoomInBtn").addEventListener("click", () => { graphState.scale = Math.min(800, graphState.scale * 1.35); drawGraph(); });
-        document.getElementById("graphZoomOutBtn").addEventListener("click", () => { graphState.scale = Math.max(4, graphState.scale / 1.35); drawGraph(); });
-        document.getElementById("graphResetBtn").addEventListener("click", () => { graphState.cx = 0; graphState.cy = 0; graphState.scale = 52; drawGraph(); });
+        const GRAPH_DEFAULT_SCALE = 52;
+        const GRAPH_MIN_SCALE = 4;
+        const GRAPH_MAX_SCALE = 800;
+        const SURF_MIN_ZOOM = 0.35;
+        const SURF_MAX_ZOOM = 3.5;
+
+        function scaleToSlider(scale) {
+          return (Math.log(scale / GRAPH_MIN_SCALE) / Math.log(GRAPH_MAX_SCALE / GRAPH_MIN_SCALE)) * 100;
+        }
+        function sliderToScale(pos) {
+          return GRAPH_MIN_SCALE * Math.pow(GRAPH_MAX_SCALE / GRAPH_MIN_SCALE, pos / 100);
+        }
+        function syncZoomUI() {
+          const pctBtn = document.getElementById("graphZoomPct");
+          const zSlider = document.getElementById("dZoomSlider");
+          const zOut = document.getElementById("dZoomOut");
+          const isSurf = graphState.gmode === "surf";
+          const pct = isSurf
+            ? Math.round(surfState.zoom * 100)
+            : Math.round((graphState.scale / GRAPH_DEFAULT_SCALE) * 100);
+          const label = pct >= 1000 ? (pct / 100).toFixed(0) + "×" : pct + "%";
+          if (pctBtn) pctBtn.textContent = label;
+          if (zOut) zOut.textContent = pct + "%";
+          if (zSlider && document.activeElement !== zSlider) {
+            if (isSurf) {
+              zSlider.value = String(((Math.log(surfState.zoom / SURF_MIN_ZOOM)) / Math.log(SURF_MAX_ZOOM / SURF_MIN_ZOOM)) * 100);
+            } else {
+              zSlider.value = String(scaleToSlider(graphState.scale));
+            }
+          }
+        }
+        function zoomGraphBy(factor, anchorX, anchorY) {
+          if (graphState.gmode === "surf") {
+            surfState.zoom = Math.max(SURF_MIN_ZOOM, Math.min(SURF_MAX_ZOOM, surfState.zoom * factor));
+            drawSurface3D();
+            return;
+          }
+          const rect = graphCanvas.getBoundingClientRect();
+          const mx = typeof anchorX === "number" ? anchorX : rect.width / 2;
+          const my = typeof anchorY === "number" ? anchorY : rect.height / 2;
+          const worldX = graphState.cx + (mx - rect.width / 2) / graphState.scale;
+          const worldY = graphState.cy - (my - rect.height / 2) / graphState.scale;
+          graphState.scale = Math.min(GRAPH_MAX_SCALE, Math.max(GRAPH_MIN_SCALE, graphState.scale * factor));
+          graphState.cx = worldX - (mx - rect.width / 2) / graphState.scale;
+          graphState.cy = worldY + (my - rect.height / 2) / graphState.scale;
+          drawGraph();
+        }
+        function resetGraphView() {
+          if (graphState.gmode === "surf") {
+            surfState.yaw = 0.65; surfState.pitch = 0.55; surfState.zoom = 1;
+            drawSurface3D();
+            return;
+          }
+          graphState.cx = 0; graphState.cy = 0; graphState.scale = GRAPH_DEFAULT_SCALE;
+          drawGraph();
+        }
+        document.getElementById("graphZoomInBtn").addEventListener("click", () => zoomGraphBy(1.4));
+        document.getElementById("graphZoomOutBtn").addEventListener("click", () => zoomGraphBy(1 / 1.4));
+        document.getElementById("graphResetBtn").addEventListener("click", resetGraphView);
+        const zoomPctEl = document.getElementById("graphZoomPct");
+        if (zoomPctEl) zoomPctEl.addEventListener("click", resetGraphView);
+        const zoomSliderEl = document.getElementById("dZoomSlider");
+        if (zoomSliderEl) {
+          zoomSliderEl.addEventListener("input", () => {
+            const v = parseFloat(zoomSliderEl.value);
+            if (!Number.isFinite(v)) return;
+            if (graphState.gmode === "surf") {
+              surfState.zoom = SURF_MIN_ZOOM * Math.pow(SURF_MAX_ZOOM / SURF_MIN_ZOOM, v / 100);
+              drawSurface3D();
+            } else {
+              graphState.scale = Math.min(GRAPH_MAX_SCALE, Math.max(GRAPH_MIN_SCALE, sliderToScale(v)));
+              drawGraph();
+            }
+          });
+        }
+        document.querySelectorAll("[data-zoom-mult]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const mult = parseFloat(btn.dataset.zoomMult);
+            if (!Number.isFinite(mult) || mult <= 0) return;
+            if (graphState.gmode === "surf") {
+              surfState.zoom = Math.max(SURF_MIN_ZOOM, Math.min(SURF_MAX_ZOOM, mult));
+              drawSurface3D();
+            } else {
+              graphState.scale = Math.min(GRAPH_MAX_SCALE, Math.max(GRAPH_MIN_SCALE, GRAPH_DEFAULT_SCALE * mult));
+              drawGraph();
+            }
+          });
+        });
+        graphCanvas.addEventListener("dblclick", (ev) => {
+          const rect = graphCanvas.getBoundingClientRect();
+          zoomGraphBy(1.8, ev.clientX - rect.left, ev.clientY - rect.top);
+        });
+        document.addEventListener("keydown", (ev) => {
+          if (prefs.mode !== "graph") return;
+          const tag = ev.target && ev.target.tagName ? ev.target.tagName : "";
+          if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (ev.target && ev.target.isContentEditable)) return;
+          if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+          if (ev.key === "+" || ev.key === "=") {
+            ev.preventDefault();
+            zoomGraphBy(1.3);
+          } else if (ev.key === "-" || ev.key === "_") {
+            ev.preventDefault();
+            zoomGraphBy(1 / 1.3);
+          } else if (ev.key === "0") {
+            ev.preventDefault();
+            resetGraphView();
+          }
+        });
         document.getElementById("graphExportPngBtn").addEventListener("click", () => {
           drawGraph();
           const url = graphCanvas.toDataURL("image/png");
           const a = document.createElement("a");
-          a.href = url; a.download = "function-graph.png";
+          a.href = url; a.download = "scical-kh-graph.png";
           document.body.appendChild(a); a.click(); document.body.removeChild(a);
-          showToast("Exported function-graph.png");
+          showToast("Exported scical-kh-graph.png");
         });
+
+        // Pan + Two-Finger Pinch Zoom + Hover Callouts
         graphCanvas.addEventListener("pointerdown", (ev) => {
-          graphState.dragging = true;
-          graphState.dragStart = { x: ev.clientX, y: ev.clientY, cx: graphState.cx, cy: graphState.cy };
+          graphState.touchPts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
           graphCanvas.setPointerCapture(ev.pointerId);
+          if (graphState.touchPts.size === 2) {
+            const [p1, p2] = Array.from(graphState.touchPts.values());
+            graphState.pinchDist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+            graphState.pinchScale = graphState.scale;
+            graphState.dragging = false;
+          } else if (graphState.touchPts.size === 1) {
+            graphState.dragging = true;
+            graphState.dragStart = { x: ev.clientX, y: ev.clientY, cx: graphState.cx, cy: graphState.cy };
+          }
         });
         graphCanvas.addEventListener("pointermove", (ev) => {
           const rect = graphCanvas.getBoundingClientRect();
           graphState.hoverPx = { x: ev.clientX - rect.left, y: ev.clientY - rect.top };
-          if (graphState.dragging && graphState.dragStart) {
+          if (graphState.touchPts.has(ev.pointerId)) {
+            graphState.touchPts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+          }
+          if (graphState.touchPts.size === 2 && graphState.pinchDist) {
+            const [p1, p2] = Array.from(graphState.touchPts.values());
+            const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+            if (dist > 10) {
+              graphState.scale = Math.min(800, Math.max(4, graphState.pinchScale * (dist / graphState.pinchDist)));
+            }
+          } else if (graphState.dragging && graphState.dragStart) {
             graphState.cx = graphState.dragStart.cx - (ev.clientX - graphState.dragStart.x) / graphState.scale;
             graphState.cy = graphState.dragStart.cy + (ev.clientY - graphState.dragStart.y) / graphState.scale;
           }
           drawGraph();
         });
-        graphCanvas.addEventListener("pointerup", () => { graphState.dragging = false; });
-        graphCanvas.addEventListener("pointerleave", () => { graphState.hoverPx = null; graphState.dragging = false; drawGraph(); });
+        const endGraphPtr = (ev) => {
+          graphState.touchPts.delete(ev.pointerId);
+          if (graphState.touchPts.size < 2) { graphState.pinchDist = null; graphState.pinchScale = null; }
+          if (graphState.touchPts.size === 0) graphState.dragging = false;
+        };
+        graphCanvas.addEventListener("pointerup", endGraphPtr);
+        graphCanvas.addEventListener("pointercancel", endGraphPtr);
+        graphCanvas.addEventListener("pointerleave", () => {
+          graphState.hoverPx = null;
+          graphState.dragging = false;
+          drawGraph();
+        });
+        // Cursor-anchored scroll zoom
         graphCanvas.addEventListener("wheel", (ev) => {
           ev.preventDefault();
-          const factor = ev.deltaY < 0 ? 1.15 : 1 / 1.15;
+          const rect = graphCanvas.getBoundingClientRect();
+          const mx = ev.clientX - rect.left;
+          const my = ev.clientY - rect.top;
+          const worldX = graphState.cx + (mx - rect.width / 2) / graphState.scale;
+          const worldY = graphState.cy - (my - rect.height / 2) / graphState.scale;
+          const factor = ev.deltaY < 0 ? 1.16 : 1 / 1.16;
           graphState.scale = Math.min(800, Math.max(4, graphState.scale * factor));
+          graphState.cx = worldX - (mx - rect.width / 2) / graphState.scale;
+          graphState.cy = worldY + (my - rect.height / 2) / graphState.scale;
           drawGraph();
         }, { passive: false });
+        // Redraw on resize
+        if (window.ResizeObserver && graphCanvas.parentElement) {
+          new ResizeObserver(() => {
+            if (prefs.mode === "graph") {
+              if (graphState.gmode === "surf") drawSurface3D();
+              else drawGraph();
+            }
+          }).observe(graphCanvas.parentElement);
+        }
+        renderSliderSuggestions();
 
         /* ===================================================================
            MODULE: Calculus & Equation Solver (Quadratic, Cubic, Root, d/dx, ∫)
@@ -9969,16 +12334,20 @@
               plotBtn.textContent = "Plot";
               plotBtn.addEventListener("click", () => {
                 document.getElementById("cExpr0").value = f.plot;
+                graphState.vis[0] = true;
                 graphState.gmode = "cart";
                 document.querySelectorAll("[data-gmode]").forEach((b) => {
                   b.setAttribute("aria-pressed", String(b.dataset.gmode === "cart"));
                 });
                 document.getElementById("graphPolarRow").style.display = "none";
                 document.getElementById("graphParamRow").style.display = "none";
-                [0, 1, 2].forEach((i) => {
-                  const row = document.getElementById("cExpr" + i).closest(".curve-row");
-                  if (row) row.style.display = "";
-                });
+                document.getElementById("graphSurfRow").style.display = "none";
+                document.getElementById("graph2dWrap").style.display = "block";
+                document.getElementById("graph3dWrap").style.display = "none";
+                document.getElementById("desmosExprList").style.display = "flex";
+                document.getElementById("desmosExtraList").style.display = "flex";
+                document.getElementById("desmosAddExprBtn").style.display = "flex";
+                renderSliderSuggestions();
                 setSheetOpen(false);
                 setMode("graph");
                 showToast("Plotted: " + f.title);
@@ -11670,6 +14039,8 @@
             intState.result && !intState.result.isNumeric && intState.result.expr
               ? intState.result.expr + (intState.C !== 0 ? (intState.C > 0 ? "+" + intState.C : intState.C) : "")
               : "";
+          graphState.vis[0] = true;
+          graphState.vis[1] = true;
           graphState.gmode = "cart";
           document.querySelectorAll("[data-gmode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.gmode === "cart")));
           document.getElementById("graphPolarRow").style.display = "none";
@@ -11677,7 +14048,10 @@
           document.getElementById("graphSurfRow").style.display = "none";
           document.getElementById("graph2dWrap").style.display = "block";
           document.getElementById("graph3dWrap").style.display = "none";
-          [0, 1, 2].forEach((i) => { const r = document.getElementById("cExpr" + i).closest(".curve-row"); if (r) r.style.display = ""; });
+          document.getElementById("desmosExprList").style.display = "flex";
+          document.getElementById("desmosExtraList").style.display = "flex";
+          document.getElementById("desmosAddExprBtn").style.display = "flex";
+          renderSliderSuggestions();
           setMode("graph");
           showToast("Plotted f(x) and F(x)+C in Grapher");
         });
