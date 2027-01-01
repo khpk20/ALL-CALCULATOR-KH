@@ -48,8 +48,8 @@ cat > "$WORK/AndroidManifest.xml" <<'EOF'
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.scicalc.offline"
-    android:versionCode="9"
-    android:versionName="1.5.2">
+    android:versionCode="19"
+    android:versionName="1.5.12">
 
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="35" />
     <uses-permission android:name="android.permission.INTERNET" />

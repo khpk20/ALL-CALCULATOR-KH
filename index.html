@@ -3379,7 +3379,8 @@
         left: 10px;
         right: 10px;
         max-width: 420px;
-        max-height: min(68vh, 520px);
+        max-height: min(68vh, calc(100vh - 120px), 520px);
+        max-height: min(68dvh, calc(100dvh - 120px), 520px);
         background-color: var(--bg-chassis);
         border: 1px solid var(--border-strong);
         border-radius: 12px;
@@ -3399,6 +3400,7 @@
         padding: 8px 10px;
         border-bottom: 1px solid var(--border-subtle);
         background-color: var(--bg-elevated);
+        flex-shrink: 0;
       }
       .mode-list-filter {
         flex: 1;
@@ -3436,12 +3438,30 @@
         flex-direction: column;
         align-items: stretch;
         flex-wrap: nowrap;
+        flex: 1 1 auto;
+        min-height: 0;
         gap: 2px;
         padding: 6px;
         border-bottom: 0;
         overflow-y: auto;
         overflow-x: hidden;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior: contain;
+        touch-action: pan-y;
+        scrollbar-width: thin;
+        scrollbar-color: var(--border-strong) transparent;
         background: transparent;
+      }
+      .mode-bar-wrap .mode-bar::-webkit-scrollbar {
+        display: block;
+        width: 6px;
+      }
+      .mode-bar-wrap .mode-bar::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      .mode-bar-wrap .mode-bar::-webkit-scrollbar-thumb {
+        background-color: var(--border-strong);
+        border-radius: 999px;
       }
       /* Always show all 19 modes in list view regardless of Compact Bar preference */
       .mode-bar.is-collapsed .mode-tab[data-extra="1"]:not([aria-selected="true"]):not(.is-pinned) {
@@ -3490,6 +3510,9 @@
       }
       .mode-list-backdrop.is-open {
         display: block;
+      }
+      .mode-list-backdrop.is-clear {
+        background: transparent;
       }
       .mode-more-btn {
         margin-top: 0;
@@ -4113,6 +4136,7 @@
       .mode-fav-strip {
         display: none;
         flex-wrap: wrap;
+        flex-shrink: 0;
         gap: 5px;
         padding: 6px 10px;
         border-bottom: 1px solid var(--border-subtle);
@@ -4320,10 +4344,774 @@
         display: none;
       }
       .quiz-explain.show { display: block; }
+
+      /* v1.5.3 — Tools List Dropdown (same style as Mode list view) */
+      .tools-list-trigger {
+        flex: 0 0 auto;
+        width: auto;
+        min-width: 108px;
+      }
+      .tools-list-panel {
+        left: auto;
+        right: 10px;
+        width: min(300px, calc(100vw - 20px));
+        max-width: 300px;
+        background-color: var(--bg-chassis);
+      }
+      .tools-list-body {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-height: 0;
+        gap: 3px;
+        padding: 6px;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior: contain;
+        touch-action: pan-y;
+      }
+      .tools-list-item,
+      .tools-list-body .icon-btn {
+        width: 100%;
+        height: 40px;
+        padding: 0 12px;
+        border-radius: 8px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--text-primary);
+        font-size: 13.5px;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 10px;
+        cursor: pointer;
+        text-align: left;
+        box-shadow: none;
+      }
+      .tools-list-body .icon-btn:hover {
+        background: var(--bg-elevated);
+        border-color: var(--border-subtle);
+      }
+      .tools-list-body .icon-btn svg {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+        color: var(--accent);
+      }
+      .tools-list-body .icon-btn-text-hide {
+        display: inline !important;
+        flex: 1;
+        text-align: left;
+      }
+      .tools-list-body .history-count {
+        margin-left: auto;
+      }
+      .tools-color-row {
+        cursor: default;
+        justify-content: space-between;
+        border: 1px solid var(--border-subtle);
+        background: var(--bg-elevated);
+        margin: 2px 0;
+      }
+      .tools-color-row .accent-swatches {
+        padding: 0;
+        gap: 8px;
+      }
+      .tools-color-row .swatch-btn {
+        width: 20px;
+        height: 20px;
+      }
+      @media (max-width: 520px) {
+        .tools-list-trigger { min-width: 0; padding: 0 9px; }
+        .tools-list-trigger .mode-trigger-count { display: none; }
+      }
+
+      /* v1.5.6 — Original Physical Scientific Calculator Frame */
+      .calculator {
+        max-width: 820px;
+        border-radius: 24px;
+        padding: 18px 20px 22px;
+        border: 1.5px solid var(--border-strong);
+        background: linear-gradient(180deg, var(--bg-elevated) 0%, var(--bg-chassis) 18%, var(--bg-chassis) 84%, var(--bg-elevated) 100%);
+        box-shadow:
+          0 24px 52px rgba(15, 23, 42, 0.16),
+          0 4px 10px rgba(15, 23, 42, 0.1),
+          inset 0 1px 0 rgba(255, 255, 255, 0.55),
+          inset 0 -3px 0 var(--border-strong);
+        gap: 12px;
+      }
+      [data-theme="dark"] .calculator,
+      [data-theme="amoled"] .calculator,
+      [data-theme="solarized"] .calculator,
+      [data-theme="emerald"] .calculator,
+      [data-theme="midnight"] .calculator {
+        box-shadow:
+          0 26px 60px rgba(0, 0, 0, 0.55),
+          0 4px 12px rgba(0, 0, 0, 0.35),
+          inset 0 1px 0 rgba(255, 255, 255, 0.08),
+          inset 0 -3px 0 rgba(0, 0, 0, 0.45);
+      }
+
+      .calc-hw-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 0 4px 2px;
+        user-select: none;
+      }
+      .calc-hw-brand {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+        min-width: 0;
+      }
+      .calc-hw-name {
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        color: var(--text-primary);
+        line-height: 1.1;
+      }
+      .calc-hw-model {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        color: var(--text-muted);
+        text-transform: uppercase;
+      }
+      .calc-solar-strip {
+        display: inline-flex;
+        align-items: stretch;
+        width: 112px;
+        height: 26px;
+        padding: 2px;
+        border-radius: 5px;
+        background: #1f242c;
+        border: 1.5px solid var(--border-strong);
+        box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.3);
+        gap: 1.5px;
+        flex-shrink: 0;
+      }
+      .calc-solar-cell {
+        flex: 1;
+        border-radius: 1.5px;
+        background: linear-gradient(155deg, #3b2d26 0%, #2b211c 48%, #1d1613 100%);
+        border: 0.5px solid rgba(255, 255, 255, 0.06);
+      }
+
+      .calc-lcd-bezel {
+        border-radius: 15px;
+        padding: 9px;
+        background: linear-gradient(180deg, var(--segmented-bg) 0%, var(--bg-elevated) 100%);
+        border: 1.5px solid var(--border-strong);
+        box-shadow:
+          inset 0 2px 6px rgba(15, 23, 42, 0.18),
+          inset 0 -1px 0 rgba(255, 255, 255, 0.4),
+          0 1px 0 rgba(255, 255, 255, 0.45);
+      }
+      [data-theme="dark"] .calc-lcd-bezel,
+      [data-theme="amoled"] .calc-lcd-bezel,
+      [data-theme="solarized"] .calc-lcd-bezel,
+      [data-theme="emerald"] .calc-lcd-bezel,
+      [data-theme="midnight"] .calc-lcd-bezel {
+        background: #0a0d12;
+        box-shadow:
+          inset 0 3px 8px rgba(0, 0, 0, 0.72),
+          0 1px 0 rgba(255, 255, 255, 0.07);
+      }
+
+      .display {
+        border-radius: 10px;
+        border: 1px solid var(--border-display);
+        background-color: #e7efe0;
+        box-shadow: inset 0 2px 5px rgba(15, 23, 42, 0.1);
+      }
+      [data-theme="dark"] .display { background-color: #101916; }
+      [data-theme="amoled"] .display { background-color: #070e0c; }
+      [data-theme="solarized"] .display { background-color: #04252d; }
+      [data-theme="emerald"] .display { background-color: #0a1f18; }
+      [data-theme="midnight"] .display { background-color: #0d1229; }
+
+      .keypad-layout {
+        padding: 12px;
+        border-radius: 16px;
+        background-color: var(--bg-elevated);
+        border: 1px solid var(--border-subtle);
+        box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.06);
+      }
+      [data-theme="dark"] .keypad-layout,
+      [data-theme="amoled"] .keypad-layout,
+      [data-theme="solarized"] .keypad-layout,
+      [data-theme="emerald"] .keypad-layout,
+      [data-theme="midnight"] .keypad-layout {
+        box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35);
+      }
+
+      .key {
+        border-radius: 9px;
+        box-shadow:
+          0 2.5px 0 var(--border-strong),
+          0 4px 7px rgba(15, 23, 42, 0.09),
+          inset 0 1px 0 rgba(255, 255, 255, 0.5);
+      }
+      [data-theme="dark"] .key,
+      [data-theme="amoled"] .key,
+      [data-theme="solarized"] .key,
+      [data-theme="emerald"] .key,
+      [data-theme="midnight"] .key {
+        box-shadow:
+          0 2.5px 0 rgba(0, 0, 0, 0.6),
+          0 4px 8px rgba(0, 0, 0, 0.32),
+          inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      }
+      .key:active,
+      .key.is-pressed {
+        transform: translateY(2px) scale(0.98);
+        box-shadow:
+          0 0.5px 0 var(--border-strong),
+          inset 0 1.5px 3px rgba(15, 23, 42, 0.16);
+      }
+      .key-eq {
+        box-shadow:
+          0 2.5px 0 var(--accent-border),
+          0 5px 12px rgba(37, 99, 235, 0.32),
+          inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      }
+      .key-eq:active,
+      .key-eq.is-pressed {
+        box-shadow:
+          0 0.5px 0 var(--accent-border),
+          inset 0 2px 4px rgba(0, 0, 0, 0.22);
+      }
+
+      /* Log Base Change Popover */
+      .logbase-popover {
+        width: 248px;
+      }
+      .logbase-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 4px;
+        background-color: var(--segmented-bg);
+        padding: 3px;
+        border-radius: 8px;
+      }
+      .logbase-opt {
+        height: 28px;
+        border-radius: 6px;
+        border: 0;
+        background: transparent;
+        color: var(--text-secondary);
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .logbase-opt[aria-pressed="true"] {
+        background-color: var(--segmented-active-bg);
+        color: var(--segmented-active-text);
+        box-shadow: var(--segmented-active-shadow);
+      }
+      .logbase-custom-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .logbase-input {
+        flex: 1;
+        min-width: 0;
+        height: 30px;
+        padding: 0 8px;
+        border-radius: 7px;
+        border: 1px solid var(--border-strong);
+        background-color: var(--bg-elevated);
+        color: var(--text-primary);
+        font-family: var(--font-mono);
+        font-size: 12px;
+      }
+      .logbase-apply {
+        height: 30px;
+        padding: 0 10px;
+        border-radius: 7px;
+        border: 1px solid var(--accent-border);
+        background-color: var(--accent);
+        color: var(--accent-text);
+        font-size: 11.5px;
+        font-weight: 700;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+      .logbase-formula {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        line-height: 1.4;
+        color: var(--text-secondary);
+        background-color: var(--bg-elevated);
+        border: 1px solid var(--border-subtle);
+        border-radius: 7px;
+        padding: 6px 8px;
+      }
+      .logbase-insert-btn {
+        height: 30px;
+        border-radius: 7px;
+        border: 1px solid var(--border-strong);
+        background-color: var(--key-sci-bg);
+        color: var(--text-primary);
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .logbase-insert-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .logbase-err {
+        font-size: 10.5px;
+        color: var(--error-color);
+        display: none;
+      }
+      .logbase-err.show { display: block; }
+      #logBaseBtn {
+        font-family: var(--font-mono);
+        font-weight: 700;
+      }
+
+      @media (max-width: 640px) {
+        .calculator {
+          border-radius: 18px;
+          padding: 12px 10px 14px;
+        }
+        .calc-solar-strip {
+          width: 86px;
+          height: 22px;
+        }
+        .calc-lcd-bezel {
+          padding: 6px;
+          border-radius: 12px;
+        }
+        .keypad-layout {
+          padding: 8px;
+          border-radius: 12px;
+        }
+      }
+
+      /* v1.5.7 — Finance Split Bar & Responsive Sub-Tab Row */
+      .fin-tabs-wrap {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .fin-split-bar {
+        display: flex;
+        width: 100%;
+        height: 14px;
+        border-radius: 999px;
+        overflow: hidden;
+        background: var(--segmented-bg);
+        margin: 6px 0 4px;
+      }
+      .fin-split-p {
+        background: #0284c7;
+        height: 100%;
+        transition: width 220ms ease;
+      }
+      .fin-split-i {
+        background: #16a34a;
+        height: 100%;
+        transition: width 220ms ease;
+      }
+      .fin-split-legend {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+        font-size: 11px;
+        color: var(--text-secondary);
+        font-family: var(--font-mono);
+      }
+      .fin-legend-dot {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        margin-right: 4px;
+        vertical-align: middle;
+      }
+      .fin-note {
+        font-size: 11px;
+        color: var(--text-muted);
+        line-height: 1.4;
+        margin-top: 4px;
+      }
+      .fin-canvas-sm {
+        width: 100%;
+        height: 185px;
+        display: block;
+        border-radius: 8px;
+        border: 1px solid var(--border-subtle);
+      }
+
+      /* v1.5.9 — Scientific Mode All-In-One No-Scroll Viewport Fit */
+      .app-shell.is-sci-fit {
+        height: 100vh;
+        height: 100dvh;
+        max-height: 100vh;
+        max-height: 100dvh;
+        min-height: 0;
+        overflow: hidden;
+      }
+      .app-shell.is-sci-fit .topbar {
+        height: 48px;
+        padding: 0 16px;
+        flex-shrink: 0;
+      }
+      .app-shell.is-sci-fit .mode-bar-wrap {
+        padding: 4px 12px;
+        flex-shrink: 0;
+      }
+      .app-shell.is-sci-fit .mode-list-trigger {
+        height: 32px;
+        font-size: 13px;
+      }
+      .app-shell.is-sci-fit .workspace {
+        flex: 1 1 auto;
+        min-height: 0;
+        padding: 8px 12px 10px;
+        align-items: stretch;
+        overflow: visible;
+      }
+      .app-shell.is-sci-fit .calculator {
+        height: 100%;
+        min-height: 0;
+        max-width: 860px;
+        padding: 10px 14px 10px;
+        border-radius: 18px;
+        gap: 6px;
+        overflow: visible;
+      }
+      .app-shell.is-sci-fit .calc-hw-header {
+        padding: 0 2px;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+      .app-shell.is-sci-fit .calc-hw-brand {
+        flex-direction: row;
+        align-items: baseline;
+        gap: 8px;
+      }
+      .app-shell.is-sci-fit .calc-hw-name { font-size: 11.5px; }
+      .app-shell.is-sci-fit .calc-hw-model { font-size: 9px; }
+      .app-shell.is-sci-fit .calc-solar-strip {
+        width: 82px;
+        height: 18px;
+        padding: 1.5px;
+      }
+      .app-shell.is-sci-fit .calc-lcd-bezel {
+        padding: 5px;
+        border-radius: 12px;
+        flex-shrink: 0;
+      }
+      .app-shell.is-sci-fit .display {
+        min-height: 0;
+        padding: 6px 10px 6px;
+        gap: 3px;
+        border-radius: 8px;
+      }
+      .app-shell.is-sci-fit .display-meta {
+        min-height: 24px;
+        gap: 6px;
+      }
+      .app-shell.is-sci-fit .angle-btn,
+      .app-shell.is-sci-fit .display-ctrl-btn,
+      .app-shell.is-sci-fit .disp-icon-btn,
+      .app-shell.is-sci-fit .memory-indicator {
+        height: 24px;
+        font-size: 10.5px;
+      }
+      .app-shell.is-sci-fit .display-expression {
+        min-height: 14px;
+        font-size: 11.5px;
+        line-height: 1.2;
+      }
+      .app-shell.is-sci-fit .display-value {
+        font-size: 28px;
+        line-height: 1.08;
+        min-height: 30px;
+      }
+      .app-shell.is-sci-fit .display-value.size-md { font-size: 22px; }
+      .app-shell.is-sci-fit .display-value.size-sm { font-size: 18px; }
+      .app-shell.is-sci-fit .display-value.size-xs { font-size: 15px; }
+      .app-shell.is-sci-fit .display-preview {
+        min-height: 14px;
+        font-size: 11px;
+        line-height: 1.2;
+      }
+      .app-shell.is-sci-fit .textbook-preview {
+        min-height: 0;
+        padding: 1px 5px;
+        font-size: 11.5px;
+        line-height: 1.2;
+      }
+      .app-shell.is-sci-fit .textbook-preview:empty {
+        display: none;
+      }
+      .app-shell.is-sci-fit .quick-type-row {
+        margin-top: 3px;
+        padding-top: 4px;
+        gap: 4px;
+      }
+      .app-shell.is-sci-fit .quick-type-input {
+        height: 28px;
+        font-size: 12px;
+        padding: 0 8px;
+      }
+      .app-shell.is-sci-fit .quick-type-go {
+        height: 28px;
+        min-width: 34px;
+        font-size: 14px;
+      }
+      /* Quick bar wraps cleanly so all 13 chips are visible with zero horizontal scroll */
+      .app-shell.is-sci-fit .sci-quick-bar {
+        flex-wrap: wrap;
+        overflow-x: visible;
+        justify-content: flex-start;
+        gap: 4px;
+        padding: 1px 0;
+        flex-shrink: 0;
+      }
+      .app-shell.is-sci-fit .sci-qchip {
+        height: 24px;
+        padding: 0 8px;
+        font-size: 11px;
+        border-radius: 6px;
+        flex: 1 0 auto;
+        text-align: center;
+      }
+      .app-shell.is-sci-fit .memory-bar {
+        padding-bottom: 4px;
+        gap: 4px;
+        flex-shrink: 0;
+      }
+      .app-shell.is-sci-fit .mem-btn {
+        height: 29px;
+        min-height: 0;
+        font-size: 11px;
+        border-radius: 7px;
+      }
+      .app-shell.is-sci-fit .keypad-page-bar {
+        padding: 0;
+        flex-shrink: 0;
+      }
+      .app-shell.is-sci-fit .keypad-page-tabs {
+        padding: 2px;
+      }
+      .app-shell.is-sci-fit .keypad-page-tab,
+      .app-shell.is-sci-fit .haptic-pill {
+        height: 24px;
+        font-size: 11px;
+        padding: 0 9px;
+      }
+      .app-shell.is-sci-fit .keypad-layout {
+        flex: 1 1 auto;
+        min-height: 0;
+        padding: 7px;
+        gap: 8px;
+        border-radius: 12px;
+        align-items: stretch;
+      }
+      .app-shell.is-sci-fit .pad-sci,
+      .app-shell.is-sci-fit .pad-std {
+        min-height: 0;
+        gap: 5px;
+        grid-template-rows: repeat(5, minmax(0, 1fr));
+      }
+      .app-shell.is-sci-fit .keypad-extra-page {
+        min-height: 0;
+        gap: 5px;
+        grid-template-rows: repeat(5, minmax(0, 1fr));
+      }
+      .app-shell.is-sci-fit .keypad-layout.is-page-trig,
+      .app-shell.is-sci-fit .keypad-layout.is-page-calc {
+        display: flex;
+        flex-direction: column;
+      }
+      .app-shell.is-sci-fit .keypad-layout.is-page-trig #keypadPageTrig,
+      .app-shell.is-sci-fit .keypad-layout.is-page-calc #keypadPageCalc {
+        display: grid;
+        flex: 1 1 0;
+        min-height: 0;
+      }
+      .app-shell.is-sci-fit .key {
+        height: 100%;
+        min-height: 0;
+        max-height: 58px;
+        font-size: 15px;
+        border-radius: 8px;
+      }
+      .app-shell.is-sci-fit .key-sci {
+        height: 100%;
+        min-height: 0;
+        font-size: 12.5px;
+      }
+      .app-shell.is-sci-fit .keypad-extra-page .key {
+        height: 100%;
+        min-height: 0;
+        max-height: 62px;
+      }
+      .app-shell.is-sci-fit .key-sub {
+        font-size: 7.5px;
+        top: 2px;
+        right: 3px;
+      }
+      .app-shell.is-sci-fit .shortcuts-hint {
+        display: none;
+      }
+      .app-shell.is-sci-fit .history-panel {
+        height: 100%;
+        max-height: 100%;
+        min-height: 0;
+      }
+      @media (max-width: 720px) {
+        .app-shell.is-sci-fit .topbar {
+          height: 42px;
+          padding: 0 8px;
+        }
+        .app-shell.is-sci-fit .brand {
+          font-size: 13.5px;
+          min-width: 0;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          flex-shrink: 1;
+        }
+        .app-shell.is-sci-fit .mode-bar-wrap {
+          padding: 3px 6px;
+          gap: 6px;
+        }
+        .app-shell.is-sci-fit .mode-list-trigger {
+          height: 30px;
+          padding: 0 9px;
+          font-size: 12.5px;
+        }
+        .app-shell.is-sci-fit .workspace {
+          padding: 4px 5px 5px;
+        }
+        .app-shell.is-sci-fit .calculator {
+          padding: 7px 7px 8px;
+          border-radius: 14px;
+          gap: 4px;
+        }
+        .app-shell.is-sci-fit .calc-hw-model { display: none; }
+        .app-shell.is-sci-fit .calc-solar-strip {
+          width: 66px;
+          height: 15px;
+        }
+        .app-shell.is-sci-fit .calc-lcd-bezel {
+          padding: 4px;
+          border-radius: 10px;
+        }
+        .app-shell.is-sci-fit .display {
+          padding: 4px 7px 5px;
+          gap: 2px;
+        }
+        .app-shell.is-sci-fit .meta-left,
+        .app-shell.is-sci-fit .meta-right {
+          gap: 3px;
+        }
+        .app-shell.is-sci-fit .angle-btn,
+        .app-shell.is-sci-fit .display-ctrl-btn,
+        .app-shell.is-sci-fit .disp-icon-btn,
+        .app-shell.is-sci-fit .memory-indicator {
+          height: 22px;
+          padding: 0 5px;
+          font-size: 10px;
+        }
+        .app-shell.is-sci-fit .display-value {
+          font-size: 24px;
+          min-height: 26px;
+        }
+        .app-shell.is-sci-fit .display-value.size-md { font-size: 20px; }
+        .app-shell.is-sci-fit .display-value.size-sm { font-size: 16.5px; }
+        .app-shell.is-sci-fit .display-value.size-xs { font-size: 14px; }
+        .app-shell.is-sci-fit .quick-type-input {
+          height: 25px;
+          font-size: 11.5px;
+        }
+        .app-shell.is-sci-fit .quick-type-go {
+          height: 25px;
+          min-width: 30px;
+          font-size: 13px;
+        }
+        .app-shell.is-sci-fit .sci-quick-bar {
+          gap: 3px;
+        }
+        .app-shell.is-sci-fit .sci-qchip {
+          height: 22px;
+          padding: 0 5px;
+          font-size: 10.5px;
+          border-radius: 5px;
+        }
+        .app-shell.is-sci-fit .mem-btn {
+          height: 26px;
+          font-size: 10.5px;
+        }
+        .app-shell.is-sci-fit .keypad-page-tab,
+        .app-shell.is-sci-fit .haptic-pill {
+          height: 22px;
+          font-size: 10.5px;
+          padding: 0 7px;
+        }
+        .app-shell.is-sci-fit .keypad-layout {
+          display: flex;
+          flex-direction: column;
+          padding: 5px;
+          gap: 4px;
+        }
+        .app-shell.is-sci-fit .keypad-divider {
+          width: 100%;
+          height: 1px;
+          margin: 0;
+          flex-shrink: 0;
+        }
+        .app-shell.is-sci-fit .pad-sci,
+        .app-shell.is-sci-fit .pad-std {
+          flex: 5 1 0;
+          min-height: 0;
+          gap: 4px;
+        }
+        .app-shell.is-sci-fit .key {
+          font-size: 14.5px;
+          max-height: none;
+          box-shadow: 0 1.5px 0 var(--border-strong), 0 2px 4px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+        }
+        .app-shell.is-sci-fit .key-sci {
+          font-size: 11.5px;
+        }
+        .app-shell.is-sci-fit .keypad-extra-page .key {
+          max-height: none;
+          font-size: 13px;
+        }
+        .app-shell.is-sci-fit .key-sub {
+          font-size: 7px;
+          top: 1px;
+          right: 2px;
+        }
+      }
+      @media (max-height: 540px) {
+        .app-shell.is-sci-fit {
+          height: auto;
+          max-height: none;
+          min-height: 100vh;
+          overflow-y: auto;
+        }
+      }
     </style>
   </head>
   <body>
-    <div class="app-shell">
+    <div class="app-shell is-sci-fit">
       <header class="topbar">
         <div class="brand">Scientific Calculator all in one-KH</div>
         <div class="topbar-actions">
@@ -4340,12 +5128,6 @@
             </svg>
             <span class="icon-btn-text-hide">Ctrl+K</span>
           </button>
-
-          <div class="accent-swatches" role="group" aria-label="Accent color theme">
-            <button type="button" class="swatch-btn swatch-cobalt" data-accent-pick="cobalt" aria-pressed="true" aria-label="Cobalt accent" title="Cobalt accent"></button>
-            <button type="button" class="swatch-btn swatch-emerald" data-accent-pick="emerald" aria-pressed="false" aria-label="Emerald accent" title="Emerald accent"></button>
-            <button type="button" class="swatch-btn swatch-amber" data-accent-pick="amber" aria-pressed="false" aria-label="Amber accent" title="Amber accent"></button>
-          </div>
 
           <button
             type="button"
@@ -4366,84 +5148,6 @@
               <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
             </svg>
           </button>
-          <button
-            type="button"
-            class="icon-btn"
-            id="constantsBtn"
-            aria-expanded="false"
-            aria-controls="constantsSheet"
-            aria-label="Open constants and variables"
-            title="Physics & math constants and saved variables"
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M9 4h6" />
-              <path d="M10 4v5l-4.5 8.5A2 2 0 0 0 7.25 20h9.5a2 2 0 0 0 1.75-2.5L14 9V4" />
-              <path d="M8.5 14h7" />
-            </svg>
-            <span class="icon-btn-text-hide">Constants</span>
-          </button>
-
-          <button
-            type="button"
-            class="icon-btn"
-            id="formulaTplBtn"
-            aria-label="Open visual formula builder"
-            title="Visual formula templates"
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="3" y="3" width="7" height="7" rx="1.5" />
-              <rect x="14" y="3" width="7" height="7" rx="1.5" />
-              <rect x="3" y="14" width="7" height="7" rx="1.5" />
-              <path d="M14 17.5h7M17.5 14v7" />
-            </svg>
-            <span class="icon-btn-text-hide">Templates</span>
-          </button>
-
-          <button
-            type="button"
-            class="icon-btn"
-            id="quizOpenBtn"
-            aria-label="Open Trig and Calculus Practice Quiz"
-            title="Practice Quiz (Trig & Calculus)"
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="9" />
-              <path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3" />
-              <line x1="12" y1="17" x2="12.01" y2="17" />
-            </svg>
-            <span class="icon-btn-text-hide">Quiz</span>
-          </button>
-
-          <button
-            type="button"
-            class="icon-btn"
-            id="splitToggleBtn"
-            aria-pressed="false"
-            aria-label="Toggle split-screen dual tool view"
-            title="Split-screen dual pane"
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="3" y="4" width="18" height="16" rx="2" />
-              <line x1="12" y1="4" x2="12" y2="20" />
-            </svg>
-            <span class="icon-btn-text-hide">Split</span>
-          </button>
-
-          <button
-            type="button"
-            class="icon-btn"
-            id="exportReportBtn"
-            aria-label="Export styled calculation report"
-            title="Export styled PNG / PDF report"
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-              <polyline points="14 2 14 8 20 8" />
-              <line x1="8" y1="13" x2="16" y2="13" />
-              <line x1="8" y1="17" x2="13" y2="17" />
-            </svg>
-            <span class="icon-btn-text-hide">Report</span>
-          </button>
 
           <button
             type="button"
@@ -4460,12 +5164,12 @@
           </button>
 
           <a
-            href="/SciCal-KH.apk?v=1.5.2"
+            href="/SciCal-KH.apk?v=1.5.12"
             download="SciCal-KH.apk"
             class="icon-btn"
             id="downloadApkLink"
-            aria-label="Download SciCal-KH Android APK v1.5.2"
-            title="Download SciCal-KH signed Android APK (v1.5.2, offline)"
+            aria-label="Download SciCal-KH Android APK v1.5.12"
+            title="Download SciCal-KH signed Android APK (v1.5.12, offline)"
             style="text-decoration:none;"
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -4476,38 +5180,6 @@
             </svg>
             <span class="icon-btn-text-hide">APK</span>
           </a>
-
-          <button
-            type="button"
-            class="icon-btn"
-            id="downloadHtmlBtn"
-            aria-label="Download standalone offline HTML file"
-            title="Download single-file offline HTML"
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <polyline points="7 10 12 15 17 10" />
-              <line x1="12" y1="15" x2="12" y2="3" />
-            </svg>
-            <span class="icon-btn-text-hide">Save HTML</span>
-          </button>
-
-          <button
-            type="button"
-            class="icon-btn"
-            id="historyToggleBtn"
-            aria-expanded="false"
-            aria-controls="historyPanel"
-            aria-label="Toggle live calculation tape"
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-              <path d="M3 3v5h5" />
-              <path d="M12 7v5l3.5 2" />
-            </svg>
-            <span class="icon-btn-text-hide">History</span>
-            <span class="history-count" id="historyCount">0</span>
-          </button>
 
           <button
             type="button"
@@ -4566,6 +5238,140 @@
             <button type="button" class="mode-tab" role="tab" data-mode="bayes" data-extra="1" aria-selected="false"><span class="mode-tab-dot"></span>Bayes Tree</button>
           </nav>
         </div>
+        <button type="button" class="mode-list-trigger tools-list-trigger" id="toolsListToggleBtn" aria-expanded="false" aria-controls="toolsListPanel" aria-haspopup="menu">
+          <span class="mode-trigger-label">Tools</span>
+          <span class="mode-trigger-count">8</span>
+          <svg class="mode-trigger-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+        <div class="mode-list-panel tools-list-panel" id="toolsListPanel" role="dialog" aria-label="Calculator tools and actions">
+          <div class="mode-list-head">
+            <span style="flex:1;font-size:12.5px;font-weight:700;color:var(--text-secondary);">Tools &amp; Actions</span>
+            <button type="button" class="mode-list-close" id="toolsListCloseBtn" aria-label="Close tools list">×</button>
+          </div>
+          <div class="tools-list-body">
+            <button
+              type="button"
+              class="icon-btn"
+              id="constantsBtn"
+              aria-expanded="false"
+              aria-controls="constantsSheet"
+              aria-label="Open constants and variables"
+              title="Physics & math constants and saved variables"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 4h6" />
+                <path d="M10 4v5l-4.5 8.5A2 2 0 0 0 7.25 20h9.5a2 2 0 0 0 1.75-2.5L14 9V4" />
+                <path d="M8.5 14h7" />
+              </svg>
+              <span class="icon-btn-text-hide">Constants</span>
+            </button>
+
+            <div class="tools-list-item tools-color-row" role="group" aria-label="Accent color theme">
+              <span style="font-size:13px;font-weight:600;">Color Bar</span>
+              <div class="accent-swatches">
+                <button type="button" class="swatch-btn swatch-cobalt" data-accent-pick="cobalt" aria-pressed="true" aria-label="Cobalt accent" title="Cobalt accent"></button>
+                <button type="button" class="swatch-btn swatch-emerald" data-accent-pick="emerald" aria-pressed="false" aria-label="Emerald accent" title="Emerald accent"></button>
+                <button type="button" class="swatch-btn swatch-amber" data-accent-pick="amber" aria-pressed="false" aria-label="Amber accent" title="Amber accent"></button>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              class="icon-btn"
+              id="formulaTplBtn"
+              aria-label="Open visual formula builder"
+              title="Visual formula templates"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                <path d="M14 17.5h7M17.5 14v7" />
+              </svg>
+              <span class="icon-btn-text-hide">Templates</span>
+            </button>
+
+            <button
+              type="button"
+              class="icon-btn"
+              id="quizOpenBtn"
+              aria-label="Open Trig and Calculus Practice Quiz"
+              title="Practice Quiz (Trig & Calculus)"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3" />
+                <line x1="12" y1="17" x2="12.01" y2="17" />
+              </svg>
+              <span class="icon-btn-text-hide">Quiz</span>
+            </button>
+
+            <button
+              type="button"
+              class="icon-btn"
+              id="splitToggleBtn"
+              aria-pressed="false"
+              aria-label="Toggle split-screen dual tool view"
+              title="Split-screen dual pane"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="16" rx="2" />
+                <line x1="12" y1="4" x2="12" y2="20" />
+              </svg>
+              <span class="icon-btn-text-hide">Split</span>
+            </button>
+
+            <button
+              type="button"
+              class="icon-btn"
+              id="exportReportBtn"
+              aria-label="Export styled calculation report"
+              title="Export styled PNG / PDF report"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="8" y1="13" x2="16" y2="13" />
+                <line x1="8" y1="17" x2="13" y2="17" />
+              </svg>
+              <span class="icon-btn-text-hide">Report</span>
+            </button>
+
+            <button
+              type="button"
+              class="icon-btn"
+              id="downloadHtmlBtn"
+              aria-label="Download standalone offline HTML file"
+              title="Download single-file offline HTML"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span class="icon-btn-text-hide">Save HTML</span>
+            </button>
+
+            <button
+              type="button"
+              class="icon-btn"
+              id="historyToggleBtn"
+              aria-expanded="false"
+              aria-controls="historyPanel"
+              aria-label="Toggle live calculation tape"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                <path d="M3 3v5h5" />
+                <path d="M12 7v5l3.5 2" />
+              </svg>
+              <span class="icon-btn-text-hide">History</span>
+              <span class="history-count" id="historyCount">0</span>
+            </button>
+          </div>
+        </div>
         <div style="display:flex;gap:6px;flex-shrink:0;">
           <button type="button" class="mode-more-btn mode-find-btn" id="modeSearchBtn" title="Search all 19 modes (Ctrl+K)" aria-label="Search all modes">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -4602,7 +5408,22 @@
 
       <main class="workspace" id="mainWorkspace">
         <section class="calculator" aria-label="Scientific calculator">
-          <!-- Dual-Line Display -->
+          <!-- Original Hardware Calculator Top Plate -->
+          <div class="calc-hw-header" aria-hidden="true">
+            <div class="calc-hw-brand">
+              <span class="calc-hw-name">SCIENTIFIC</span>
+              <span class="calc-hw-model">KH-991EX · NATURAL TEXTBOOK</span>
+            </div>
+            <div class="calc-solar-strip">
+              <span class="calc-solar-cell"></span>
+              <span class="calc-solar-cell"></span>
+              <span class="calc-solar-cell"></span>
+              <span class="calc-solar-cell"></span>
+            </div>
+          </div>
+
+          <!-- Recessed LCD Bezel + Dual-Line Display -->
+          <div class="calc-lcd-bezel">
           <div class="display" id="display">
             <div class="display-meta">
               <div class="meta-left">
@@ -4649,6 +5470,35 @@
                   aria-pressed="false"
                   title="Cycle decimal, improper fraction (a/b), and mixed number"
                 >a/b</button>
+
+                <div class="display-ctrl-wrap">
+                  <button
+                    type="button"
+                    class="display-ctrl-btn"
+                    id="logBaseBtn"
+                    aria-expanded="false"
+                    aria-controls="logBasePopover"
+                    title="Change logarithm base (logₐ(x))"
+                  >log₁₀</button>
+
+                  <div class="format-popover logbase-popover" id="logBasePopover" role="dialog" aria-label="Logarithm base settings">
+                    <div style="font-size:11px;font-weight:700;color:var(--text-secondary);">Logarithm Base (logₐ x)</div>
+                    <div class="logbase-grid" role="group" aria-label="Logarithm base presets">
+                      <button type="button" class="logbase-opt" data-logbase="10" aria-pressed="true">10</button>
+                      <button type="button" class="logbase-opt" data-logbase="e" aria-pressed="false">e</button>
+                      <button type="button" class="logbase-opt" data-logbase="2" aria-pressed="false">2</button>
+                      <button type="button" class="logbase-opt" data-logbase="3" aria-pressed="false">3</button>
+                      <button type="button" class="logbase-opt" data-logbase="5" aria-pressed="false">5</button>
+                    </div>
+                    <div class="logbase-custom-row">
+                      <input type="text" class="logbase-input" id="logBaseInput" placeholder="Custom base (e.g. 7, 0.5, π)" aria-label="Custom logarithm base" autocomplete="off" spellcheck="false" />
+                      <button type="button" class="logbase-apply" id="logBaseApplyBtn">Set</button>
+                    </div>
+                    <div class="logbase-err" id="logBaseErr">Base must be &gt; 0 and ≠ 1.</div>
+                    <div class="logbase-formula" id="logBaseFormula">log₁₀(x) = ln(x) / ln(10)</div>
+                    <button type="button" class="logbase-insert-btn" id="logBaseInsertBtn">Insert log₁₀(x)</button>
+                  </div>
+                </div>
 
                 <button
                   type="button"
@@ -4741,6 +5591,7 @@
               <button type="button" class="quick-type-go" id="sciQuickGoBtn" aria-label="Evaluate typed expression" title="Evaluate (=)">=</button>
             </div>
           </div>
+          </div>
 
           <!-- One-Tap Trig Power & Calculus Quick Bar -->
           <div class="sci-quick-bar" id="sciQuickBar" role="group" aria-label="Quick trig powers and calculus shortcuts">
@@ -4753,6 +5604,7 @@
             <button type="button" class="sci-qchip" data-qinsert="√(">√</button>
             <button type="button" class="sci-qchip" data-qinsert="π">π</button>
             <button type="button" class="sci-qchip" data-qinsert="e^(">eˣ</button>
+            <button type="button" class="sci-qchip" id="sciLogBaseChip" title="Change logarithm base (logₐ x)">logₐ</button>
             <button type="button" class="sci-qchip is-jump" data-qjump="integral" title="Open Integral Studio">∫ dx</button>
             <button type="button" class="sci-qchip is-jump" data-qjump="deriv" title="Open Symbolic Derivative">d/dx</button>
             <button type="button" class="sci-qchip is-jump" data-qjump="limits" title="Open Limits & L'Hôpital">lim</button>
@@ -4806,7 +5658,7 @@
               <!-- Row 4 -->
               <button type="button" class="key key-sci" data-action="expFn" data-value="e" aria-label="e to the power of x">e<sup>x</sup></button>
               <button type="button" class="key key-sci" data-action="expFn" data-value="10" aria-label="10 to the power of x">10<sup>x</sup></button>
-              <button type="button" class="key key-sci" data-action="fn" data-value="log(" data-key-hint="l" aria-label="Base 10 logarithm">log</button>
+              <button type="button" class="key key-sci has-sub" id="keyLogBtn" data-action="fn" data-value="log(" data-key-hint="l" aria-label="Logarithm (change base via log₁₀ button)"><span class="key-sub">logₐ</span><span class="key-main" id="keyLogMain">log</span></button>
               <button type="button" class="key key-sci" data-action="fn" data-value="ln(" data-key-hint="n" aria-label="Natural logarithm">ln</button>
               <button type="button" class="key key-sci" data-action="reciprocal" aria-label="Reciprocal">1/x</button>
 
@@ -5604,8 +6456,9 @@
         <section class="tool-panel" id="panel-stats" data-view="stats" aria-label="Statistics and Linear Regression">
           <div class="tool-head">
             <h2 class="tool-title">Statistics &amp; Probability</h2>
-            <div class="tool-row">
+            <div class="tool-row" style="flex-wrap:wrap;">
               <button type="button" class="tool-btn" id="statsTabDesc" aria-pressed="true">Descriptive</button>
+              <button type="button" class="tool-btn" id="statsTabFreq" aria-pressed="false">Freq Dist</button>
               <button type="button" class="tool-btn" id="statsTabDist" aria-pressed="false">Distributions</button>
               <button type="button" class="tool-btn" id="statsTabReg" aria-pressed="false">Curve Fit</button>
             </div>
@@ -5679,6 +6532,39 @@
             <div class="tool-card">
               <div class="tool-label">Scatter &amp; Fitted Curve</div>
               <canvas class="dist-canvas" id="regCanvas"></canvas>
+            </div>
+          </div>
+
+          <div id="statsPaneFreq" style="display:none;flex-direction:column;gap:12px;">
+            <div class="tool-row" style="flex-wrap:wrap;">
+              <button type="button" class="tool-btn" id="freqSampleGroupedBtn">Grouped Sample</button>
+              <button type="button" class="tool-btn" id="freqSampleDiscreteBtn">Discrete Sample</button>
+              <button type="button" class="tool-btn primary" id="freqCalcBtn">Calculate</button>
+            </div>
+            <div class="tool-grid-2">
+              <div class="tool-card">
+                <label class="tool-label" for="freqInput">Enter one row per line: <strong>class-interval, freq</strong> (e.g. <code>0-10, 5</code>) or <strong>value, freq</strong> (e.g. <code>20, 7</code>)</label>
+                <textarea class="tool-textarea" id="freqInput" style="height:150px;font-family:var(--font-mono);">0-10, 5
+10-20, 12
+20-30, 18
+30-40, 10
+40-50, 5</textarea>
+                <div class="tool-result" id="freqSummaryOut">Ready — enter a discrete or grouped frequency distribution.</div>
+              </div>
+              <div class="tool-card">
+                <div class="tool-label">Frequency Histogram (Mean = cyan, Median = pink, Mode = gold bar)</div>
+                <canvas class="dist-canvas" id="freqCanvas"></canvas>
+              </div>
+            </div>
+            <div class="kpi-grid" id="freqKpis"></div>
+            <div class="tool-card" style="overflow-x:auto;">
+              <div class="tool-label">Frequency Distribution Working Table</div>
+              <table class="gtab" id="freqTable">
+                <thead>
+                  <tr><th>Class / x</th><th>Mid (x)</th><th>f</th><th>CF</th><th>f·x</th><th>f·(x−x̄)²</th></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
             </div>
           </div>
         </section>
@@ -5758,10 +6644,16 @@
         <section class="tool-panel" id="panel-finance" data-view="finance" aria-label="Finance and TVM Calculator">
           <div class="tool-head">
             <h2 class="tool-title">Finance &amp; TVM</h2>
-            <div class="tool-row">
+            <div class="tool-row fin-tabs-wrap">
               <button type="button" class="tool-btn" id="finTabLoan" aria-pressed="true">Loan / Mortgage</button>
               <button type="button" class="tool-btn" id="finTabComp" aria-pressed="false">Compound Interest</button>
               <button type="button" class="tool-btn" id="finTabTvm" aria-pressed="false">TVM &amp; Cash Flow</button>
+              <button type="button" class="tool-btn" id="finTabMf" aria-pressed="false">MF (SIP / Lumpsum)</button>
+              <button type="button" class="tool-btn" id="finTabNsc" aria-pressed="false">NSC</button>
+              <button type="button" class="tool-btn" id="finTabFd" aria-pressed="false">FD</button>
+              <button type="button" class="tool-btn" id="finTabRd" aria-pressed="false">RD</button>
+              <button type="button" class="tool-btn" id="finTabNps" aria-pressed="false">NPS</button>
+              <button type="button" class="tool-btn" id="finTabKvp" aria-pressed="false">KVP</button>
             </div>
           </div>
           <div id="finPaneLoan" class="tool-grid-2">
@@ -5826,6 +6718,155 @@
                 <button type="button" class="tool-btn primary" id="cfCalcBtn">Compute</button>
               </div>
               <div class="tool-result" id="cfResult">—</div>
+            </div>
+          </div>
+
+          <!-- MF (Mutual Fund: SIP & Lumpsum) -->
+          <div id="finPaneMf" class="tool-grid-2" style="display:none;">
+            <div class="tool-card">
+              <div class="tool-row" role="group" aria-label="Mutual fund mode">
+                <button type="button" class="tool-btn primary" id="mfModeSip" aria-pressed="true">SIP (Monthly)</button>
+                <button type="button" class="tool-btn" id="mfModeLump" aria-pressed="false">Lumpsum</button>
+              </div>
+              <div class="tool-grid-2" style="gap:8px;">
+                <div><label class="tool-label" id="mfAmtLabel" for="mfAmt">Monthly SIP (₹)</label><input type="number" step="any" min="0" class="tool-input" id="mfAmt" value="5000" style="width:100%;margin-top:4px;" /></div>
+                <div><label class="tool-label" for="mfRate">Expected Return (%/yr)</label><input type="number" step="any" min="0" class="tool-input" id="mfRate" value="12" style="width:100%;margin-top:4px;" /></div>
+                <div><label class="tool-label" for="mfYears">Tenure (Years)</label><input type="number" step="1" min="1" max="50" class="tool-input" id="mfYears" value="10" style="width:100%;margin-top:4px;" /></div>
+                <div id="mfStepWrap"><label class="tool-label" for="mfStepUp">Annual Step-Up (%)</label><input type="number" step="any" min="0" max="50" class="tool-input" id="mfStepUp" value="0" style="width:100%;margin-top:4px;" /></div>
+              </div>
+              <button type="button" class="tool-btn primary" id="calcMfBtn">Calculate MF</button>
+              <div class="kpi-grid" id="mfKpis"></div>
+              <div class="fin-split-bar"><div class="fin-split-p" id="mfBarP" style="width:50%;"></div><div class="fin-split-i" id="mfBarI" style="width:50%;"></div></div>
+              <div class="fin-split-legend"><span><i class="fin-legend-dot" style="background:#0284c7;"></i>Invested</span><span><i class="fin-legend-dot" style="background:#16a34a;"></i>Est. Returns</span></div>
+            </div>
+            <div class="tool-card">
+              <div class="tool-label">Mutual Fund Growth Chart</div>
+              <canvas class="fin-canvas-sm" id="mfCanvas"></canvas>
+              <div class="tbl-scroll" style="margin-top:8px;max-height:200px;"><table class="data-tbl" id="mfTable"></table></div>
+            </div>
+          </div>
+
+          <!-- NSC (National Savings Certificate — 5 Years, Annual Compounding) -->
+          <div id="finPaneNsc" class="tool-grid-2" style="display:none;">
+            <div class="tool-card">
+              <div class="tool-label">NSC (National Savings Certificate · VIII Issue)</div>
+              <div class="tool-grid-2" style="gap:8px;">
+                <div><label class="tool-label" for="nscP">Investment (₹)</label><input type="number" step="any" min="1000" class="tool-input" id="nscP" value="100000" style="width:100%;margin-top:4px;" /></div>
+                <div><label class="tool-label" for="nscR">Interest Rate (%/yr)</label><input type="number" step="0.1" min="0" class="tool-input" id="nscR" value="7.7" style="width:100%;margin-top:4px;" /></div>
+              </div>
+              <div class="fin-note">Fixed 5-year lock-in with annual compounding. Years 1–4 accrued interest is reinvested and eligible for tax deduction (Sec 80C) in the year it accrues.</div>
+              <button type="button" class="tool-btn primary" id="calcNscBtn">Calculate NSC</button>
+              <div class="kpi-grid" id="nscKpis"></div>
+              <div class="fin-split-bar"><div class="fin-split-p" id="nscBarP" style="width:70%;"></div><div class="fin-split-i" id="nscBarI" style="width:30%;"></div></div>
+              <div class="fin-split-legend"><span><i class="fin-legend-dot" style="background:#0284c7;"></i>Principal</span><span><i class="fin-legend-dot" style="background:#16a34a;"></i>Interest</span></div>
+            </div>
+            <div class="tool-card">
+              <div class="tool-label">Year-by-Year Accrual (5 Years)</div>
+              <div class="tbl-scroll"><table class="data-tbl" id="nscTable"></table></div>
+            </div>
+          </div>
+
+          <!-- FD (Fixed Deposit) -->
+          <div id="finPaneFd" class="tool-grid-2" style="display:none;">
+            <div class="tool-card">
+              <div class="tool-label">FD (Fixed Deposit)</div>
+              <div class="tool-grid-2" style="gap:8px;">
+                <div><label class="tool-label" for="fdP">Principal (₹)</label><input type="number" step="any" min="0" class="tool-input" id="fdP" value="100000" style="width:100%;margin-top:4px;" /></div>
+                <div><label class="tool-label" for="fdR">Interest Rate (%/yr)</label><input type="number" step="0.05" min="0" class="tool-input" id="fdR" value="7.1" style="width:100%;margin-top:4px;" /></div>
+                <div><label class="tool-label" for="fdT">Tenure</label><input type="number" step="any" min="1" class="tool-input" id="fdT" value="5" style="width:100%;margin-top:4px;" /></div>
+                <div>
+                  <label class="tool-label" for="fdUnit">Unit</label>
+                  <select class="tool-select" id="fdUnit" style="width:100%;margin-top:4px;">
+                    <option value="years" selected>Years</option>
+                    <option value="months">Months</option>
+                    <option value="days">Days</option>
+                  </select>
+                </div>
+              </div>
+              <label class="tool-label" for="fdComp">Compounding Frequency</label>
+              <select class="tool-select" id="fdComp">
+                <option value="4" selected>Quarterly (Standard Bank FD)</option>
+                <option value="12">Monthly</option>
+                <option value="2">Half-Yearly</option>
+                <option value="1">Yearly</option>
+                <option value="0">Simple Interest</option>
+              </select>
+              <button type="button" class="tool-btn primary" id="calcFdBtn">Calculate FD</button>
+            </div>
+            <div class="tool-card">
+              <div class="kpi-grid" id="fdKpis"></div>
+              <div class="fin-split-bar"><div class="fin-split-p" id="fdBarP" style="width:70%;"></div><div class="fin-split-i" id="fdBarI" style="width:30%;"></div></div>
+              <div class="fin-split-legend"><span><i class="fin-legend-dot" style="background:#0284c7;"></i>Principal</span><span><i class="fin-legend-dot" style="background:#16a34a;"></i>Interest</span></div>
+              <div class="tbl-scroll" style="margin-top:8px;max-height:200px;"><table class="data-tbl" id="fdTable"></table></div>
+            </div>
+          </div>
+
+          <!-- RD (Recurring Deposit — Quarterly Compounding) -->
+          <div id="finPaneRd" class="tool-grid-2" style="display:none;">
+            <div class="tool-card">
+              <div class="tool-label">RD (Recurring Deposit · Quarterly Compounding)</div>
+              <div class="tool-grid-2" style="gap:8px;">
+                <div><label class="tool-label" for="rdP">Monthly Deposit (₹)</label><input type="number" step="any" min="0" class="tool-input" id="rdP" value="5000" style="width:100%;margin-top:4px;" /></div>
+                <div><label class="tool-label" for="rdR">Interest Rate (%/yr)</label><input type="number" step="0.05" min="0" class="tool-input" id="rdR" value="6.7" style="width:100%;margin-top:4px;" /></div>
+                <div><label class="tool-label" for="rdT">Tenure</label><input type="number" step="1" min="1" class="tool-input" id="rdT" value="60" style="width:100%;margin-top:4px;" /></div>
+                <div>
+                  <label class="tool-label" for="rdUnit">Unit</label>
+                  <select class="tool-select" id="rdUnit" style="width:100%;margin-top:4px;">
+                    <option value="months" selected>Months</option>
+                    <option value="years">Years</option>
+                  </select>
+                </div>
+              </div>
+              <div class="fin-note">Uses exact Indian Bank / Post Office RD quarterly compounding: each monthly installment earns interest for its remaining months.</div>
+              <button type="button" class="tool-btn primary" id="calcRdBtn">Calculate RD</button>
+            </div>
+            <div class="tool-card">
+              <div class="kpi-grid" id="rdKpis"></div>
+              <div class="fin-split-bar"><div class="fin-split-p" id="rdBarP" style="width:80%;"></div><div class="fin-split-i" id="rdBarI" style="width:20%;"></div></div>
+              <div class="fin-split-legend"><span><i class="fin-legend-dot" style="background:#0284c7;"></i>Deposited</span><span><i class="fin-legend-dot" style="background:#16a34a;"></i>Interest</span></div>
+              <div class="tbl-scroll" style="margin-top:8px;max-height:200px;"><table class="data-tbl" id="rdTable"></table></div>
+            </div>
+          </div>
+
+          <!-- NPS (National Pension System) -->
+          <div id="finPaneNps" class="tool-grid-2" style="display:none;">
+            <div class="tool-card">
+              <div class="tool-label">NPS (National Pension System)</div>
+              <div class="tool-grid-2" style="gap:8px;">
+                <div><label class="tool-label" for="npsP">Monthly Contrib (₹)</label><input type="number" step="any" min="500" class="tool-input" id="npsP" value="5000" style="width:100%;margin-top:4px;" /></div>
+                <div><label class="tool-label" for="npsR">Expected Return (%/yr)</label><input type="number" step="0.1" min="0" class="tool-input" id="npsR" value="10" style="width:100%;margin-top:4px;" /></div>
+                <div><label class="tool-label" for="npsAge">Current Age</label><input type="number" step="1" min="18" max="69" class="tool-input" id="npsAge" value="28" style="width:100%;margin-top:4px;" /></div>
+                <div><label class="tool-label" for="npsRetAge">Retirement Age</label><input type="number" step="1" min="19" max="75" class="tool-input" id="npsRetAge" value="60" style="width:100%;margin-top:4px;" /></div>
+                <div><label class="tool-label" for="npsAnnPct">Annuity Share (% min 40)</label><input type="number" step="1" min="40" max="100" class="tool-input" id="npsAnnPct" value="40" style="width:100%;margin-top:4px;" /></div>
+                <div><label class="tool-label" for="npsAnnRate">Annuity Rate (%/yr)</label><input type="number" step="0.1" min="0" class="tool-input" id="npsAnnRate" value="6" style="width:100%;margin-top:4px;" /></div>
+              </div>
+              <button type="button" class="tool-btn primary" id="calcNpsBtn">Calculate NPS</button>
+            </div>
+            <div class="tool-card">
+              <div class="kpi-grid" id="npsKpis"></div>
+              <div class="fin-split-bar"><div class="fin-split-p" id="npsBarP" style="width:30%;"></div><div class="fin-split-i" id="npsBarI" style="width:70%;"></div></div>
+              <div class="fin-split-legend"><span><i class="fin-legend-dot" style="background:#0284c7;"></i>Invested</span><span><i class="fin-legend-dot" style="background:#16a34a;"></i>Wealth Gained</span></div>
+              <div class="fin-note" id="npsSummaryNote">At retirement, withdraw up to 60% as lump sum and allocate at least 40% to an annuity plan for regular monthly pension.</div>
+            </div>
+          </div>
+
+          <!-- KVP (Kisan Vikas Patra — Money Doubling Scheme) -->
+          <div id="finPaneKvp" class="tool-grid-2" style="display:none;">
+            <div class="tool-card">
+              <div class="tool-label">KVP (Kisan Vikas Patra)</div>
+              <div class="tool-grid-2" style="gap:8px;">
+                <div><label class="tool-label" for="kvpP">Investment (₹)</label><input type="number" step="any" min="1000" class="tool-input" id="kvpP" value="100000" style="width:100%;margin-top:4px;" /></div>
+                <div><label class="tool-label" for="kvpR">Interest Rate (%/yr)</label><input type="number" step="0.1" min="0.5" class="tool-input" id="kvpR" value="7.5" style="width:100%;margin-top:4px;" /></div>
+              </div>
+              <label class="tool-label" for="kvpStartDate">Start Date</label>
+              <input type="date" class="tool-input" id="kvpStartDate" />
+              <div class="fin-note">KVP doubles your investment via annual compounding. At 7.5% p.a., money doubles in <strong>115 months</strong> (9 years 7 months).</div>
+              <button type="button" class="tool-btn primary" id="calcKvpBtn">Calculate KVP</button>
+              <div class="kpi-grid" id="kvpKpis"></div>
+            </div>
+            <div class="tool-card">
+              <div class="tool-label">Growth Schedule Until Doubling (2×)</div>
+              <div class="tbl-scroll"><table class="data-tbl" id="kvpTable"></table></div>
             </div>
           </div>
         </section>
@@ -5928,7 +6969,7 @@
             <div class="tool-card">
               <div class="tool-label">Tip &amp; Bill Split</div>
               <div class="tool-grid-3" style="gap:6px;">
-                <div><label class="tool-label" for="tipBill">Bill ($)</label><input type="number" step="any" class="tool-input" id="tipBill" value="84.50" style="width:100%;margin-top:3px;" /></div>
+                <div><label class="tool-label" for="tipBill">Bill (₹)</label><input type="number" step="any" class="tool-input" id="tipBill" value="84.50" style="width:100%;margin-top:3px;" /></div>
                 <div><label class="tool-label" for="tipPct">Tip (%)</label><input type="number" step="any" class="tool-input" id="tipPct" value="18" style="width:100%;margin-top:3px;" /></div>
                 <div><label class="tool-label" for="tipPeople">People</label><input type="number" step="1" class="tool-input" id="tipPeople" value="3" style="width:100%;margin-top:3px;" /></div>
               </div>
@@ -5937,7 +6978,7 @@
             <div class="tool-card">
               <div class="tool-label">Discount &amp; Sales Tax</div>
               <div class="tool-grid-3" style="gap:6px;">
-                <div><label class="tool-label" for="discPrice">Price ($)</label><input type="number" step="any" class="tool-input" id="discPrice" value="120" style="width:100%;margin-top:3px;" /></div>
+                <div><label class="tool-label" for="discPrice">Price (₹)</label><input type="number" step="any" class="tool-input" id="discPrice" value="120" style="width:100%;margin-top:3px;" /></div>
                 <div><label class="tool-label" for="discPct">Off (%)</label><input type="number" step="any" class="tool-input" id="discPct" value="25" style="width:100%;margin-top:3px;" /></div>
                 <div><label class="tool-label" for="discTax">Tax (%)</label><input type="number" step="any" class="tool-input" id="discTax" value="8.5" style="width:100%;margin-top:3px;" /></div>
               </div>
@@ -5946,8 +6987,8 @@
             <div class="tool-card">
               <div class="tool-label">Profit Margin &amp; Markup</div>
               <div class="tool-grid-2" style="gap:8px;">
-                <div><label class="tool-label" for="mgCost">Cost ($)</label><input type="number" step="any" class="tool-input" id="mgCost" value="40" style="width:100%;margin-top:3px;" /></div>
-                <div><label class="tool-label" for="mgRev">Selling Price ($)</label><input type="number" step="any" class="tool-input" id="mgRev" value="65" style="width:100%;margin-top:3px;" /></div>
+                <div><label class="tool-label" for="mgCost">Cost (₹)</label><input type="number" step="any" class="tool-input" id="mgCost" value="40" style="width:100%;margin-top:3px;" /></div>
+                <div><label class="tool-label" for="mgRev">Selling Price (₹)</label><input type="number" step="any" class="tool-input" id="mgRev" value="65" style="width:100%;margin-top:3px;" /></div>
               </div>
               <div class="tool-result" id="mgResult">—</div>
             </div>
@@ -6029,18 +7070,38 @@
               <span class="tool-label">dx</span>
               <button type="button" class="tool-btn primary" id="intStudioBtn">Integrate</button>
             </div>
-            <div class="tool-row" style="flex-wrap:wrap;">
+            <div class="tool-row" style="flex-wrap:wrap;gap:5px;">
               <button type="button" class="mini-btn" data-int-preset="3*x^2 - 2*x + cos(x)">Poly + Trig</button>
+              <button type="button" class="mini-btn" data-int-preset="x^(1/3) + sqrt(2*x + 1)">Roots</button>
               <button type="button" class="mini-btn" data-int-preset="sin^4 x">sin⁴ x</button>
               <button type="button" class="mini-btn" data-int-preset="cos^4 x">cos⁴ x</button>
               <button type="button" class="mini-btn" data-int-preset="tan^3 x">tan³ x</button>
               <button type="button" class="mini-btn" data-int-preset="sec^4 x">sec⁴ x</button>
-              <button type="button" class="mini-btn" data-int-preset="sin^2(x)*cos^2(x)">sin²x·cos²x</button>
-              <button type="button" class="mini-btn" data-int-preset="sin(2*x + 1) + e^(3*x)">u-Sub</button>
-              <button type="button" class="mini-btn" data-int-preset="x*e^x">x·eˣ (Parts)</button>
-              <button type="button" class="mini-btn" data-int-preset="x*ln(x)">x·ln(x)</button>
+              <button type="button" class="mini-btn" data-int-preset="sin^2(x)*cos^2(x)">sin²·cos²</button>
+              <button type="button" class="mini-btn" data-int-preset="sin(3*x)*cos(2*x)">Prod→Sum</button>
+              <button type="button" class="mini-btn" data-int-preset="x*e^(x^2)">x·e^(x²) u-Sub</button>
+              <button type="button" class="mini-btn" data-int-preset="x*sin(x^2)">x·sin(x²)</button>
+              <button type="button" class="mini-btn" data-int-preset="ln(x)/x">ln(x)/x</button>
+              <button type="button" class="mini-btn" data-int-preset="x^2*e^(2*x)">x²·e²ˣ (Parts)</button>
+              <button type="button" class="mini-btn" data-int-preset="e^x*cos(2*x)">eˣ·cos(2x)</button>
+              <button type="button" class="mini-btn" data-int-preset="x^2*ln(x)">x²·ln(x)</button>
+              <button type="button" class="mini-btn" data-int-preset="(ln(x))^2">ln²(x)</button>
+              <button type="button" class="mini-btn" data-int-preset="asin(x)">arcsin(x)</button>
+              <button type="button" class="mini-btn" data-int-preset="atan(x)">arctan(x)</button>
+              <button type="button" class="mini-btn" data-int-preset="sinh(2*x) + sech^2(x)">Hyperbolic</button>
+              <button type="button" class="mini-btn" data-int-preset="sqrt(4 - x^2)">√(4−x²) TrigSub</button>
+              <button type="button" class="mini-btn" data-int-preset="1/sqrt(x^2 + 9)">1/√(x²+9)</button>
               <button type="button" class="mini-btn" data-int-preset="1/(x^2 - 4)">Partial Frac</button>
+              <button type="button" class="mini-btn" data-int-preset="(3*x + 5)/(x^2 - x - 6)">(px+q)/Quad</button>
+              <button type="button" class="mini-btn" data-int-preset="(x^2 + 1)/(x^2 - 1)">Poly Div</button>
+              <button type="button" class="mini-btn" data-int-preset="1/(x^2 + 2*x + 5)">Complete Sq</button>
+              <button type="button" class="mini-btn" data-int-preset="e^x/(1 + e^x)">eˣ/(1+eˣ)</button>
+              <button type="button" class="mini-btn" data-int-preset="1/(1 + e^x)">1/(1+eˣ)</button>
+              <button type="button" class="mini-btn" data-int-preset="abs(x)">|x|</button>
               <button type="button" class="mini-btn" data-int-preset="e^(-x^2)">Gaussian (Num)</button>
+            </div>
+            <div style="font-size:11px;color:var(--text-muted);line-height:1.4;">
+              Supports: Polynomials &amp; roots · Linear/nonlinear u-Sub · Tabular By Parts (LIATE) · Trig powers &amp; product-to-sum · Trig substitution radicals · Partial fractions &amp; long division · Hyperbolic &amp; inverse trig · Exp/Log/abs · Adaptive Simpson numerical fallback.
             </div>
             <div class="int-textbook" id="intTextbookOut" aria-live="polite"></div>
             <div class="int-verify" id="intVerifyOut">Waiting for integration…</div>
@@ -6913,7 +7974,7 @@
           "asinh", "acosh", "atanh",
           "asin", "acos", "atan",
           "asec", "acsc", "acot",
-          "sinh", "cosh", "tanh",
+          "sinh", "cosh", "tanh", "sech", "csch", "coth",
           "sin", "cos", "tan",
           "sec", "csc", "cot",
           "log₂", "log2", "logb", "log", "ln",
@@ -7017,6 +8078,16 @@
               tokens.push({ type: "FUNC", value: "int" });
               i += 3;
               continue;
+            }
+
+            // Custom-base logarithm: log_2(16), log_3(27), log_0.5(4), log_e(x), log_π(x)
+            if (source.startsWith("log_", i)) {
+              const logSub = source.slice(i).match(/^log_([0-9]+(?:\.[0-9]+)?|e|π|pi)(?=\(|[\s0-9A-Za-zπ])/i);
+              if (logSub) {
+                tokens.push({ type: "FUNC", value: "log_" + logSub[1] });
+                i += logSub[0].length;
+                continue;
+              }
             }
 
             // Named scientific functions
@@ -7219,6 +8290,18 @@
               return Math.cosh(arg);
             case "tanh":
               return cleanZero(Math.tanh(arg));
+            case "sech":
+              return 1 / Math.cosh(arg);
+            case "csch": {
+              const sh = Math.sinh(arg);
+              if (Math.abs(sh) < 1e-12) throw new MathEvalError("Undefined");
+              return 1 / sh;
+            }
+            case "coth": {
+              const th = Math.tanh(arg);
+              if (Math.abs(th) < 1e-12) throw new MathEvalError("Undefined");
+              return 1 / th;
+            }
             case "sinh⁻¹":
             case "asinh":
             case "arcsinh":
@@ -7277,6 +8360,16 @@
               return cleanZero(res);
             }
             default:
+              if (typeof name === "string" && name.startsWith("log_")) {
+                const rawB = name.slice(4);
+                const baseVal = rawB.toLowerCase() === "e"
+                  ? Math.E
+                  : (rawB === "π" || rawB.toLowerCase() === "pi" ? Math.PI : Number(rawB));
+                if (arg <= 0 || !Number.isFinite(baseVal) || baseVal <= 0 || Math.abs(baseVal - 1) < 1e-12) {
+                  throw new MathEvalError("Domain error");
+                }
+                return cleanZero(Math.log(arg) / Math.log(baseVal));
+              }
               throw new MathEvalError("Unknown function");
           }
         }
@@ -7334,8 +8427,9 @@
                 if (g === 0) return 0;
                 return Math.abs(Math.round(acc) / g * Math.round(v));
               });
+            case "log":
             case "logb": {
-              if (args.length !== 2) throw new MathEvalError("logb takes 2 arguments");
+              if (args.length !== 2) throw new MathEvalError(name + " takes 2 arguments");
               const [x, base] = args;
               if (x <= 0 || base <= 0 || Math.abs(base - 1) < 1e-12) throw new MathEvalError("Domain error");
               return cleanZero(Math.log(x) / Math.log(base));
@@ -7578,7 +8672,7 @@
 
         const state = {
           theme:
-            persisted.theme === "dark" || persisted.theme === "light"
+            ["light", "dark", "amoled", "solarized", "emerald", "midnight"].includes(persisted.theme)
               ? persisted.theme
               : prefersDark ? "dark" : "light",
           angleMode: persisted.angleMode === "RAD" ? "RAD" : "DEG",
@@ -7616,6 +8710,10 @@
           historyQuery: "",
           editingLabelId: null,
           formatOpen: false,
+          logBase:
+            typeof persisted.logBase === "string" && persisted.logBase.trim()
+              ? persisted.logBase.trim() : "10",
+          logBaseOpen: false,
           sheetOpen: false,
           sheetTab: "constants",
           constQuery: "",
@@ -7635,6 +8733,15 @@
           radBtn: document.getElementById("radBtn"),
           formatBtn: document.getElementById("formatBtn"),
           formatPopover: document.getElementById("formatPopover"),
+          logBaseBtn: document.getElementById("logBaseBtn"),
+          logBasePopover: document.getElementById("logBasePopover"),
+          logBaseInput: document.getElementById("logBaseInput"),
+          logBaseApplyBtn: document.getElementById("logBaseApplyBtn"),
+          logBaseInsertBtn: document.getElementById("logBaseInsertBtn"),
+          logBaseFormula: document.getElementById("logBaseFormula"),
+          logBaseErr: document.getElementById("logBaseErr"),
+          keyLogBtn: document.getElementById("keyLogBtn"),
+          keyLogMain: document.getElementById("keyLogMain"),
           precisionRow: document.getElementById("precisionRow"),
           precisionLabel: document.getElementById("precisionLabel"),
           precDecBtn: document.getElementById("precDecBtn"),
@@ -7702,6 +8809,7 @@
             angleMode: state.angleMode,
             fmtMode: state.fmtMode,
             fmtPrecision: state.fmtPrecision,
+            logBase: state.logBase,
             memory: state.memory,
             lastAns: state.lastAns,
             variables: state.variables,
@@ -7820,6 +8928,14 @@
           let i = 0;
           while (i < source.length) {
             if (/\s/.test(source[i])) { i++; continue; }
+            if (source.startsWith("log_", i)) {
+              const lm = source.slice(i).match(/^log_(?:[0-9]+(?:\.[0-9]+)?|e|π|pi)\(/i);
+              if (lm) {
+                segments.push(lm[0]);
+                i += lm[0].length;
+                continue;
+              }
+            }
             let matched = null;
             for (let s = 0; s < allSpecials.length; s++) {
               if (source.startsWith(allSpecials[s], i)) {
@@ -8964,7 +10080,7 @@
         }
         function normalizeTrigPowers(raw) {
           const s = String(raw || "");
-          const reFn = /(sinh|cosh|tanh|sin|cos|tan|sec|csc|cot)/gi;
+          const reFn = /(sinh|cosh|tanh|sech|csch|coth|sin|cos|tan|sec|csc|cot)/gi;
           let out = "";
           let i = 0;
           while (i < s.length) {
@@ -9075,7 +10191,7 @@
             .replace(/\//g, "÷")
             .replace(/[–—]/g, "−")
             .replace(/-/g, "−")
-            .replace(/\bpi\b/gi, "π")
+            .replace(/(?<![A-Za-z])pi(?![A-Za-z])/gi, "π")
             .replace(/sqrt\(/gi, "√(")
             .replace(/cbrt\(/gi, "∛(")
             .replace(/log2\(/gi, "log₂(")
@@ -9148,6 +10264,8 @@
           if (sBack) sBack.classList.remove("open");
           const fmtPop = clone.querySelector("#formatPopover");
           if (fmtPop) fmtPop.classList.remove("open");
+          const lbPop = clone.querySelector("#logBasePopover");
+          if (lbPop) lbPop.classList.remove("open");
           const toast = clone.querySelector("#toast");
           if (toast) { toast.classList.remove("show"); toast.textContent = ""; }
           const html = "<!doctype html>\n" + clone.outerHTML;
@@ -9209,6 +10327,17 @@
             state.formatOpen = false;
             el.formatPopover.classList.remove("open");
             el.formatBtn.setAttribute("aria-expanded", "false");
+          }
+          // Close log base popover on outside click
+          if (
+            state.logBaseOpen &&
+            !ev.target.closest("#logBasePopover") &&
+            !ev.target.closest("#logBaseBtn") &&
+            !ev.target.closest("#sciLogBaseChip")
+          ) {
+            state.logBaseOpen = false;
+            if (el.logBasePopover) el.logBasePopover.classList.remove("open");
+            if (el.logBaseBtn) el.logBaseBtn.setAttribute("aria-expanded", "false");
           }
 
           const btn = ev.target.closest("button[data-action]");
@@ -9279,7 +10408,130 @@
           state.formatOpen = !state.formatOpen;
           el.formatPopover.classList.toggle("open", state.formatOpen);
           el.formatBtn.setAttribute("aria-expanded", String(state.formatOpen));
+          if (state.formatOpen && state.logBaseOpen) {
+            state.logBaseOpen = false;
+            if (el.logBasePopover) el.logBasePopover.classList.remove("open");
+            if (el.logBaseBtn) el.logBaseBtn.setAttribute("aria-expanded", "false");
+          }
         });
+
+        // --- Logarithm Base Change Control ---
+        const SUB_DIGIT_MAP = { "0":"₀","1":"₁","2":"₂","3":"₃","4":"₄","5":"₅","6":"₆","7":"₇","8":"₈","9":"₉",".":"." , "e":"ₑ", "π":"π" };
+        function toLogSub(baseStr) {
+          return String(baseStr || "10").split("").map((ch) => SUB_DIGIT_MAP[ch.toLowerCase()] || ch).join("");
+        }
+        function getActiveLogToken() {
+          const b = String(state.logBase || "10");
+          if (b === "10") return "log(";
+          if (b === "e") return "ln(";
+          if (b === "2") return "log₂(";
+          return "log_" + b + "(";
+        }
+        function setLogBaseOpen(open) {
+          state.logBaseOpen = !!open;
+          if (el.logBasePopover) el.logBasePopover.classList.toggle("open", state.logBaseOpen);
+          if (el.logBaseBtn) el.logBaseBtn.setAttribute("aria-expanded", String(state.logBaseOpen));
+          if (state.logBaseOpen && state.formatOpen) {
+            state.formatOpen = false;
+            if (el.formatPopover) el.formatPopover.classList.remove("open");
+            if (el.formatBtn) el.formatBtn.setAttribute("aria-expanded", "false");
+          }
+          if (state.logBaseOpen && el.logBaseErr) el.logBaseErr.classList.remove("show");
+        }
+        function syncLogBaseUi() {
+          const b = String(state.logBase || "10");
+          const sub = toLogSub(b);
+          const lbl = "log" + sub;
+          if (el.logBaseBtn) el.logBaseBtn.textContent = lbl;
+          if (el.keyLogBtn) {
+            el.keyLogBtn.setAttribute("data-value", getActiveLogToken());
+            el.keyLogBtn.setAttribute("aria-label", "Logarithm base " + b);
+          }
+          if (el.keyLogMain) el.keyLogMain.textContent = b === "10" ? "log" : lbl;
+          if (el.logBaseInsertBtn) el.logBaseInsertBtn.textContent = "Insert " + lbl + "(x)";
+          if (el.logBaseFormula) {
+            el.logBaseFormula.textContent = b === "e"
+              ? "logₑ(x) = ln(x)   (natural log)"
+              : lbl + "(x) = ln(x) / ln(" + b + ")";
+          }
+          document.querySelectorAll("[data-logbase]").forEach((opt) => {
+            opt.setAttribute("aria-pressed", String(opt.dataset.logbase === b));
+          });
+          if (el.logBaseInput && !["10", "e", "2", "3", "5"].includes(b)) {
+            el.logBaseInput.value = b;
+          }
+        }
+        function applyCustomLogBase(rawVal) {
+          const cleaned = String(rawVal || "").trim().replace(/\bpi\b/gi, "π");
+          if (!cleaned) return false;
+          let canonical = cleaned;
+          if (cleaned.toLowerCase() === "e") canonical = "e";
+          else if (cleaned === "π") canonical = "π";
+          else {
+            try {
+              const num = evalSafe(sanitizePastedText(cleaned));
+              if (!Number.isFinite(num) || num <= 0 || Math.abs(num - 1) < 1e-12) {
+                if (el.logBaseErr) el.logBaseErr.classList.add("show");
+                return false;
+              }
+              canonical = String(Number(num.toPrecision(8)));
+            } catch {
+              if (el.logBaseErr) el.logBaseErr.classList.add("show");
+              return false;
+            }
+          }
+          if (el.logBaseErr) el.logBaseErr.classList.remove("show");
+          state.logBase = canonical;
+          syncLogBaseUi();
+          persist();
+          showToast("Log base set to " + canonical);
+          return true;
+        }
+        if (el.logBaseBtn) {
+          el.logBaseBtn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            setLogBaseOpen(!state.logBaseOpen);
+          });
+        }
+        const sciLogBaseChip = document.getElementById("sciLogBaseChip");
+        if (sciLogBaseChip) {
+          sciLogBaseChip.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            setLogBaseOpen(!state.logBaseOpen);
+          });
+        }
+        document.querySelectorAll("[data-logbase]").forEach((opt) => {
+          opt.addEventListener("click", () => {
+            state.logBase = opt.dataset.logbase;
+            if (el.logBaseErr) el.logBaseErr.classList.remove("show");
+            if (el.logBaseInput) el.logBaseInput.value = "";
+            syncLogBaseUi();
+            persist();
+            showToast("Log base set to " + state.logBase);
+          });
+        });
+        if (el.logBaseApplyBtn) {
+          el.logBaseApplyBtn.addEventListener("click", () => {
+            if (applyCustomLogBase(el.logBaseInput ? el.logBaseInput.value : "")) {
+              setLogBaseOpen(false);
+            }
+          });
+        }
+        if (el.logBaseInput) {
+          el.logBaseInput.addEventListener("keydown", (ev) => {
+            if (ev.key === "Enter") {
+              ev.preventDefault();
+              if (applyCustomLogBase(el.logBaseInput.value)) setLogBaseOpen(false);
+            }
+          });
+        }
+        if (el.logBaseInsertBtn) {
+          el.logBaseInsertBtn.addEventListener("click", () => {
+            insertTokensAtCursor([getActiveLogToken()]);
+            setLogBaseOpen(false);
+          });
+        }
+        syncLogBaseUi();
 
         document.querySelectorAll(".format-opt").forEach((btn) => {
           btn.addEventListener("click", () => {
@@ -9471,6 +10723,11 @@
               el.formatBtn.setAttribute("aria-expanded", "false");
               return;
             }
+            if (state.logBaseOpen) {
+              ev.preventDefault();
+              setLogBaseOpen(false);
+              return;
+            }
             if (state.historyOpen && window.innerWidth <= 1180) {
               ev.preventDefault();
               setHistoryOpen(false);
@@ -9573,7 +10830,7 @@
           else if (lower === "s") { ev.preventDefault(); pulseKey('[data-key-hint="s"]'); insertTokensAtCursor([state.shifted ? "sinh(" : "sin("]); }
           else if (lower === "c") { ev.preventDefault(); pulseKey('[data-key-hint="c"]'); insertTokensAtCursor([state.shifted ? "cosh(" : "cos("]); }
           else if (lower === "t") { ev.preventDefault(); pulseKey('[data-key-hint="t"]'); insertTokensAtCursor([state.shifted ? "tanh(" : "tan("]); }
-          else if (lower === "l") { ev.preventDefault(); pulseKey('[data-key-hint="l"]'); insertTokensAtCursor(["log("]); }
+          else if (lower === "l") { ev.preventDefault(); pulseKey('[data-key-hint="l"]'); insertTokensAtCursor([getActiveLogToken()]); }
           else if (lower === "n") { ev.preventDefault(); pulseKey('[data-key-hint="n"]'); insertTokensAtCursor(["ln("]); }
           else if (lower === "r") { ev.preventDefault(); pulseKey('[data-key-hint="r"]'); insertTokensAtCursor([state.shifted ? "log₂(" : "√("]); }
           else if (lower === "f") { ev.preventDefault(); el.fractionBtn.click(); }
@@ -9762,16 +11019,51 @@
         const modeTriggerLabel = document.getElementById("modeTriggerLabel");
         const modeTriggerDot = document.getElementById("modeTriggerDot");
 
+        const toolsListToggleBtn = document.getElementById("toolsListToggleBtn");
+        const toolsListPanel = document.getElementById("toolsListPanel");
+        const toolsListCloseBtn = document.getElementById("toolsListCloseBtn");
+
+        function toggleToolsList(forceOpen) {
+          if (!toolsListPanel || !toolsListToggleBtn) return;
+          const willOpen = typeof forceOpen === "boolean" ? forceOpen : !toolsListPanel.classList.contains("is-open");
+          if (willOpen && modeListPanel && modeListPanel.classList.contains("is-open")) {
+            modeListPanel.classList.remove("is-open");
+            if (modeListToggleBtn) modeListToggleBtn.setAttribute("aria-expanded", "false");
+          }
+          toolsListPanel.classList.toggle("is-open", willOpen);
+          if (modeListBackdrop) {
+            const anyOpen = willOpen || (modeListPanel && modeListPanel.classList.contains("is-open"));
+            modeListBackdrop.classList.toggle("is-open", anyOpen);
+            modeListBackdrop.classList.toggle("is-clear", willOpen);
+          }
+          toolsListToggleBtn.setAttribute("aria-expanded", String(willOpen));
+        }
+
         function toggleModeList(forceOpen) {
           if (!modeListPanel || !modeListToggleBtn) return;
           const willOpen = typeof forceOpen === "boolean" ? forceOpen : !modeListPanel.classList.contains("is-open");
+          if (willOpen && toolsListPanel && toolsListPanel.classList.contains("is-open")) {
+            toolsListPanel.classList.remove("is-open");
+            if (toolsListToggleBtn) toolsListToggleBtn.setAttribute("aria-expanded", "false");
+          }
           modeListPanel.classList.toggle("is-open", willOpen);
-          if (modeListBackdrop) modeListBackdrop.classList.toggle("is-open", willOpen);
+          if (modeListBackdrop) {
+            const toolsOpen = toolsListPanel && toolsListPanel.classList.contains("is-open");
+            const anyOpen = willOpen || toolsOpen;
+            modeListBackdrop.classList.toggle("is-open", anyOpen);
+            modeListBackdrop.classList.toggle("is-clear", !willOpen && Boolean(toolsOpen));
+          }
           modeListToggleBtn.setAttribute("aria-expanded", String(willOpen));
           if (willOpen) {
             if (modeListFilter) {
               modeListFilter.value = "";
               document.querySelectorAll("#modeBar .mode-tab").forEach((t) => t.classList.remove("is-filter-hidden"));
+            }
+            const activeTab = document.querySelector('#modeBar .mode-tab[aria-selected="true"]');
+            if (activeTab && typeof activeTab.scrollIntoView === "function") {
+              setTimeout(() => {
+                try { activeTab.scrollIntoView({ block: "nearest" }); } catch {}
+              }, 0);
             }
           }
         }
@@ -9794,7 +11086,21 @@
             toggleModeList();
           });
         }
-        if (modeListBackdrop) modeListBackdrop.addEventListener("click", () => toggleModeList(false));
+        if (toolsListToggleBtn) {
+          toolsListToggleBtn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            toggleToolsList();
+          });
+        }
+        if (toolsListCloseBtn) toolsListCloseBtn.addEventListener("click", () => toggleToolsList(false));
+        if (toolsListPanel) {
+          toolsListPanel.addEventListener("click", (ev) => {
+            if (ev.target.closest(".tools-list-body .icon-btn, .tools-list-body [data-accent-pick]")) {
+              setTimeout(() => toggleToolsList(false), 0);
+            }
+          });
+        }
+        if (modeListBackdrop) modeListBackdrop.addEventListener("click", () => { toggleModeList(false); toggleToolsList(false); });
         if (modeListCloseBtn) modeListCloseBtn.addEventListener("click", () => toggleModeList(false));
         if (modeListFilter) {
           modeListFilter.addEventListener("input", () => {
@@ -9803,11 +11109,14 @@
               const name = (t.textContent || "").trim().toLowerCase();
               t.classList.toggle("is-filter-hidden", Boolean(q) && !name.includes(q));
             });
+            const bar = document.getElementById("modeBar");
+            if (bar) bar.scrollTop = 0;
           });
         }
         document.addEventListener("keydown", (ev) => {
-          if (ev.key === "Escape" && modeListPanel && modeListPanel.classList.contains("is-open")) {
-            toggleModeList(false);
+          if (ev.key === "Escape") {
+            if (modeListPanel && modeListPanel.classList.contains("is-open")) toggleModeList(false);
+            if (toolsListPanel && toolsListPanel.classList.contains("is-open")) toggleToolsList(false);
           }
         });
 
@@ -9828,6 +11137,8 @@
           const isSci = mode === "sci";
           const ws = document.getElementById("mainWorkspace");
           const splitOn = ws && ws.classList.contains("is-split");
+          const shell = document.querySelector(".app-shell");
+          if (shell) shell.classList.toggle("is-sci-fit", isSci && !splitOn);
           calcSection.style.display = isSci || splitOn ? "flex" : "none";
           el.historyPanel.style.display = !splitOn && isSci && state.historyOpen ? "" : (!splitOn && isSci && window.innerWidth <= 1180 ? "" : "none");
           document.querySelectorAll(".tool-panel").forEach((p) => {
@@ -9915,9 +11226,15 @@
                 if (panel.id === "panel-vectors") { ev.preventDefault(); computeVectors(); }
                 else if (panel.id === "panel-finance") {
                   ev.preventDefault();
-                  const loanPane = document.getElementById("finPaneLoan");
-                  if (loanPane && loanPane.style.display !== "none") computeLoan();
-                  else computeCompound();
+                  const vis = (id) => { const n = document.getElementById(id); return n && n.style.display !== "none"; };
+                  if (vis("finPaneLoan")) computeLoan();
+                  else if (vis("finPaneComp")) computeCompound();
+                  else if (vis("finPaneMf")) computeMf();
+                  else if (vis("finPaneNsc")) computeNsc();
+                  else if (vis("finPaneFd")) computeFd();
+                  else if (vis("finPaneRd")) computeRd();
+                  else if (vis("finPaneNps")) computeNps();
+                  else if (vis("finPaneKvp")) computeKvp();
                 } else if (panel.id === "panel-date") {
                   ev.preventDefault();
                   if (ev.target.id === "unixInput") calcUnix();
@@ -10025,9 +11342,13 @@
         const GRAPH_SAVED_KEY = "scicalkh_saved_graphs_v1";
         const STYLE_PALETTE = ["#c74440", "#2d70b3", "#388c46", "#6042a6", "#fa7e19", "#0891b2", "#db2777", "#374151"];
 
+        function isGraphDarkTheme() {
+          const t = document.documentElement.getAttribute("data-theme") || "";
+          return t === "dark" || t === "amoled" || t === "solarized" || t === "emerald" || t === "midnight";
+        }
+
         function getDesmosColor(idx) {
-          const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-          const pal = isDark ? DESMOS_PALETTE_DARK : DESMOS_PALETTE_LIGHT;
+          const pal = isGraphDarkTheme() ? DESMOS_PALETTE_DARK : DESMOS_PALETTE_LIGHT;
           return pal[idx % pal.length];
         }
 
@@ -10060,16 +11381,25 @@
         }
 
         function readGraphCss() {
-          const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+          const t = document.documentElement.getAttribute("data-theme") || "";
+          const isDark = isGraphDarkTheme();
+          const bgMap = {
+            dark: "#11151d",
+            amoled: "#000000",
+            solarized: "#002b36",
+            emerald: "#0a1b16",
+            midnight: "#12152e",
+          };
+          const bg = isDark ? (bgMap[t] || "#11151d") : "#ffffff";
           return {
             isDark,
-            bg: isDark ? "#11151d" : "#ffffff",
-            minorGrid: isDark ? "#1a2130" : "#eceef2",
-            majorGrid: isDark ? "#283347" : "#cfd5df",
+            bg,
+            minorGrid: isDark ? "rgba(148, 163, 184, 0.14)" : "#eceef2",
+            majorGrid: isDark ? "rgba(148, 163, 184, 0.28)" : "#cfd5df",
             axis: isDark ? "#8ea0ba" : "#1f242c",
             labelText: isDark ? "#a7b4c8" : "#374151",
             poiFill: isDark ? "#94a3b8" : "#787f8a",
-            poiStroke: isDark ? "#11151d" : "#ffffff",
+            poiStroke: bg,
             calloutBg: isDark ? "rgba(17, 21, 29, 0.94)" : "rgba(255, 255, 255, 0.95)",
             calloutBorder: isDark ? "#3b4b66" : "#cfd5df",
             calloutText: isDark ? "#f1f5f9" : "#111827",
@@ -10327,7 +11657,7 @@
             .replace(/\*/g, "·")
             .replace(/<=/g, "≤")
             .replace(/>=/g, "≥")
-            .replace(/\bpi\b/gi, "π")
+            .replace(/(?<![A-Za-z])pi(?![A-Za-z])/gi, "π")
             .replace(/\bsqrt\(/gi, "√(")
             .replace(/\bfloor\(([^()]+)\)/gi, "⌊$1⌋")
             .replace(/\bceil\(([^()]+)\)/gi, "⌈$1⌉")
@@ -11063,29 +12393,33 @@
           const xMajor = piCfg ? piCfg.major : step;
           const xMinor = piCfg ? piCfg.major / piCfg.subs : minorStep;
 
-          if (graphState.showGrid && graphState.showMinorGrid) {
+          if (!Number.isFinite(graphState.scale) || graphState.scale <= 0) graphState.scale = GRAPH_DEFAULT_SCALE;
+          if (!Number.isFinite(graphState.cx)) graphState.cx = 0;
+          if (!Number.isFinite(graphState.cy)) graphState.cy = 0;
+
+          if (graphState.showGrid && graphState.showMinorGrid && Number.isFinite(xMinor) && xMinor > 0 && Number.isFinite(minorStep) && minorStep > 0) {
             gCtx.lineWidth = 1;
             gCtx.strokeStyle = c.minorGrid;
             gCtx.beginPath();
-            for (let gx = Math.floor(xMin / xMinor) * xMinor; gx <= xMax; gx += xMinor) {
+            for (let gx = Math.floor(xMin / xMinor) * xMinor, n = 0; gx <= xMax && n < 400; gx += xMinor, n++) {
               const px = Math.round(toPxX(gx)) + 0.5;
               gCtx.moveTo(px, 0); gCtx.lineTo(px, H);
             }
-            for (let gy = Math.floor(yMin / minorStep) * minorStep; gy <= yMax; gy += minorStep) {
+            for (let gy = Math.floor(yMin / minorStep) * minorStep, n = 0; gy <= yMax && n < 400; gy += minorStep, n++) {
               const py = Math.round(toPxY(gy)) + 0.5;
               gCtx.moveTo(0, py); gCtx.lineTo(W, py);
             }
             gCtx.stroke();
           }
-          if (graphState.showGrid) {
+          if (graphState.showGrid && Number.isFinite(xMajor) && xMajor > 0 && Number.isFinite(step) && step > 0) {
             gCtx.lineWidth = 1;
             gCtx.strokeStyle = c.majorGrid;
             gCtx.beginPath();
-            for (let gx = Math.floor(xMin / xMajor) * xMajor; gx <= xMax; gx += xMajor) {
+            for (let gx = Math.floor(xMin / xMajor) * xMajor, n = 0; gx <= xMax && n < 400; gx += xMajor, n++) {
               const px = Math.round(toPxX(gx)) + 0.5;
               gCtx.moveTo(px, 0); gCtx.lineTo(px, H);
             }
-            for (let gy = Math.floor(yMin / step) * step; gy <= yMax; gy += step) {
+            for (let gy = Math.floor(yMin / step) * step, n = 0; gy <= yMax && n < 400; gy += step, n++) {
               const py = Math.round(toPxY(gy)) + 0.5;
               gCtx.moveTo(0, py); gCtx.lineTo(W, py);
             }
@@ -11236,7 +12570,7 @@
           const firstParsed = firstEntry ? parseGraphEntry(firstEntry.expr) : { kind: "empty", expr: "" };
           const shadeOut = document.getElementById("shadeResult");
 
-          if (graphState.shade && firstParsed.kind === "func" && firstParsed.expr && firstEntry.vis) {
+          if (graphState.shade && (firstParsed.kind === "func" || firstParsed.kind === "piecewise") && firstParsed.expr && firstEntry.vis) {
             const aRaw = parseFloat(document.getElementById("shadeA").value);
             const bRaw = parseFloat(document.getElementById("shadeB").value);
             if (Number.isFinite(aRaw) && Number.isFinite(bRaw) && aRaw !== bRaw) {
@@ -11526,6 +12860,7 @@
           let tangentInfo = null;
           if (activeFuncs.length > 0 && (graphState.showDeriv || graphState.showTangent)) {
             const targetFn = activeFuncs[0];
+            const targetIsStep = isStepExpr(targetFn.expr);
             const numDeriv = (expr, x) => {
               const h = Math.max(1e-5, Math.abs(x) * 1e-5);
               try {
@@ -11533,6 +12868,7 @@
                 const y2 = evalGraphX(expr, x + h);
                 if (!Number.isFinite(y1) || !Number.isFinite(y2)) return NaN;
                 const d = (y2 - y1) / (2 * h);
+                if (targetIsStep && Math.abs(y2 - y1) >= 0.35 && Math.abs(d) > 100) return NaN;
                 return Number.isFinite(d) && Math.abs(d) < 1e5 ? d : NaN;
               } catch { return NaN; }
             };
@@ -12217,7 +13553,7 @@
         // Pan + Two-Finger Pinch Zoom + Hover Callouts
         graphCanvas.addEventListener("pointerdown", (ev) => {
           graphState.touchPts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
-          graphCanvas.setPointerCapture(ev.pointerId);
+          try { graphCanvas.setPointerCapture(ev.pointerId); } catch {}
           if (graphState.touchPts.size === 2) {
             const [p1, p2] = Array.from(graphState.touchPts.values());
             graphState.pinchDist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
@@ -12238,7 +13574,7 @@
             const [p1, p2] = Array.from(graphState.touchPts.values());
             const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
             if (dist > 10) {
-              graphState.scale = Math.min(800, Math.max(4, graphState.pinchScale * (dist / graphState.pinchDist)));
+              graphState.scale = Math.min(GRAPH_MAX_SCALE, Math.max(GRAPH_MIN_SCALE, graphState.pinchScale * (dist / graphState.pinchDist)));
             }
           } else if (graphState.dragging && graphState.dragStart) {
             graphState.cx = graphState.dragStart.cx - (ev.clientX - graphState.dragStart.x) / graphState.scale;
@@ -12267,7 +13603,7 @@
           const worldX = graphState.cx + (mx - rect.width / 2) / graphState.scale;
           const worldY = graphState.cy - (my - rect.height / 2) / graphState.scale;
           const factor = ev.deltaY < 0 ? 1.16 : 1 / 1.16;
-          graphState.scale = Math.min(800, Math.max(4, graphState.scale * factor));
+          graphState.scale = Math.min(GRAPH_MAX_SCALE, Math.max(GRAPH_MIN_SCALE, graphState.scale * factor));
           graphState.cx = worldX - (mx - rect.width / 2) / graphState.scale;
           graphState.cy = worldY + (my - rect.height / 2) / graphState.scale;
           drawGraph();
@@ -13696,16 +15032,25 @@
            MODULE: Finance & TVM (Loan Amortization + Compound Interest Chart)
            =================================================================== */
         function switchFinTab(which) {
-          ["Loan", "Comp", "Tvm"].forEach((k) => {
+          ["Loan", "Comp", "Tvm", "Mf", "Nsc", "Fd", "Rd", "Nps", "Kvp"].forEach((k) => {
             const active = k === which;
-            document.getElementById("finTab" + k).setAttribute("aria-pressed", String(active));
-            document.getElementById("finPane" + k).style.display = active ? "grid" : "none";
+            const btn = document.getElementById("finTab" + k);
+            const pane = document.getElementById("finPane" + k);
+            if (btn) btn.setAttribute("aria-pressed", String(active));
+            if (pane) pane.style.display = active ? "grid" : "none";
           });
           if (which === "Comp") setTimeout(computeCompound, 0);
+          else if (which === "Mf") setTimeout(computeMf, 0);
+          else if (which === "Nsc") setTimeout(computeNsc, 0);
+          else if (which === "Fd") setTimeout(computeFd, 0);
+          else if (which === "Rd") setTimeout(computeRd, 0);
+          else if (which === "Nps") setTimeout(computeNps, 0);
+          else if (which === "Kvp") setTimeout(computeKvp, 0);
         }
-        document.getElementById("finTabLoan").addEventListener("click", () => switchFinTab("Loan"));
-        document.getElementById("finTabComp").addEventListener("click", () => switchFinTab("Comp"));
-        document.getElementById("finTabTvm").addEventListener("click", () => switchFinTab("Tvm"));
+        ["Loan", "Comp", "Tvm", "Mf", "Nsc", "Fd", "Rd", "Nps", "Kvp"].forEach((k) => {
+          const btn = document.getElementById("finTab" + k);
+          if (btn) btn.addEventListener("click", () => switchFinTab(k));
+        });
 
         function tvmResidual(n, r, pv, pmt, fv) {
           if (Math.abs(r) < 1e-12) return pv + pmt * n + fv;
@@ -13864,6 +15209,294 @@
         document.getElementById("calcLoanBtn").addEventListener("click", computeLoan);
         document.getElementById("calcCompBtn").addEventListener("click", computeCompound);
 
+        // --- Indian Investment & Savings Calculators: MF, NSC, FD, RD, NPS, KVP ---
+        const fmtINR = (n) => {
+          const v = Number(n || 0);
+          return (v < 0 ? "-₹" : "₹") + Math.abs(v).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        };
+        function setFinSplitBar(pId, iId, invested, total) {
+          const pEl = document.getElementById(pId);
+          const iEl = document.getElementById(iId);
+          if (!pEl || !iEl) return;
+          const pctP = total > 0 ? Math.max(0, Math.min(100, (invested / total) * 100)) : 0;
+          pEl.style.width = pctP.toFixed(1) + "%";
+          iEl.style.width = (100 - pctP).toFixed(1) + "%";
+        }
+        function drawFinBarChart(canvasId, pts) {
+          const c = document.getElementById(canvasId);
+          if (!c || !pts.length) return;
+          const rect = c.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+          const dpr = window.devicePixelRatio || 1;
+          c.width = Math.round(rect.width * dpr); c.height = Math.round(rect.height * dpr);
+          const ctx = c.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          const W = rect.width, H = rect.height, pad = 20;
+          const cs = getComputedStyle(document.documentElement);
+          ctx.fillStyle = cs.getPropertyValue("--bg-chassis").trim() || "#ffffff";
+          ctx.fillRect(0, 0, W, H);
+          const maxV = Math.max(1, pts[pts.length - 1].total);
+          const bw = (W - 2 * pad) / pts.length;
+          pts.forEach((p, i) => {
+            const x = pad + i * bw + 1;
+            const hC = (p.invested / maxV) * (H - 2 * pad);
+            const hI = (Math.max(0, p.gain) / maxV) * (H - 2 * pad);
+            ctx.fillStyle = "#0284c7"; ctx.fillRect(x, H - pad - hC, Math.max(2, bw - 2), hC);
+            ctx.fillStyle = "#16a34a"; ctx.fillRect(x, H - pad - hC - hI, Math.max(2, bw - 2), hI);
+          });
+        }
+
+        // MF (SIP & Lumpsum)
+        let mfMode = "sip";
+        function setMfMode(mode) {
+          mfMode = mode === "lump" ? "lump" : "sip";
+          const bSip = document.getElementById("mfModeSip");
+          const bLump = document.getElementById("mfModeLump");
+          const lbl = document.getElementById("mfAmtLabel");
+          const stepWrap = document.getElementById("mfStepWrap");
+          if (bSip) { bSip.setAttribute("aria-pressed", String(mfMode === "sip")); bSip.classList.toggle("primary", mfMode === "sip"); }
+          if (bLump) { bLump.setAttribute("aria-pressed", String(mfMode === "lump")); bLump.classList.toggle("primary", mfMode === "lump"); }
+          if (lbl) lbl.textContent = mfMode === "sip" ? "Monthly SIP (₹)" : "Lumpsum Amount (₹)";
+          if (stepWrap) stepWrap.style.display = mfMode === "sip" ? "" : "none";
+          computeMf();
+        }
+        function computeMf() {
+          const amt = Math.max(0, parseFloat(document.getElementById("mfAmt").value) || 0);
+          const rate = Math.max(0, parseFloat(document.getElementById("mfRate").value) || 0) / 100;
+          const years = Math.max(1, Math.min(50, Math.round(parseFloat(document.getElementById("mfYears").value) || 1)));
+          const stepUp = Math.max(0, Math.min(50, parseFloat(document.getElementById("mfStepUp").value) || 0)) / 100;
+          const pts = [];
+          let total = 0, invested = 0;
+          if (mfMode === "sip") {
+            const i = rate / 12;
+            let curSip = amt;
+            for (let y = 1; y <= years; y++) {
+              for (let m = 1; m <= 12; m++) {
+                invested += curSip;
+                total = (total + curSip) * (1 + i);
+              }
+              pts.push({ y, invested, gain: Math.max(0, total - invested), total });
+              curSip *= (1 + stepUp);
+            }
+          } else {
+            invested = amt;
+            for (let y = 1; y <= years; y++) {
+              total = amt * Math.pow(1 + rate, y);
+              pts.push({ y, invested, gain: Math.max(0, total - invested), total });
+            }
+          }
+          const gain = Math.max(0, total - invested);
+          const absPct = invested > 0 ? (gain / invested) * 100 : 0;
+          const kpis = document.getElementById("mfKpis");
+          if (kpis) {
+            kpis.innerHTML = "";
+            addKpiCard(kpis, "Total Invested", fmtINR(invested));
+            addKpiCard(kpis, "Est. Returns", fmtINR(gain));
+            addKpiCard(kpis, "Total Value", fmtINR(total));
+            addKpiCard(kpis, "Abs. Return", absPct.toFixed(1) + "%");
+          }
+          setFinSplitBar("mfBarP", "mfBarI", invested, total);
+          drawFinBarChart("mfCanvas", pts);
+          const tbl = document.getElementById("mfTable");
+          if (tbl) {
+            let html = "<thead><tr><th>Yr</th><th>Invested</th><th>Returns</th><th>Value</th></tr></thead><tbody>";
+            pts.forEach((p) => {
+              html += "<tr><td>" + p.y + "</td><td>" + fmtINR(p.invested) + "</td><td>" + fmtINR(p.gain) + "</td><td>" + fmtINR(p.total) + "</td></tr>";
+            });
+            tbl.innerHTML = html + "</tbody>";
+          }
+        }
+        document.getElementById("mfModeSip").addEventListener("click", () => setMfMode("sip"));
+        document.getElementById("mfModeLump").addEventListener("click", () => setMfMode("lump"));
+        document.getElementById("calcMfBtn").addEventListener("click", computeMf);
+
+        // NSC (5-year annual compounding)
+        function computeNsc() {
+          const P = Math.max(0, parseFloat(document.getElementById("nscP").value) || 0);
+          const r = Math.max(0, parseFloat(document.getElementById("nscR").value) || 0) / 100;
+          let bal = P;
+          let html = "<thead><tr><th>Year</th><th>Opening</th><th>Interest</th><th>Closing</th></tr></thead><tbody>";
+          for (let y = 1; y <= 5; y++) {
+            const open = bal;
+            const interest = open * r;
+            bal = open + interest;
+            html += "<tr><td>Yr " + y + (y < 5 ? " (80C)" : "") + "</td><td>" + fmtINR(open) + "</td><td>" + fmtINR(interest) + "</td><td>" + fmtINR(bal) + "</td></tr>";
+          }
+          const totalInt = bal - P;
+          const kpis = document.getElementById("nscKpis");
+          if (kpis) {
+            kpis.innerHTML = "";
+            addKpiCard(kpis, "Principal", fmtINR(P));
+            addKpiCard(kpis, "Total Interest", fmtINR(totalInt));
+            addKpiCard(kpis, "Maturity (5 Yr)", fmtINR(bal));
+            addKpiCard(kpis, "Total Gain", P > 0 ? ((totalInt / P) * 100).toFixed(2) + "%" : "0%");
+          }
+          setFinSplitBar("nscBarP", "nscBarI", P, bal);
+          const tbl = document.getElementById("nscTable");
+          if (tbl) tbl.innerHTML = html + "</tbody>";
+        }
+        document.getElementById("calcNscBtn").addEventListener("click", computeNsc);
+
+        // FD (Fixed Deposit)
+        function computeFd() {
+          const P = Math.max(0, parseFloat(document.getElementById("fdP").value) || 0);
+          const r = Math.max(0, parseFloat(document.getElementById("fdR").value) || 0) / 100;
+          const tVal = Math.max(0, parseFloat(document.getElementById("fdT").value) || 0);
+          const unit = document.getElementById("fdUnit").value;
+          const freq = parseInt(document.getElementById("fdComp").value, 10);
+          const years = unit === "years" ? tVal : (unit === "months" ? tVal / 12 : tVal / 365);
+          const amount = (t) => freq === 0 ? P * (1 + r * t) : P * Math.pow(1 + r / freq, freq * t);
+          const mat = amount(years);
+          const interest = Math.max(0, mat - P);
+          const apy = freq === 0 ? r * 100 : (Math.pow(1 + r / freq, freq) - 1) * 100;
+          const kpis = document.getElementById("fdKpis");
+          if (kpis) {
+            kpis.innerHTML = "";
+            addKpiCard(kpis, "Principal", fmtINR(P));
+            addKpiCard(kpis, "Interest Earned", fmtINR(interest));
+            addKpiCard(kpis, "Maturity Value", fmtINR(mat));
+            addKpiCard(kpis, "Effective APY", apy.toFixed(2) + "%");
+          }
+          setFinSplitBar("fdBarP", "fdBarI", P, mat);
+          const tbl = document.getElementById("fdTable");
+          if (tbl) {
+            let html = "<thead><tr><th>Period</th><th>Balance</th><th>Interest</th></tr></thead><tbody>";
+            const maxY = Math.max(1, Math.min(40, Math.ceil(years)));
+            for (let y = 1; y <= maxY; y++) {
+              const t = Math.min(y, years);
+              const bal = amount(t);
+              html += "<tr><td>" + (t < y ? t.toFixed(2) + " yr" : "Yr " + y) + "</td><td>" + fmtINR(bal) + "</td><td>" + fmtINR(bal - P) + "</td></tr>";
+            }
+            tbl.innerHTML = html + "</tbody>";
+          }
+        }
+        document.getElementById("calcFdBtn").addEventListener("click", computeFd);
+
+        // RD (Recurring Deposit — Indian Bank / Post Office exact quarterly compounding)
+        function computeRd() {
+          const P = Math.max(0, parseFloat(document.getElementById("rdP").value) || 0);
+          const r = Math.max(0, parseFloat(document.getElementById("rdR").value) || 0) / 100;
+          const rawT = Math.max(1, Math.round(parseFloat(document.getElementById("rdT").value) || 1));
+          const unit = document.getElementById("rdUnit").value;
+          const months = Math.max(1, Math.min(600, unit === "years" ? rawT * 12 : rawT));
+          const rdMaturity = (M) => {
+            let sum = 0;
+            for (let k = 1; k <= M; k++) {
+              const remMonths = M - k + 1;
+              sum += P * Math.pow(1 + r / 4, 4 * (remMonths / 12));
+            }
+            return sum;
+          };
+          const deposited = P * months;
+          const mat = rdMaturity(months);
+          const interest = Math.max(0, mat - deposited);
+          const kpis = document.getElementById("rdKpis");
+          if (kpis) {
+            kpis.innerHTML = "";
+            addKpiCard(kpis, "Total Deposited", fmtINR(deposited));
+            addKpiCard(kpis, "Interest Earned", fmtINR(interest));
+            addKpiCard(kpis, "Maturity Value", fmtINR(mat));
+            addKpiCard(kpis, "Months / Gain", months + " mo · " + (deposited > 0 ? ((interest / deposited) * 100).toFixed(1) : "0") + "%");
+          }
+          setFinSplitBar("rdBarP", "rdBarI", deposited, mat);
+          const tbl = document.getElementById("rdTable");
+          if (tbl) {
+            let html = "<thead><tr><th>Month</th><th>Deposited</th><th>Interest</th><th>Value</th></tr></thead><tbody>";
+            for (let m = 12; m < months; m += 12) {
+              const v = rdMaturity(m);
+              const d = P * m;
+              html += "<tr><td>" + m + " mo</td><td>" + fmtINR(d) + "</td><td>" + fmtINR(v - d) + "</td><td>" + fmtINR(v) + "</td></tr>";
+            }
+            html += "<tr style=\"font-weight:700;\"><td>" + months + " mo</td><td>" + fmtINR(deposited) + "</td><td>" + fmtINR(interest) + "</td><td>" + fmtINR(mat) + "</td></tr>";
+            tbl.innerHTML = html + "</tbody>";
+          }
+        }
+        document.getElementById("calcRdBtn").addEventListener("click", computeRd);
+
+        // NPS (National Pension System)
+        function computeNps() {
+          const P = Math.max(0, parseFloat(document.getElementById("npsP").value) || 0);
+          const r = Math.max(0, parseFloat(document.getElementById("npsR").value) || 0) / 100;
+          const curAge = Math.max(18, Math.min(70, Math.round(parseFloat(document.getElementById("npsAge").value) || 28)));
+          const retAge = Math.max(curAge + 1, Math.min(75, Math.round(parseFloat(document.getElementById("npsRetAge").value) || 60)));
+          const annPct = Math.max(40, Math.min(100, parseFloat(document.getElementById("npsAnnPct").value) || 40)) / 100;
+          const annRate = Math.max(0, parseFloat(document.getElementById("npsAnnRate").value) || 6) / 100;
+          const n = (retAge - curAge) * 12;
+          const i = r / 12;
+          const invested = P * n;
+          const corpus = i === 0 ? invested : P * ((Math.pow(1 + i, n) - 1) / i) * (1 + i);
+          const gain = Math.max(0, corpus - invested);
+          const annuityCorpus = corpus * annPct;
+          const lumpSum = corpus - annuityCorpus;
+          const monthlyPension = annuityCorpus * (annRate / 12);
+          const kpis = document.getElementById("npsKpis");
+          if (kpis) {
+            kpis.innerHTML = "";
+            addKpiCard(kpis, "Total Invested", fmtINR(invested));
+            addKpiCard(kpis, "Wealth Gained", fmtINR(gain));
+            addKpiCard(kpis, "Total Corpus", fmtINR(corpus));
+            addKpiCard(kpis, "Lump Sum (" + Math.round((1 - annPct) * 100) + "%)", fmtINR(lumpSum));
+            addKpiCard(kpis, "Annuity (" + Math.round(annPct * 100) + "%)", fmtINR(annuityCorpus));
+            addKpiCard(kpis, "Est. Monthly Pension", fmtINR(monthlyPension));
+          }
+          setFinSplitBar("npsBarP", "npsBarI", invested, corpus);
+          const note = document.getElementById("npsSummaryNote");
+          if (note) {
+            note.textContent = "Over " + (retAge - curAge) + " years (" + n + " monthly contributions from age " + curAge + " to " + retAge + "), your annuity generates ~" + fmtINR(monthlyPension) + "/month at " + (annRate * 100).toFixed(1) + "% p.a.";
+          }
+        }
+        document.getElementById("calcNpsBtn").addEventListener("click", computeNps);
+
+        // KVP (Kisan Vikas Patra — Money Doubling)
+        const kvpStartInput = document.getElementById("kvpStartDate");
+        if (kvpStartInput && !kvpStartInput.value) {
+          const td = new Date();
+          kvpStartInput.value = td.getFullYear() + "-" + String(td.getMonth() + 1).padStart(2, "0") + "-" + String(td.getDate()).padStart(2, "0");
+        }
+        function computeKvp() {
+          const P = Math.max(0, parseFloat(document.getElementById("kvpP").value) || 0);
+          const r = Math.max(0.001, parseFloat(document.getElementById("kvpR").value) || 7.5) / 100;
+          const exactYears = Math.log(2) / Math.log(1 + r);
+          const totalMonths = Math.round(exactYears * 12);
+          const yrs = Math.floor(totalMonths / 12);
+          const mos = totalMonths % 12;
+          const matVal = P * 2;
+          const startStr = kvpStartInput ? kvpStartInput.value : "";
+          let matDateLabel = "—";
+          if (startStr) {
+            const parts = startStr.split("-").map(Number);
+            if (parts.length === 3 && parts.every(Number.isFinite)) {
+              const d = new Date(parts[0], parts[1] - 1 + totalMonths, parts[2]);
+              matDateLabel = d.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+            }
+          }
+          const kpis = document.getElementById("kvpKpis");
+          if (kpis) {
+            kpis.innerHTML = "";
+            addKpiCard(kpis, "Invested", fmtINR(P));
+            addKpiCard(kpis, "Doubled Value (2×)", fmtINR(matVal));
+            addKpiCard(kpis, "Total Interest", fmtINR(P));
+            addKpiCard(kpis, "Doubling Time", yrs + "y " + mos + "m (" + totalMonths + " mo)");
+            addKpiCard(kpis, "Maturity Date", matDateLabel);
+          }
+          const tbl = document.getElementById("kvpTable");
+          if (tbl) {
+            let html = "<thead><tr><th>Year</th><th>Opening</th><th>Interest</th><th>Closing</th></tr></thead><tbody>";
+            let bal = P;
+            for (let y = 1; y <= Math.floor(exactYears); y++) {
+              const interest = bal * r;
+              const close = bal + interest;
+              html += "<tr><td>Yr " + y + "</td><td>" + fmtINR(bal) + "</td><td>" + fmtINR(interest) + "</td><td>" + fmtINR(close) + "</td></tr>";
+              bal = close;
+            }
+            const rem = exactYears - Math.floor(exactYears);
+            if (rem > 0.005) {
+              html += "<tr style=\"font-weight:700;\"><td>" + yrs + "y " + mos + "m</td><td>" + fmtINR(bal) + "</td><td>" + fmtINR(matVal - bal) + "</td><td>" + fmtINR(matVal) + "</td></tr>";
+            }
+            tbl.innerHTML = html + "</tbody>";
+          }
+        }
+        document.getElementById("calcKvpBtn").addEventListener("click", computeKvp);
+
         /* ===================================================================
            MODULE: Date & Unix Timestamp Calculator
            =================================================================== */
@@ -13884,13 +15517,38 @@
           if (isNaN(a.getTime()) || isNaN(b.getTime())) { out.textContent = "—"; return; }
           const diffDays = Math.round((b - a) / 86400000);
           const absD = Math.abs(diffDays);
-          let weekdays = 0;
           const lo = a <= b ? a : b, hi = a <= b ? b : a;
-          for (let d = new Date(lo); d < hi; d.setUTCDate(d.getUTCDate() + 1)) {
-            const dow = d.getUTCDay(); if (dow !== 0 && dow !== 6) weekdays++;
+          let years = hi.getUTCFullYear() - lo.getUTCFullYear();
+          let months = hi.getUTCMonth() - lo.getUTCMonth();
+          let days = hi.getUTCDate() - lo.getUTCDate();
+          if (days < 0) {
+            months -= 1;
+            if (months < 0) { years -= 1; months += 12; }
+            const anchorYear = lo.getUTCFullYear() + years;
+            const anchorMonth = lo.getUTCMonth() + months;
+            const maxAnchorDay = new Date(Date.UTC(anchorYear, anchorMonth + 1, 0)).getUTCDate();
+            const anchor = new Date(Date.UTC(anchorYear, anchorMonth, Math.min(lo.getUTCDate(), maxAnchorDay)));
+            days = Math.round((hi - anchor) / 86400000);
+          } else if (months < 0) {
+            years -= 1;
+            months += 12;
           }
-          out.textContent = diffDays + " days (" + Math.floor(absD / 7) + "w " + (absD % 7) + "d)\n≈ " +
-            (absD / 30.4375).toFixed(2) + " months  ·  " + (absD / 365.25).toFixed(2) + " years\nWeekdays: " + weekdays;
+          const yLbl = years === 1 ? "year" : "years";
+          const mLbl = months === 1 ? "month" : "months";
+          const dLbl = days === 1 ? "day" : "days";
+          const sign = diffDays < 0 ? "−" : "";
+          const fullWeeks = Math.floor(absD / 7);
+          let weekdays = fullWeeks * 5;
+          const rem = absD % 7;
+          const startDow = lo.getUTCDay();
+          for (let i = 0; i < rem; i++) {
+            const dow = (startDow + i) % 7;
+            if (dow !== 0 && dow !== 6) weekdays++;
+          }
+          const totLbl = absD === 1 ? "day" : "days";
+          out.textContent = sign + years + " " + yLbl + ", " + months + " " + mLbl + ", " + days + " " + dLbl +
+            "\nTotal: " + diffDays + " " + totLbl + " (" + fullWeeks + "w " + rem + "d)" +
+            "\nWeekdays: " + weekdays;
         }
         function calcDateAdd() {
           const a = new Date(document.getElementById("dateStart").value + "T00:00:00Z");
@@ -14006,9 +15664,21 @@
                 continue;
               }
             }
-            // Plain chunk until next √, ∛, or ^
+            // Subscript logarithm: log_b( -> log<sub>b</sub>(
+            if (str.startsWith("log_", i)) {
+              const lm = str.slice(i).match(/^log_([0-9]+(?:\.[0-9]+)?|e|π|pi)/i);
+              if (lm) {
+                frag.appendChild(document.createTextNode("log"));
+                const sub = document.createElement("sub");
+                sub.textContent = lm[1].toLowerCase() === "pi" ? "π" : lm[1];
+                frag.appendChild(sub);
+                i += lm[0].length;
+                continue;
+              }
+            }
+            // Plain chunk until next √, ∛, ^, or log_
             let next = i + 1;
-            while (next < str.length && str[next] !== "^" && str[next] !== "√" && str[next] !== "∛") next++;
+            while (next < str.length && str[next] !== "^" && str[next] !== "√" && str[next] !== "∛" && !str.startsWith("log_", next)) next++;
             appendFormattedAtom(frag, str.slice(i, next));
             i = next;
           }
@@ -14390,17 +16060,285 @@
            MODULE: Stats Pro (Distributions + Linear/Quad/Exp Curve Fit)
            =================================================================== */
         function switchStatsTab(which) {
-          ["Desc", "Dist", "Reg"].forEach((k) => {
+          ["Desc", "Freq", "Dist", "Reg"].forEach((k) => {
             const active = k === which;
-            document.getElementById("statsTab" + k).setAttribute("aria-pressed", String(active));
-            document.getElementById("statsPane" + k).style.display = active ? (k === "Desc" ? "flex" : "grid") : "none";
+            const tabBtn = document.getElementById("statsTab" + k);
+            const paneEl = document.getElementById("statsPane" + k);
+            if (tabBtn) tabBtn.setAttribute("aria-pressed", String(active));
+            if (paneEl) paneEl.style.display = active ? (k === "Desc" || k === "Freq" ? "flex" : "grid") : "none";
           });
+          if (which === "Freq") setTimeout(computeFreqDist, 0);
           if (which === "Dist") setTimeout(drawDist, 0);
           if (which === "Reg") setTimeout(fitRegression, 0);
         }
         document.getElementById("statsTabDesc").addEventListener("click", () => switchStatsTab("Desc"));
+        document.getElementById("statsTabFreq").addEventListener("click", () => switchStatsTab("Freq"));
         document.getElementById("statsTabDist").addEventListener("click", () => switchStatsTab("Dist"));
         document.getElementById("statsTabReg").addEventListener("click", () => switchStatsTab("Reg"));
+
+        // --- Frequency Distribution Calculator (Grouped & Discrete) ---
+        function parseFreqDistribution(rawText) {
+          const lines = String(rawText || "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+          const rows = [];
+          let hasInterval = false;
+          for (const line of lines) {
+            // Support "0-10, 5", "0 - 10 5", "0 to 10, 5", or "15, 4"
+            const parts = line.split(/[,\t;:]+/).map((s) => s.trim()).filter(Boolean);
+            let label = "", fStr = "";
+            if (parts.length >= 2) {
+              label = parts[0]; fStr = parts[1];
+            } else {
+              const sp = line.split(/\s+/);
+              if (sp.length >= 2) { fStr = sp.pop(); label = sp.join(" "); }
+              else continue;
+            }
+            const f = parseFloat(fStr);
+            if (!Number.isFinite(f) || f < 0) continue;
+            // Detect interval like "0-10", "-5 to 5", "10–20"
+            const iv = label.match(/^(-?\d*\.?\d+)\s*(?:–|—|-|to)\s*(-?\d*\.?\d+)$/i);
+            if (iv) {
+              const lo = parseFloat(iv[1]), hi = parseFloat(iv[2]);
+              if (Number.isFinite(lo) && Number.isFinite(hi) && hi > lo) {
+                hasInterval = true;
+                rows.push({ kind: "interval", label: lo + "–" + hi, lo, hi, x: (lo + hi) / 2, f });
+                continue;
+              }
+            }
+            const xVal = parseFloat(label);
+            if (Number.isFinite(xVal)) {
+              rows.push({ kind: "discrete", label: String(xVal), lo: xVal, hi: xVal, x: xVal, f });
+            }
+          }
+          return { rows, isGrouped: hasInterval && rows.every((r) => r.kind === "interval") };
+        }
+
+        function computeFreqStats(parsed) {
+          const { rows, isGrouped } = parsed;
+          if (!rows.length) return { error: "Enter valid rows (e.g. 0-10, 5 or 20, 7)." };
+          const ordered = rows.slice().sort((a, b) => a.lo - b.lo || a.hi - b.hi);
+          let N = 0, sumFX = 0;
+          ordered.forEach((r) => { N += r.f; sumFX += r.f * r.x; });
+          if (N <= 0) return { error: "Total frequency (N = Σf) must be greater than 0." };
+          const mean = sumFX / N;
+
+          let cf = 0, sumFXDev2 = 0;
+          const table = ordered.map((r) => {
+            cf += r.f;
+            const dev2 = r.f * (r.x - mean) * (r.x - mean);
+            sumFXDev2 += dev2;
+            return { ...r, cf, fx: r.f * r.x, dev2 };
+          });
+
+          const varPop = sumFXDev2 / N;
+          const sdPop = Math.sqrt(varPop);
+          const varSample = N > 1 ? sumFXDev2 / (N - 1) : NaN;
+          const sdSample = N > 1 ? Math.sqrt(varSample) : NaN;
+          const cvPop = Math.abs(mean) > 1e-12 ? (sdPop / Math.abs(mean)) * 100 : NaN;
+          const cvSample = (Number.isFinite(sdSample) && Math.abs(mean) > 1e-12) ? (sdSample / Math.abs(mean)) * 100 : NaN;
+
+          let median = NaN, modeText = "—", modeNumeric = NaN, modalIdx = -1;
+          let maxF = -1;
+          table.forEach((r, i) => { if (r.f > maxF) { maxF = r.f; modalIdx = i; } });
+
+          if (isGrouped) {
+            // Adjust inclusive class boundaries (e.g. 0-9, 10-19) by half the gap
+            const adj = table.map((r, i) => {
+              const prevGap = i > 0 ? Math.max(0, r.lo - table[i - 1].hi) : (table.length > 1 ? Math.max(0, table[1].lo - r.hi) : 0);
+              const nextGap = i < table.length - 1 ? Math.max(0, table[i + 1].lo - r.hi) : prevGap;
+              const loB = r.lo - prevGap / 2;
+              const hiB = r.hi + nextGap / 2;
+              return { loB, hiB, h: hiB - loB };
+            });
+            // Median class where CF >= N/2
+            const halfN = N / 2;
+            let medIdx = table.findIndex((r) => r.cf >= halfN - 1e-12);
+            if (medIdx < 0) medIdx = table.length - 1;
+            const prevCF = medIdx > 0 ? table[medIdx - 1].cf : 0;
+            const fm = table[medIdx].f;
+            median = fm > 0 ? adj[medIdx].loB + ((halfN - prevCF) / fm) * adj[medIdx].h : table[medIdx].x;
+
+            // Modal class formula: L + ((f1 - f0) / (2f1 - f0 - f2)) * h
+            const allEqualFreq = table.length > 1 && table.every((r) => Math.abs(r.f - maxF) < 1e-12);
+            if (allEqualFreq) {
+              modalIdx = -1;
+              modeNumeric = NaN;
+              modeText = "No mode (uniform)";
+            } else {
+              const f1 = table[modalIdx].f;
+              const f0 = modalIdx > 0 ? table[modalIdx - 1].f : 0;
+              const f2 = modalIdx < table.length - 1 ? table[modalIdx + 1].f : 0;
+              const denom = 2 * f1 - f0 - f2;
+              modeNumeric = Math.abs(denom) > 1e-12
+                ? adj[modalIdx].loB + ((f1 - f0) / denom) * adj[modalIdx].h
+                : table[modalIdx].x;
+              modeText = formatNumber(modeNumeric, "NORM");
+            }
+          } else {
+            // Discrete median via CF
+            const pos1 = N / 2;
+            if (Math.abs(N % 2) < 1e-9) {
+              const v1 = table.find((r) => r.cf >= pos1 - 1e-12).x;
+              const v2 = table.find((r) => r.cf >= pos1 + 1 - 1e-12).x;
+              median = (v1 + v2) / 2;
+            } else {
+              median = table.find((r) => r.cf >= (N + 1) / 2 - 1e-12).x;
+            }
+            const modes = table.filter((r) => Math.abs(r.f - maxF) < 1e-12).map((r) => formatNumber(r.x, "NORM"));
+            const isUniform = modes.length === table.length && table.length > 1;
+            modeText = isUniform ? "No mode (uniform)" : modes.join(", ");
+            modalIdx = isUniform ? -1 : modalIdx;
+            modeNumeric = isUniform ? NaN : table[modalIdx].x;
+          }
+
+          return {
+            isGrouped, N, sumFX, sumFXDev2, mean, median, modeText, modeNumeric, modalIdx,
+            varPop, sdPop, varSample, sdSample, cvPop, cvSample, table,
+          };
+        }
+
+        function computeFreqDist() {
+          const inp = document.getElementById("freqInput");
+          const sumOut = document.getElementById("freqSummaryOut");
+          const kpiHost = document.getElementById("freqKpis");
+          const tbody = document.querySelector("#freqTable tbody");
+          const canvas = document.getElementById("freqCanvas");
+          if (!inp || !sumOut || !kpiHost || !tbody) return;
+          kpiHost.innerHTML = "";
+          tbody.innerHTML = "";
+
+          const parsed = parseFreqDistribution(inp.value);
+          const res = computeFreqStats(parsed);
+          if (res.error) {
+            sumOut.classList.add("is-error");
+            sumOut.textContent = res.error;
+            return;
+          }
+          sumOut.classList.remove("is-error");
+          const fmt = (v) => Number.isFinite(v) ? formatNumber(v, "NORM") : "—";
+          sumOut.textContent = (res.isGrouped ? "Grouped Class Interval" : "Discrete") +
+            " Distribution  ·  N = " + fmt(res.N) +
+            "  ·  Mean = " + fmt(res.mean) +
+            "  ·  Median = " + fmt(res.median) +
+            "  ·  Mode = " + res.modeText +
+            "\nPop SD (σ) = " + fmt(res.sdPop) + "  ·  Sample SD (s) = " + fmt(res.sdSample) +
+            "  ·  CV (σ/x̄) = " + (Number.isFinite(res.cvPop) ? res.cvPop.toFixed(2) + "%" : "—") +
+            "  ·  CV (s/x̄) = " + (Number.isFinite(res.cvSample) ? res.cvSample.toFixed(2) + "%" : "—");
+
+          const addKpi = (k, vStr) => {
+            const box = document.createElement("div"); box.className = "kpi-box";
+            const kEl = document.createElement("div"); kEl.className = "kpi-k"; kEl.textContent = k;
+            const vEl = document.createElement("div"); vEl.className = "kpi-v"; vEl.textContent = vStr;
+            box.append(kEl, vEl); kpiHost.appendChild(box);
+          };
+          addKpi("Total (N = Σf)", fmt(res.N));
+          addKpi("Mean (x̄)", fmt(res.mean));
+          addKpi("Median", fmt(res.median));
+          addKpi("Mode", res.modeText);
+          addKpi("Pop SD (σ)", fmt(res.sdPop));
+          addKpi("Sample SD (s)", fmt(res.sdSample));
+          addKpi("CV (σ/x̄ × 100%)", Number.isFinite(res.cvPop) ? res.cvPop.toFixed(2) + "%" : "—");
+          addKpi("CV Sample (s/x̄)", Number.isFinite(res.cvSample) ? res.cvSample.toFixed(2) + "%" : "—");
+
+          res.table.forEach((r) => {
+            const tr = document.createElement("tr");
+            tr.innerHTML =
+              "<td>" + r.label + "</td>" +
+              "<td>" + cleanNumber(r.x) + "</td>" +
+              "<td>" + cleanNumber(r.f) + "</td>" +
+              "<td>" + cleanNumber(r.cf) + "</td>" +
+              "<td>" + cleanNumber(r.fx) + "</td>" +
+              "<td>" + cleanNumber(r.dev2) + "</td>";
+            tbody.appendChild(tr);
+          });
+          const totTr = document.createElement("tr");
+          totTr.style.fontWeight = "700";
+          totTr.innerHTML =
+            "<td>Total</td><td>—</td><td>" + cleanNumber(res.N) + "</td><td>—</td><td>" +
+            cleanNumber(res.sumFX) + "</td><td>" + cleanNumber(res.sumFXDev2) + "</td>";
+          tbody.appendChild(totTr);
+
+          // Draw histogram with Mean, Median & Mode highlight
+          if (!canvas) return;
+          const rect = canvas.getBoundingClientRect();
+          const dpr = window.devicePixelRatio || 1;
+          const W = rect.width || 320, H = rect.height || 200;
+          if (rect.width > 0 && rect.height > 0) {
+            canvas.width = Math.round(rect.width * dpr);
+            canvas.height = Math.round(rect.height * dpr);
+          }
+          const ctx = canvas.getContext("2d");
+          if (rect.width > 0 && rect.height > 0) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          const cs = getComputedStyle(document.documentElement);
+          const bg = cs.getPropertyValue("--bg-chassis").trim() || "#ffffff";
+          const txt = cs.getPropertyValue("--text-secondary").trim() || "#4b5563";
+          const grid = cs.getPropertyValue("--border-subtle").trim() || "#dde2e9";
+          ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+          const padL = 32, padR = 14, padT = 18, padB = 28;
+          const plotW = W - padL - padR, plotH = H - padT - padB;
+          const maxF = Math.max(...res.table.map((r) => r.f), 1);
+          const n = res.table.length;
+          const bw = plotW / n;
+
+          ctx.strokeStyle = grid; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(padL, padT + plotH); ctx.lineTo(W - padR, padT + plotH); ctx.stroke();
+
+          res.table.forEach((r, i) => {
+            const bh = (r.f / maxF) * plotH;
+            const bx = padL + i * bw + (res.isGrouped ? 1 : 4);
+            const wBar = Math.max(4, bw - (res.isGrouped ? 2 : 8));
+            const by = padT + plotH - bh;
+            ctx.fillStyle = i === res.modalIdx ? "rgba(245, 158, 11, 0.72)" : "rgba(37, 99, 235, 0.55)";
+            ctx.fillRect(bx, by, wBar, bh);
+            ctx.strokeStyle = i === res.modalIdx ? "#d97706" : "#2563eb";
+            ctx.lineWidth = 1;
+            ctx.strokeRect(bx, by, wBar, bh);
+            ctx.fillStyle = txt; ctx.font = "10px system-ui,sans-serif"; ctx.textAlign = "center";
+            ctx.fillText(r.label, bx + wBar / 2, padT + plotH + 14);
+            if (bh > 12) ctx.fillText(cleanNumber(r.f), bx + wBar / 2, by - 4);
+          });
+
+          // Draw Mean & Median vertical marker lines aligned to bar positions
+          const xMin = res.isGrouped ? res.table[0].lo : res.table[0].x;
+          const xMax = res.isGrouped ? res.table[n - 1].hi : res.table[n - 1].x;
+          const toX = (xv) => {
+            if (res.isGrouped) {
+              return xMax > xMin ? padL + ((xv - xMin) / (xMax - xMin)) * plotW : padL + plotW / 2;
+            }
+            if (n <= 1) return padL + plotW / 2;
+            if (xv <= res.table[0].x) return padL + 0.5 * bw;
+            if (xv >= res.table[n - 1].x) return padL + (n - 0.5) * bw;
+            for (let i = 0; i < n - 1; i++) {
+              const x0 = res.table[i].x, x1 = res.table[i + 1].x;
+              if (xv >= x0 && xv <= x1) {
+                const t = x1 > x0 ? (xv - x0) / (x1 - x0) : 0;
+                return padL + (i + 0.5 + t) * bw;
+              }
+            }
+            return padL + plotW / 2;
+          };
+          const drawMarker = (xv, col, lbl) => {
+            if (!Number.isFinite(xv)) return;
+            const px = Math.max(padL, Math.min(W - padR, toX(xv)));
+            ctx.save();
+            ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.setLineDash([4, 3]);
+            ctx.beginPath(); ctx.moveTo(px, padT); ctx.lineTo(px, padT + plotH); ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = col; ctx.font = "bold 10px system-ui,sans-serif"; ctx.textAlign = "center";
+            ctx.fillText(lbl, px, padT - 4);
+            ctx.restore();
+          };
+          drawMarker(res.mean, "#0891b2", "x̄");
+          drawMarker(res.median, "#db2777", "Med");
+        }
+        document.getElementById("freqCalcBtn").addEventListener("click", computeFreqDist);
+        document.getElementById("freqSampleGroupedBtn").addEventListener("click", () => {
+          document.getElementById("freqInput").value = "0-10, 5\n10-20, 12\n20-30, 18\n30-40, 10\n40-50, 5";
+          computeFreqDist();
+        });
+        document.getElementById("freqSampleDiscreteBtn").addEventListener("click", () => {
+          document.getElementById("freqInput").value = "10, 4\n20, 7\n30, 12\n40, 5\n50, 2";
+          computeFreqDist();
+        });
 
         // Special math helpers (erf, logGamma, factorial)
         function erfApprox(x) {
@@ -14804,7 +16742,7 @@
           const ppl = Math.max(1, parseInt(document.getElementById("tipPeople").value, 10) || 1);
           const tip = bill * (tipP / 100), tot = bill + tip;
           document.getElementById("tipResult").textContent =
-            "Tip: " + fmtMoney(tip) + "   Total: " + fmtMoney(tot) + "\nPer person (" + ppl + "): " + fmtMoney(tot / ppl);
+            "Tip: " + fmtINR(tip) + "   Total: " + fmtINR(tot) + "\nPer person (" + ppl + "): " + fmtINR(tot / ppl);
 
           const price = parseFloat(document.getElementById("discPrice").value) || 0;
           const off = parseFloat(document.getElementById("discPct").value) || 0;
@@ -14813,7 +16751,7 @@
           const sub = price - saved;
           const taxAmt = sub * (tax / 100);
           document.getElementById("discResult").textContent =
-            "Saved: " + fmtMoney(saved) + "   Subtotal: " + fmtMoney(sub) + "\nTax: " + fmtMoney(taxAmt) + "   Final: " + fmtMoney(sub + taxAmt);
+            "Saved: " + fmtINR(saved) + "   Subtotal: " + fmtINR(sub) + "\nTax: " + fmtINR(taxAmt) + "   Final: " + fmtINR(sub + taxAmt);
 
           const cost = parseFloat(document.getElementById("mgCost").value) || 0;
           const rev = parseFloat(document.getElementById("mgRev").value) || 0;
@@ -14821,7 +16759,7 @@
           const margin = rev ? (prof / rev) * 100 : 0;
           const markup = cost ? (prof / cost) * 100 : 0;
           document.getElementById("mgResult").textContent =
-            "Profit: " + fmtMoney(prof) + "\nMargin: " + cleanNumber(margin) + "%   Markup: " + cleanNumber(markup) + "%";
+            (prof < 0 ? "Loss: " : "Profit: ") + fmtINR(prof) + "\nMargin: " + cleanNumber(margin) + "%   Markup: " + cleanNumber(markup) + "%";
         }
         function evalCustomUnit() {
           const expr = document.getElementById("cuExpr").value.trim();
@@ -15039,9 +16977,51 @@
           const cm = s.match(/^(\d+\.?\d*)\*(.+)$/);
           if (cm) { coeff *= parseFloat(cm[1]); s = cm[2]; }
           else {
-            const cm2 = s.match(/^(\d+\.?\d*)(\(|x|sin\(|cos\(|tan\(|cot\(|sec\(|csc\(|ln\(|e\^|√\()/);
+            const cm2 = s.match(/^(\d+\.?\d*)(\(|x|sinh\(|cosh\(|tanh\(|sech\(|csch\(|coth\(|asin\(|acos\(|atan\(|asinh\(|acosh\(|atanh\(|sin\(|cos\(|tan\(|cot\(|sec\(|csc\(|ln\(|log\(|e\^|√\(|sqrt\(|cbrt\(|abs\()/);
             if (cm2) { coeff *= parseFloat(cm2[1]); s = s.slice(cm2[1].length); }
           }
+
+          // Helper: integrate constant k / (a*x^2 + b*x + c)
+          const integrateConstOverQuad = (k, q, labelRaw) => {
+            const kk = k / q.a, b1 = q.b / q.a, c1 = q.c / q.a;
+            const disc = b1 * b1 - 4 * c1;
+            if (disc > 1e-10) {
+              const r1 = (-b1 + Math.sqrt(disc)) / 2;
+              const r2 = (-b1 - Math.sqrt(disc)) / 2;
+              const A = kk / (r1 - r2);
+              const B = -A;
+              const f1 = r1 >= 0 ? "x-" + normNum(r1) : "x+" + normNum(Math.abs(r1));
+              const f2 = r2 >= 0 ? "x-" + normNum(r2) : "x+" + normNum(Math.abs(r2));
+              return {
+                expr: fmtCoeff(A, "ln(abs(" + f1 + "))") + (B >= 0 ? "+" : "-") + fmtCoeff(Math.abs(B), "ln(abs(" + f2 + "))"),
+                rule: "Partial fractions for " + labelRaw + ": " + normNum(A) + "/(" + f1 + ") + " + normNum(B) + "/(" + f2 + ")",
+              };
+            } else if (Math.abs(disc) <= 1e-10) {
+              const r = -b1 / 2;
+              const f = r >= 0 ? "x-" + normNum(r) : "x+" + normNum(Math.abs(r));
+              return { expr: fmtCoeff(-kk, "1/(" + f + ")"), rule: "Repeated root for " + labelRaw + ": −" + normNum(kk) + "/(" + f + ")" };
+            } else {
+              const h = b1 / 2;
+              const s2 = c1 - h * h;
+              const sVal = Math.sqrt(s2);
+              const uPart = Math.abs(h) < 1e-10 ? "x" : "(x" + (h > 0 ? "+" + normNum(h) : normNum(h)) + ")";
+              return { expr: fmtCoeff(kk / sVal, "atan(" + uPart + "/" + normNum(sVal) + ")"), rule: "Completing the square (atan): (" + normNum(kk / sVal) + ")atan(" + uPart + "/" + normNum(sVal) + ")" };
+            }
+          };
+
+          // Helper: parse linear p*x + q (allowing zero x term)
+          const parseLinAny = (raw) => {
+            const parts = splitTopTerms(raw);
+            let p = 0, q = 0;
+            for (const t of parts) {
+              const cl = t.replace(/\*/g, "");
+              let lm;
+              if ((lm = cl.match(/^([+-]?\d*\.?\d*)x$/))) p += lm[1] === "" || lm[1] === "+" ? 1 : lm[1] === "-" ? -1 : parseFloat(lm[1]);
+              else if (/^[+-]?\d+\.?\d*$/.test(cl)) q += parseFloat(cl);
+              else return null;
+            }
+            return { p, q };
+          };
 
           // Pure constant
           if (/^\d+\.?\d*$/.test(s)) {
@@ -15051,8 +17031,22 @@
           if (s === "x") {
             return { expr: fmtCoeff(coeff / 2, "x^2"), rule: "Power rule: ∫ " + fmtCoeff(coeff, "x") + " dx = (" + normNum(coeff) + "/2)x²" };
           }
+          // abs(x)
+          if (s === "abs(x)") {
+            return { expr: fmtCoeff(coeff * 0.5, "x*abs(x)"), rule: "Piecewise absolute value: ∫ |x| dx = ½x|x|" };
+          }
+          // Fractional exponent x^(p/q)
+          let m = s.match(/^x\^\(([+-]?\d+\.?\d*)\/([+-]?\d+\.?\d*)\)$/);
+          if (m) {
+            const p = parseFloat(m[1]) / parseFloat(m[2]);
+            if (Number.isFinite(p)) {
+              if (Math.abs(p + 1) < 1e-10) return { expr: fmtCoeff(coeff, "ln(abs(x))"), rule: "Log rule: ∫ x⁻¹ dx = ln|x|" };
+              const np = p + 1;
+              return { expr: fmtCoeff(coeff / np, "x^(" + normNum(np) + ")"), rule: "Power rule (fractional exponent): ∫ x^(" + normNum(p) + ") dx = x^(" + normNum(np) + ")/" + normNum(np) };
+            }
+          }
           // x^n
-          let m = s.match(/^x\^\(?([+-]?\d+\.?\d*)\)?$/);
+          m = s.match(/^x\^\(?([+-]?\d+\.?\d*)\)?$/);
           if (m) {
             const p = parseFloat(m[1]);
             if (Math.abs(p + 1) < 1e-10) return { expr: fmtCoeff(coeff, "ln(abs(x))"), rule: "Log rule: ∫ " + normNum(coeff) + "·x⁻¹ dx = " + fmtCoeff(coeff, "ln|x|") };
@@ -15061,9 +17055,63 @@
             const ex = Math.abs(np - 1) < 1e-10 ? "x" : "x^" + (np < 0 ? "(" + normNum(np) + ")" : normNum(np));
             return { expr: fmtCoeff(nc, ex), rule: "Power rule: ∫ x^" + normNum(p) + " dx = x^" + normNum(np) + "/" + normNum(np) };
           }
-          // √(x)
+          // √(x), cbrt(x), √(ax+b)
           if (s === "√(x)" || s === "sqrt(x)") {
             return { expr: fmtCoeff((coeff * 2) / 3, "x^(1.5)"), rule: "Power rule: ∫ √x dx = (2/3)x^(3/2)" };
+          }
+          if (s === "cbrt(x)" || s === "∛(x)") {
+            return { expr: fmtCoeff((coeff * 3) / 4, "x^(4/3)"), rule: "Power rule: ∫ ∛x dx = (3/4)x^(4/3)" };
+          }
+          // √(ax+b) or √(a^2-x^2) or √(x^2±a^2)
+          if ((m = s.match(/^(?:√|sqrt)\(([^()]+)\)$/))) {
+            const inner = m[1];
+            const lin = parseLinearAxB(inner);
+            if (lin) {
+              const uStr = fmtLin(lin.a, lin.b);
+              return { expr: fmtCoeff((coeff * 2) / (3 * lin.a), "(" + uStr + ")^(1.5)"), rule: "u-sub root rule (u = " + uStr + "): (2/" + normNum(3 * lin.a) + ")(" + uStr + ")^(3/2)" };
+            }
+            const q = parseQuadPoly(inner);
+            if (q && Math.abs(q.b) < 1e-10) {
+              if (q.a < 0 && q.c > 0 && Math.abs(q.a + 1) < 1e-10) {
+                const a2 = q.c, aVal = Math.sqrt(a2);
+                return { expr: fmtCoeff(coeff * 0.5, "(x*sqrt(" + normNum(a2) + "-x^2)+" + normNum(a2) + "*asin(x/" + normNum(aVal) + "))"), rule: "Trig substitution (x = " + normNum(aVal) + "sin θ): ∫ √(" + normNum(a2) + "−x²) dx" };
+              }
+              if (q.a > 0 && Math.abs(q.a - 1) < 1e-10 && q.c > 0) {
+                const a2 = q.c;
+                return { expr: fmtCoeff(coeff * 0.5, "(x*sqrt(x^2+" + normNum(a2) + ")+" + normNum(a2) + "*ln(abs(x+sqrt(x^2+" + normNum(a2) + "))))"), rule: "Trig substitution (x = " + normNum(Math.sqrt(a2)) + "tan θ): ∫ √(x²+" + normNum(a2) + ") dx" };
+              }
+              if (q.a > 0 && Math.abs(q.a - 1) < 1e-10 && q.c < 0) {
+                const a2 = -q.c;
+                return { expr: fmtCoeff(coeff * 0.5, "(x*sqrt(x^2-" + normNum(a2) + ")-" + normNum(a2) + "*ln(abs(x+sqrt(x^2-" + normNum(a2) + "))))"), rule: "Trig substitution (x = " + normNum(Math.sqrt(a2)) + "sec θ): ∫ √(x²−" + normNum(a2) + ") dx" };
+              }
+            }
+          }
+          // k / √(ax+b), k / √(a^2-x^2), k / √(x^2±a^2)
+          if ((m = s.match(/^(\d+\.?\d*)\/(?:√|sqrt)\(([^()]+)\)$/))) {
+            const k = coeff * parseFloat(m[1]), inner = m[2];
+            const lin = parseLinearAxB(inner);
+            if (lin) {
+              const uStr = fmtLin(lin.a, lin.b);
+              return { expr: fmtCoeff((2 * k) / lin.a, "sqrt(" + uStr + ")"), rule: "u-sub inverse root (u = " + uStr + "): " + normNum((2 * k) / lin.a) + "√(" + uStr + ")" };
+            }
+            const q = parseQuadPoly(inner);
+            if (q && Math.abs(q.b) < 1e-10) {
+              if (q.a < 0 && q.c > 0 && Math.abs(q.a + 1) < 1e-10) {
+                const aVal = Math.sqrt(q.c);
+                return { expr: fmtCoeff(k, "asin(x/" + normNum(aVal) + ")"), rule: "Inverse trig rule: " + fmtCoeff(k, "arcsin(x/" + normNum(aVal) + ")") };
+              }
+              if (q.a > 0 && Math.abs(q.a - 1) < 1e-10 && q.c > 0) {
+                return { expr: fmtCoeff(k, "ln(abs(x+sqrt(x^2+" + normNum(q.c) + ")))"), rule: "Trig/Hyperbolic sub: ∫ " + normNum(k) + "/√(x²+" + normNum(q.c) + ") dx = ln|x+√(x²+" + normNum(q.c) + ")|" };
+              }
+              if (q.a > 0 && Math.abs(q.a - 1) < 1e-10 && q.c < 0) {
+                return { expr: fmtCoeff(k, "ln(abs(x+sqrt(x^2-" + normNum(-q.c) + ")))"), rule: "Trig sub: ∫ " + normNum(k) + "/√(x²−" + normNum(-q.c) + ") dx = ln|x+√(x²−" + normNum(-q.c) + ")|" };
+              }
+            }
+          }
+          // 1 / (x * √(x^2 - a^2)) -> (1/a)*atan(sqrt(x^2-a^2)/a)
+          if ((m = s.match(/^(\d+\.?\d*)\/\(x\*(?:√|sqrt)\(x\^2-(\d+\.?\d*)\)\)$/))) {
+            const k = coeff * parseFloat(m[1]), a2 = parseFloat(m[2]), aVal = Math.sqrt(a2);
+            return { expr: fmtCoeff(k / aVal, "atan(sqrt(x^2-" + normNum(a2) + ")/" + normNum(aVal) + ")"), rule: "Inverse secant substitution: (" + normNum(k / aVal) + ")arcsec(x/" + normNum(aVal) + ")" };
           }
           // k / x or k / x^n
           if ((m = s.match(/^(\d+\.?\d*)\/x$/))) {
@@ -15117,23 +17165,263 @@
             }
           }
 
-          // Trig with linear u-substitution: sin(ax+b), cos(ax+b), sec(ax+b)^2
-          if ((m = s.match(/^sin\(([^)]+)\)$/))) {
+          // 1/(x*ln(x)) and (ln(x))^n / x
+          if (s === "1/(x*ln(x))") {
+            return { expr: fmtCoeff(coeff, "ln(abs(ln(abs(x))))"), rule: "u-sub (u = ln|x|, du = dx/x): ln|ln|x||" };
+          }
+          if ((m = s.match(/^ln\(x\)\/x$/))) {
+            return { expr: fmtCoeff(coeff * 0.5, "(ln(abs(x)))^2"), rule: "u-sub (u = ln x, du = dx/x): ½(ln|x|)²" };
+          }
+          if ((m = s.match(/^\(?ln\(x\)\)?\^\(?(\d+)\)?\/x$/))) {
+            const nPow = parseInt(m[1], 10);
+            if (nPow >= 1 && nPow <= 20) {
+              return { expr: fmtCoeff(coeff / (nPow + 1), "(ln(abs(x)))^" + (nPow + 1)), rule: "u-sub (u = ln x): (ln|x|)^" + (nPow + 1) + "/" + (nPow + 1) };
+            }
+          }
+          // Exponential rational u-subs: e^x/(1+e^x), 1/(1+e^x), e^x/(1+e^(2x))
+          if (s === "e^x/(1+e^x)" || s === "e^x/(e^x+1)") {
+            return { expr: fmtCoeff(coeff, "ln(1+e^x)"), rule: "u-sub (u = 1 + eˣ, du = eˣ dx): ln(1 + eˣ)" };
+          }
+          if (s === "1/(1+e^x)" || s === "1/(e^x+1)") {
+            return { expr: fmtCoeff(coeff, "(x-ln(1+e^x))"), rule: "Algebraic rewrite (1 − eˣ/(1+eˣ)): x − ln(1 + eˣ)" };
+          }
+          if (s === "e^x/(1+e^(2*x))" || s === "e^x/(1+e^(2x))") {
+            return { expr: fmtCoeff(coeff, "atan(e^x)"), rule: "u-sub (u = eˣ, du = eˣ dx): arctan(eˣ)" };
+          }
+
+          // Integration by parts: ln(ax+b), (ln(x))^n, x^n*ln(x), x^n*e^(ax), x^n*sin(ax), x^n*cos(ax), e^(ax)*sin/cos(bx), inverse trig/hyp
+          if ((m = s.match(/^ln\(([^()]+)\)$/))) {
+            const lin = parseLinearAxB(m[1]);
+            if (lin) {
+              const uStr = fmtLin(lin.a, lin.b);
+              return { expr: fmtCoeff(coeff / lin.a, "((" + uStr + ")*ln(abs(" + uStr + "))-(" + uStr + "))"), rule: "By parts (u = ln(" + uStr + "), dv = dx)" };
+            }
+          }
+          if ((m = s.match(/^\(?ln\(x\)\)?\^\(?(\d+)\)?$/))) {
+            const nPow = parseInt(m[1], 10);
+            if (nPow >= 2 && nPow <= 4) {
+              // ∫ (ln x)^n dx = x Σ_{k=0}^n (-1)^k * (n!/(n-k)!) * (ln x)^(n-k)
+              const parts = [];
+              let fact = 1;
+              for (let k = 0; k <= nPow; k++) {
+                if (k > 0) fact *= (nPow - k + 1);
+                const sgn = k % 2 === 0 ? "+" : "-";
+                const p = nPow - k;
+                const body = p === 0 ? "1" : (p === 1 ? "ln(abs(x))" : "(ln(abs(x)))^" + p);
+                parts.push((k === 0 ? "" : sgn) + fmtCoeff(fact, body));
+              }
+              return { expr: fmtCoeff(coeff, "x*(" + parts.join("") + ")"), rule: "Repeated by parts (u = (ln x)^" + nPow + ", dv = dx)" };
+            }
+          }
+          if ((m = s.match(/^x(?:\^\(?([+-]?\d+\.?\d*)\)?)?\*?ln\(x\)$/))) {
+            const p = m[1] ? parseFloat(m[1]) : 1;
+            if (Math.abs(p + 1) > 1e-10) {
+              const np = p + 1;
+              return { expr: fmtCoeff(coeff / np, "x^(" + normNum(np) + ")*(ln(abs(x))-" + normNum(1 / np) + ")"), rule: "By parts (u = ln x, dv = x^" + normNum(p) + " dx): x^" + normNum(np) + "/" + normNum(np) + "·(ln|x| − 1/" + normNum(np) + ")" };
+            }
+          }
+          // Inverse trig & inverse hyperbolic by parts
+          if (s === "asin(x)" || s === "arcsin(x)") return { expr: fmtCoeff(coeff, "(x*asin(x)+sqrt(1-x^2))"), rule: "By parts (u = arcsin x, dv = dx): x·arcsin(x) + √(1 − x²)" };
+          if (s === "acos(x)" || s === "arccos(x)") return { expr: fmtCoeff(coeff, "(x*acos(x)-sqrt(1-x^2))"), rule: "By parts (u = arccos x, dv = dx): x·arccos(x) − √(1 − x²)" };
+          if (s === "atan(x)" || s === "arctan(x)") return { expr: fmtCoeff(coeff, "(x*atan(x)-0.5*ln(1+x^2))"), rule: "By parts (u = arctan x, dv = dx): x·arctan(x) − ½ln(1 + x²)" };
+          if (s === "asinh(x)" || s === "arcsinh(x)") return { expr: fmtCoeff(coeff, "(x*asinh(x)-sqrt(x^2+1))"), rule: "By parts: x·arsinh(x) − √(x² + 1)" };
+          if (s === "acosh(x)" || s === "arccosh(x)") return { expr: fmtCoeff(coeff, "(x*acosh(x)-sqrt(x^2-1))"), rule: "By parts: x·arcosh(x) − √(x² − 1)" };
+          if (s === "atanh(x)" || s === "arctanh(x)") return { expr: fmtCoeff(coeff, "(x*atanh(x)+0.5*ln(abs(1-x^2)))"), rule: "By parts: x·artanh(x) + ½ln|1 − x²|" };
+          if (s === "x*atan(x)" || s === "x*arctan(x)") return { expr: fmtCoeff(coeff * 0.5, "((x^2+1)*atan(x)-x)"), rule: "By parts (u = arctan x, dv = x dx): ½((x²+1)arctan x − x)" };
+          if (s === "x*asin(x)" || s === "x*arcsin(x)") return { expr: fmtCoeff(coeff * 0.25, "((2*x^2-1)*asin(x)+x*sqrt(1-x^2))"), rule: "By parts (u = arcsin x, dv = x dx)" };
+          if (s === "x*acos(x)" || s === "x*arccos(x)") return { expr: fmtCoeff(coeff * 0.25, "((2*x^2-1)*acos(x)-x*sqrt(1-x^2))"), rule: "By parts (u = arccos x, dv = x dx)" };
+          if (s === "sin(ln(x))") return { expr: fmtCoeff(coeff * 0.5, "x*(sin(ln(x))-cos(ln(x)))"), rule: "Double by parts: ½x(sin(ln x) − cos(ln x))" };
+          if (s === "cos(ln(x))") return { expr: fmtCoeff(coeff * 0.5, "x*(sin(ln(x))+cos(ln(x)))"), rule: "Double by parts: ½x(sin(ln x) + cos(ln x))" };
+
+          // u-sub: x*e^(a*x^2), x*sin(a*x^2), x*cos(a*x^2), x*sqrt(a*x^2+b), sin(x)*e^(cos(x)), cos(x)*e^(sin(x))
+          if ((m = s.match(/^x\*?e\^\(([^()]+)\)$/)) || (m = s.match(/^x\*?e\^([+-]?\d*\.?\d*\*?x\^2)$/))) {
+            const q = parseQuadPoly(m[1]);
+            if (q && Math.abs(q.b) < 1e-10) {
+              const inner = "e^(" + m[1] + ")";
+              return { expr: fmtCoeff(coeff / (2 * q.a), inner), rule: "u-sub (u = " + m[1] + ", du = " + normNum(2 * q.a) + "x dx): (1/" + normNum(2 * q.a) + ")" + inner };
+            }
+          }
+          if ((m = s.match(/^x\*?(sin|cos)\(([^()]+)\)$/))) {
+            const fn = m[1], q = parseQuadPoly(m[2]);
+            if (q && Math.abs(q.b) < 1e-10) {
+              const sign = fn === "sin" ? -1 : 1;
+              const anti = fn === "sin" ? "cos" : "sin";
+              return { expr: fmtCoeff((sign * coeff) / (2 * q.a), anti + "(" + m[2] + ")"), rule: "u-sub (u = " + m[2] + ", du = " + normNum(2 * q.a) + "x dx)" };
+            }
+          }
+          if ((m = s.match(/^x\*?(?:√|sqrt)\(([^()]+)\)$/))) {
+            const q = parseQuadPoly(m[1]);
+            if (q && Math.abs(q.b) < 1e-10) {
+              return { expr: fmtCoeff(coeff / (3 * q.a), "(" + m[1] + ")^(1.5)"), rule: "u-sub (u = " + m[1] + ", du = " + normNum(2 * q.a) + "x dx): (1/" + normNum(3 * q.a) + ")u^(3/2)" };
+            }
+          }
+          if ((m = s.match(/^x\/(?:√|sqrt)\(([^()]+)\)$/))) {
+            const q = parseQuadPoly(m[1]);
+            if (q && Math.abs(q.b) < 1e-10) {
+              return { expr: fmtCoeff(coeff / q.a, "sqrt(" + m[1] + ")"), rule: "u-sub (u = " + m[1] + ", du = " + normNum(2 * q.a) + "x dx): (1/" + normNum(q.a) + ")√(" + m[1] + ")" };
+            }
+          }
+          if (s === "sin(x)*e^(cos(x))" || s === "e^(cos(x))*sin(x)") return { expr: fmtCoeff(-coeff, "e^(cos(x))"), rule: "u-sub (u = cos x, du = −sin x dx): −e^(cos x)" };
+          if (s === "cos(x)*e^(sin(x))" || s === "e^(sin(x))*cos(x)") return { expr: fmtCoeff(coeff, "e^(sin(x))"), rule: "u-sub (u = sin x, du = cos x dx): e^(sin x)" };
+
+          // Tabular Integration by Parts: x^n * e^(a*x) (n = 1..6)
+          if ((m = s.match(/^x(?:\^(\d+))?\*?e\^\(([^()]+)\)$/)) || (m = s.match(/^x(?:\^(\d+))?\*?e\^([+-]?\d*\.?\d*\*?x)$/))) {
+            const nPow = m[1] ? parseInt(m[1], 10) : 1;
+            const lin = parseLinearAxB(m[2]);
+            if (lin && Math.abs(lin.b) < 1e-10 && nPow >= 1 && nPow <= 6) {
+              const a = lin.a;
+              const uStr = fmtLin(a, 0);
+              const expPart = "e^(" + uStr + ")";
+              // ∫ x^n e^(ax) dx = e^(ax) * Σ_{k=0}^n (-1)^k * (n!/(n-k)!) * x^(n-k) / a^(k+1)
+              const termsP = [];
+              let pFact = 1;
+              for (let k = 0; k <= nPow; k++) {
+                if (k > 0) pFact *= (nPow - k + 1);
+                const cVal = (k % 2 === 0 ? 1 : -1) * pFact / Math.pow(a, k + 1);
+                const p = nPow - k;
+                const body = p === 0 ? "1" : (p === 1 ? "x" : "x^" + p);
+                const piece = fmtCoeff(Math.abs(cVal), body);
+                if (k === 0) termsP.push((cVal < 0 ? "-" : "") + piece);
+                else termsP.push((cVal < 0 ? "-" : "+") + piece);
+              }
+              return { expr: fmtCoeff(coeff, expPart + "*(" + termsP.join("") + ")"), rule: "Tabular by parts (u = x^" + nPow + ", dv = " + expPart + " dx)" };
+            }
+          }
+          // Tabular Integration by Parts: x^n * sin(a*x) / x^n * cos(a*x) (n = 1..5)
+          if ((m = s.match(/^x(?:\^(\d+))?\*?(sin|cos)\(([^()]+)\)$/))) {
+            const nPow = m[1] ? parseInt(m[1], 10) : 1;
+            const fn = m[2];
+            const lin = parseLinearAxB(m[3]);
+            if (lin && Math.abs(lin.b) < 1e-10 && nPow >= 1 && nPow <= 5) {
+              const a = lin.a, uStr = fmtLin(a, 0);
+              // Antiderivative cycle of sin(ax): -cos/a, -sin/a^2, +cos/a^3, +sin/a^4, ...
+              // Antiderivative cycle of cos(ax): +sin/a, -cos/a^2, -sin/a^3, +cos/a^4, ...
+              const cyc = fn === "sin"
+                ? [{ f: "cos", s: -1 }, { f: "sin", s: -1 }, { f: "cos", s: 1 }, { f: "sin", s: 1 }]
+                : [{ f: "sin", s: 1 }, { f: "cos", s: -1 }, { f: "sin", s: -1 }, { f: "cos", s: 1 }];
+              const parts = [];
+              let pFact = 1;
+              for (let k = 0; k <= nPow; k++) {
+                if (k > 0) pFact *= (nPow - k + 1);
+                const cObj = cyc[k % 4];
+                const cVal = coeff * (k % 2 === 0 ? 1 : -1) * cObj.s * pFact / Math.pow(a, k + 1);
+                const p = nPow - k;
+                const xPart = p === 0 ? "" : (p === 1 ? "x*" : "x^" + p + "*");
+                const piece = fmtCoeff(Math.abs(cVal), xPart + cObj.f + "(" + uStr + ")");
+                parts.push((parts.length === 0 ? (cVal < 0 ? "-" : "") : (cVal < 0 ? "-" : "+")) + piece);
+              }
+              return { expr: parts.join(""), rule: "Tabular by parts (u = x^" + nPow + ", dv = " + fn + "(" + uStr + ") dx)" };
+            }
+          }
+          // Tabular Integration by Parts: e^(a*x)*sin(b*x) & e^(a*x)*cos(b*x) (any a, b)
+          if ((m = s.match(/^e\^(?:\(([^()]+)\)|([+-]?\d*\.?\d*\*?x))\*?(sin|cos)\(([^()]+)\)$/)) || (m = s.match(/^(sin|cos)\(([^()]+)\)\*?e\^(?:\(([^()]+)\)|([+-]?\d*\.?\d*\*?x))$/))) {
+            const isExpFirst = s.startsWith("e^");
+            const expRaw = isExpFirst ? (m[1] || m[2]) : (m[3] || m[4]);
+            const expLin = parseLinearAxB(expRaw);
+            const fn = isExpFirst ? m[3] : m[1];
+            const trigLin = parseLinearAxB(isExpFirst ? m[4] : m[2]);
+            if (expLin && trigLin && Math.abs(expLin.b) < 1e-10 && Math.abs(trigLin.b) < 1e-10) {
+              const a = expLin.a, b = trigLin.a, denom = a * a + b * b;
+              const uE = fmtLin(a, 0), uT = fmtLin(b, 0);
+              if (fn === "sin") {
+                return {
+                  expr: fmtCoeff(coeff / denom, "e^(" + uE + ")*(" + fmtCoeff(a, "sin(" + uT + ")") + (b >= 0 ? "-" : "+") + fmtCoeff(Math.abs(b), "cos(" + uT + ")") + ")"),
+                  rule: "Double by parts (LIATE): e^(" + uE + ")/(" + normNum(denom) + ")·(" + normNum(a) + "sin(" + uT + ") − " + normNum(b) + "cos(" + uT + "))",
+                };
+              } else {
+                return {
+                  expr: fmtCoeff(coeff / denom, "e^(" + uE + ")*(" + fmtCoeff(a, "cos(" + uT + ")") + (b >= 0 ? "+" : "-") + fmtCoeff(Math.abs(b), "sin(" + uT + ")") + ")"),
+                  rule: "Double by parts (LIATE): e^(" + uE + ")/(" + normNum(denom) + ")·(" + normNum(a) + "cos(" + uT + ") + " + normNum(b) + "sin(" + uT + "))",
+                };
+              }
+            }
+          }
+          // x*sec^2(x), x*csc^2(x), x*sinh(ax), x*cosh(ax)
+          if (s === "x*sec(x)^2" || s === "x*(sec(x))^2") return { expr: fmtCoeff(coeff, "(x*tan(x)+ln(abs(cos(x))))"), rule: "By parts (u = x, dv = sec²x dx): x·tan x + ln|cos x|" };
+          if (s === "x*csc(x)^2" || s === "x*(csc(x))^2") return { expr: fmtCoeff(coeff, "(-x*cot(x)+ln(abs(sin(x))))"), rule: "By parts (u = x, dv = csc²x dx): −x·cot x + ln|sin x|" };
+          if ((m = s.match(/^x\*?(sinh|cosh)\(([^()]+)\)$/))) {
+            const fn = m[1], lin = parseLinearAxB(m[2]);
+            if (lin && Math.abs(lin.b) < 1e-10) {
+              const a = lin.a, uStr = fmtLin(a, 0);
+              if (fn === "sinh") return { expr: fmtCoeff(coeff / a, "x*cosh(" + uStr + ")") + "-" + fmtCoeff(coeff / (a * a), "sinh(" + uStr + ")"), rule: "By parts (u = x, dv = sinh(" + uStr + ") dx)" };
+              return { expr: fmtCoeff(coeff / a, "x*sinh(" + uStr + ")") + "-" + fmtCoeff(coeff / (a * a), "cosh(" + uStr + ")"), rule: "By parts (u = x, dv = cosh(" + uStr + ") dx)" };
+            }
+          }
+
+          // Trig with linear u-substitution: sin, cos, sec^2, csc^2, sec*tan, csc*cot
+          if ((m = s.match(/^sin\(([^()]+)\)$/))) {
             const lin = parseLinearAxB(m[1]);
             if (lin) return { expr: fmtCoeff(-coeff / lin.a, "cos(" + fmtLin(lin.a, lin.b) + ")"), rule: lin.a === 1 && lin.b === 0 ? "Trig rule: ∫ sin(x) dx = −cos(x)" : "u-sub (u = " + fmtLin(lin.a, lin.b) + ", du = " + normNum(lin.a) + "dx): −(1/" + normNum(lin.a) + ")cos(u)" };
           }
-          if ((m = s.match(/^cos\(([^)]+)\)$/))) {
+          if ((m = s.match(/^cos\(([^()]+)\)$/))) {
             const lin = parseLinearAxB(m[1]);
             if (lin) return { expr: fmtCoeff(coeff / lin.a, "sin(" + fmtLin(lin.a, lin.b) + ")"), rule: lin.a === 1 && lin.b === 0 ? "Trig rule: ∫ cos(x) dx = sin(x)" : "u-sub (u = " + fmtLin(lin.a, lin.b) + ", du = " + normNum(lin.a) + "dx): (1/" + normNum(lin.a) + ")sin(u)" };
           }
-          if ((m = s.match(/^sec\(([^)]+)\)\^2$/))) {
-            const lin = parseLinearAxB(m[1]);
-            if (lin) return { expr: fmtCoeff(coeff / lin.a, "tan(" + fmtLin(lin.a, lin.b) + ")"), rule: "Trig rule: ∫ sec²(u) dx = (1/" + normNum(lin.a) + ")tan(u)" };
+          if ((m = s.match(/^sec\(([^()]+)\)\*tan\(([^()]+)\)$/)) || (m = s.match(/^tan\(([^()]+)\)\*sec\(([^()]+)\)$/))) {
+            const u1 = parseLinearAxB(m[1]), u2 = parseLinearAxB(m[2]);
+            if (u1 && u2 && Math.abs(u1.a - u2.a) < 1e-10 && Math.abs(u1.b - u2.b) < 1e-10) {
+              return { expr: fmtCoeff(coeff / u1.a, "sec(" + fmtLin(u1.a, u1.b) + ")"), rule: "Trig rule: ∫ sec(u)tan(u) dx = (1/" + normNum(u1.a) + ")sec(u)" };
+            }
+          }
+          if ((m = s.match(/^csc\(([^()]+)\)\*cot\(([^()]+)\)$/)) || (m = s.match(/^cot\(([^()]+)\)\*csc\(([^()]+)\)$/))) {
+            const u1 = parseLinearAxB(m[1]), u2 = parseLinearAxB(m[2]);
+            if (u1 && u2 && Math.abs(u1.a - u2.a) < 1e-10 && Math.abs(u1.b - u2.b) < 1e-10) {
+              return { expr: fmtCoeff(-coeff / u1.a, "csc(" + fmtLin(u1.a, u1.b) + ")"), rule: "Trig rule: ∫ csc(u)cot(u) dx = −(1/" + normNum(u1.a) + ")csc(u)" };
+            }
+          }
+          // Product-to-sum: sin(ax)*cos(bx), sin(ax)*sin(bx), cos(ax)*cos(bx)
+          if ((m = s.match(/^(sin|cos)\(([^()]+)\)\*(sin|cos)\(([^()]+)\)$/))) {
+            const f1 = m[1], f2 = m[3], u1 = parseLinearAxB(m[2]), u2 = parseLinearAxB(m[4]);
+            if (u1 && u2 && Math.abs(u1.b) < 1e-10 && Math.abs(u2.b) < 1e-10) {
+              const a = u1.a, b = u2.a;
+              if (Math.abs(a - b) > 1e-10 && Math.abs(a + b) > 1e-10) {
+                const p = a + b, d = a - b;
+                if (f1 === "sin" && f2 === "sin") {
+                  return { expr: fmtCoeff(coeff / (2 * d), "sin(" + fmtLin(d, 0) + ")") + (-(coeff / (2 * p)) >= 0 ? "+" : "-") + fmtCoeff(Math.abs(coeff / (2 * p)), "sin(" + fmtLin(p, 0) + ")"), rule: "Product-to-sum: sin(" + normNum(a) + "x)sin(" + normNum(b) + "x) = ½[cos((a−b)x) − cos((a+b)x)]" };
+                }
+                if (f1 === "cos" && f2 === "cos") {
+                  return { expr: fmtCoeff(coeff / (2 * d), "sin(" + fmtLin(d, 0) + ")") + (coeff / (2 * p) >= 0 ? "+" : "-") + fmtCoeff(Math.abs(coeff / (2 * p)), "sin(" + fmtLin(p, 0) + ")"), rule: "Product-to-sum: cos(" + normNum(a) + "x)cos(" + normNum(b) + "x) = ½[cos((a−b)x) + cos((a+b)x)]" };
+                }
+                // sin*cos or cos*sin
+                const aa = f1 === "sin" ? a : b, bb = f1 === "sin" ? b : a;
+                const sSum = aa + bb, sDif = aa - bb;
+                return { expr: fmtCoeff(-coeff / (2 * sSum), "cos(" + fmtLin(sSum, 0) + ")") + (-(coeff / (2 * sDif)) >= 0 ? "+" : "-") + fmtCoeff(Math.abs(coeff / (2 * sDif)), "cos(" + fmtLin(sDif, 0) + ")"), rule: "Product-to-sum: sin(" + normNum(aa) + "x)cos(" + normNum(bb) + "x) = ½[sin((a+b)x) + sin((a−b)x)]" };
+              }
+            }
+          }
+          // Hyperbolic rules (linear u = ax + b)
+          if ((m = s.match(/^(sinh|cosh|tanh|coth)\(([^()]+)\)$/))) {
+            const fn = m[1], lin = parseLinearAxB(m[2]);
+            if (lin) {
+              const uStr = fmtLin(lin.a, lin.b);
+              if (fn === "sinh") return { expr: fmtCoeff(coeff / lin.a, "cosh(" + uStr + ")"), rule: "Hyperbolic rule: ∫ sinh(u) dx = (1/" + normNum(lin.a) + ")cosh(u)" };
+              if (fn === "cosh") return { expr: fmtCoeff(coeff / lin.a, "sinh(" + uStr + ")"), rule: "Hyperbolic rule: ∫ cosh(u) dx = (1/" + normNum(lin.a) + ")sinh(u)" };
+              if (fn === "tanh") return { expr: fmtCoeff(coeff / lin.a, "ln(cosh(" + uStr + "))"), rule: "Hyperbolic rule: ∫ tanh(u) dx = (1/" + normNum(lin.a) + ")ln(cosh(u))" };
+              return { expr: fmtCoeff(coeff / lin.a, "ln(abs(sinh(" + uStr + ")))"), rule: "Hyperbolic rule: ∫ coth(u) dx = (1/" + normNum(lin.a) + ")ln|sinh(u)|" };
+            }
+          }
+          if ((m = s.match(/^\(?(sech|csch|sinh|cosh)\(([^()]+)\)\)?\^\(?2\)?$/))) {
+            const fn = m[1], lin = parseLinearAxB(m[2]);
+            if (lin) {
+              const uStr = fmtLin(lin.a, lin.b);
+              if (fn === "sech") return { expr: fmtCoeff(coeff / lin.a, "tanh(" + uStr + ")"), rule: "Hyperbolic rule: ∫ sech²(u) dx = (1/" + normNum(lin.a) + ")tanh(u)" };
+              if (fn === "csch") return { expr: fmtCoeff(-coeff / lin.a, "coth(" + uStr + ")"), rule: "Hyperbolic rule: ∫ csch²(u) dx = −(1/" + normNum(lin.a) + ")coth(u)" };
+              if (fn === "sinh") return { expr: fmtCoeff(coeff / (4 * lin.a), "sinh(" + fmtLin(2 * lin.a, 2 * lin.b) + ")") + "-" + fmtCoeff(coeff * 0.5, "x"), rule: "Double-angle hyperbolic: sinh²u = ½(cosh 2u − 1)" };
+              return { expr: fmtCoeff(coeff / (4 * lin.a), "sinh(" + fmtLin(2 * lin.a, 2 * lin.b) + ")") + "+" + fmtCoeff(coeff * 0.5, "x"), rule: "Double-angle hyperbolic: cosh²u = ½(cosh 2u + 1)" };
+            }
+          }
+          if ((m = s.match(/^sech\(([^()]+)\)\*tanh\(([^()]+)\)$/))) {
+            const u1 = parseLinearAxB(m[1]), u2 = parseLinearAxB(m[2]);
+            if (u1 && u2 && Math.abs(u1.a - u2.a) < 1e-10 && Math.abs(u1.b - u2.b) < 1e-10) return { expr: fmtCoeff(-coeff / u1.a, "sech(" + fmtLin(u1.a, u1.b) + ")"), rule: "Hyperbolic rule: ∫ sech(u)tanh(u) dx = −sech(u)" };
+          }
+          if ((m = s.match(/^csch\(([^()]+)\)\*coth\(([^()]+)\)$/))) {
+            const u1 = parseLinearAxB(m[1]), u2 = parseLinearAxB(m[2]);
+            if (u1 && u2 && Math.abs(u1.a - u2.a) < 1e-10 && Math.abs(u1.b - u2.b) < 1e-10) return { expr: fmtCoeff(-coeff / u1.a, "csch(" + fmtLin(u1.a, u1.b) + ")"), rule: "Hyperbolic rule: ∫ csch(u)coth(u) dx = −csch(u)" };
           }
           if ((m = s.match(/^e\^x$/))) {
             return { expr: fmtCoeff(coeff, "e^x"), rule: "Exponential rule: ∫ eˣ dx = eˣ" };
           }
-          if ((m = s.match(/^e\^\(([^)]+)\)$/)) || (m = s.match(/^e\^([+-]?\d*\.?\d*\*?x)$/))) {
+          if ((m = s.match(/^e\^\(([^()]+)\)$/)) || (m = s.match(/^e\^([+-]?\d*\.?\d*\*?x)$/))) {
             const lin = parseLinearAxB(m[1]);
             if (lin) return { expr: fmtCoeff(coeff / lin.a, "e^(" + fmtLin(lin.a, lin.b) + ")"), rule: "u-sub (u = " + fmtLin(lin.a, lin.b) + "): (1/" + normNum(lin.a) + ")e^u" };
           }
@@ -15141,52 +17429,79 @@
             const base = parseFloat(m[1]);
             if (base > 0 && base !== 1) return { expr: fmtCoeff(coeff / Math.log(base), base + "^x"), rule: "Exponential rule: ∫ " + base + "ˣ dx = " + base + "ˣ / ln(" + base + ")" };
           }
-          // (ax+b)^n
-          if ((m = s.match(/^\(([^)]+)\)\^\(?([+-]?\d+\.?\d*)\)?$/))) {
-            const lin = parseLinearAxB(m[1]), p = parseFloat(m[2]);
-            if (lin && Math.abs(p + 1) > 1e-10) {
-              const np = p + 1;
-              return { expr: fmtCoeff(coeff / (lin.a * np), "(" + fmtLin(lin.a, lin.b) + ")^(" + normNum(np) + ")"), rule: "u-sub (u = " + fmtLin(lin.a, lin.b) + "): u^" + normNum(np) + " / (" + normNum(lin.a * np) + ")" };
+          if ((m = s.match(/^(\d+\.?\d*)\^\(([^()]+)\)$/))) {
+            const base = parseFloat(m[1]), lin = parseLinearAxB(m[2]);
+            if (base > 0 && base !== 1 && lin) {
+              const uStr = fmtLin(lin.a, lin.b);
+              return { expr: fmtCoeff(coeff / (lin.a * Math.log(base)), base + "^(" + uStr + ")"), rule: "Exponential u-sub: " + base + "^(" + uStr + ") / (" + normNum(lin.a) + "·ln " + base + ")" };
             }
           }
-          // 1 / (ax + b)
-          if ((m = s.match(/^(\d+\.?\d*)\/\(([^)]+)\)$/))) {
-            const k = coeff * parseFloat(m[1]);
-            const lin = parseLinearAxB(m[2]);
-            if (lin) return { expr: fmtCoeff(k / lin.a, "ln(abs(" + fmtLin(lin.a, lin.b) + "))"), rule: "u-sub log rule: (" + normNum(k / lin.a) + ")ln|" + fmtLin(lin.a, lin.b) + "|" };
-            // Partial fractions for k / (ax^2 + bx + c)
-            const q = parseQuadPoly(m[2]);
-            if (q) {
-              const kk = k / q.a, b1 = q.b / q.a, c1 = q.c / q.a;
-              const disc = b1 * b1 - 4 * c1;
-              if (disc > 1e-10) {
-                const r1 = (-b1 + Math.sqrt(disc)) / 2;
-                const r2 = (-b1 - Math.sqrt(disc)) / 2;
-                const A = kk / (r1 - r2);
-                const B = -A;
-                const f1 = r1 >= 0 ? "x-" + normNum(r1) : "x+" + normNum(Math.abs(r1));
-                const f2 = r2 >= 0 ? "x-" + normNum(r2) : "x+" + normNum(Math.abs(r2));
+          // (ax+b)^n (including n = -1)
+          if ((m = s.match(/^\(([^()]+)\)\^\(?([+-]?\d+\.?\d*)\)?$/))) {
+            const lin = parseLinearAxB(m[1]), p = parseFloat(m[2]);
+            if (lin) {
+              const uStr = fmtLin(lin.a, lin.b);
+              if (Math.abs(p + 1) < 1e-10) return { expr: fmtCoeff(coeff / lin.a, "ln(abs(" + uStr + "))"), rule: "u-sub log rule (u = " + uStr + "): (1/" + normNum(lin.a) + ")ln|" + uStr + "|" };
+              const np = p + 1;
+              return { expr: fmtCoeff(coeff / (lin.a * np), "(" + uStr + ")^(" + normNum(np) + ")"), rule: "u-sub (u = " + uStr + "): u^" + normNum(np) + " / (" + normNum(lin.a * np) + ")" };
+            }
+          }
+          // (linear or constant or quadratic) / (linear or quadratic) — Partial Fractions & Polynomial Long Division
+          if ((m = s.match(/^([^()]+|\([^()]+\))\/\(([^()]+)\)$/))) {
+            const numRaw = m[1].startsWith("(") && m[1].endsWith(")") ? m[1].slice(1, -1) : m[1];
+            const denRaw = m[2];
+            const denLin = parseLinearAxB(denRaw);
+            const denQ = parseQuadPoly(denRaw);
+            const numLin = parseLinAny(numRaw);
+            const numQ = parseQuadPoly(numRaw);
+
+            if (denLin && numLin) {
+              const k = coeff * numLin.q;
+              const p = coeff * numLin.p;
+              if (Math.abs(p) < 1e-12) {
+                return { expr: fmtCoeff(k / denLin.a, "ln(abs(" + fmtLin(denLin.a, denLin.b) + "))"), rule: "u-sub log rule: (" + normNum(k / denLin.a) + ")ln|" + fmtLin(denLin.a, denLin.b) + "|" };
+              }
+              // (p*x + k) / (a*x + b) = p/a + (k - p*b/a)/(a*x + b)
+              const quot = p / denLin.a;
+              const rem = k - quot * denLin.b;
+              const uStr = fmtLin(denLin.a, denLin.b);
+              const out = fmtCoeff(quot, "x") + (Math.abs(rem) > 1e-10 ? (rem / denLin.a >= 0 ? "+" : "-") + fmtCoeff(Math.abs(rem / denLin.a), "ln(abs(" + uStr + "))") : "");
+              return { expr: out, rule: "Polynomial division: (" + normNum(p) + "x + " + normNum(k) + ")/(" + uStr + ") = " + normNum(quot) + " + " + normNum(rem) + "/(" + uStr + ")" };
+            }
+            if (denQ && numLin) {
+              const p = coeff * numLin.p, qv = coeff * numLin.q;
+              if (Math.abs(p) < 1e-12) return integrateConstOverQuad(qv, denQ, normNum(qv) + "/(" + denRaw + ")");
+              // Split p*x + q = (p/(2a))*(2ax + b) + (q - p*b/(2a))
+              const cLog = p / (2 * denQ.a);
+              const rem = qv - cLog * denQ.b;
+              const logPart = fmtCoeff(cLog, "ln(abs(" + denRaw + "))");
+              if (Math.abs(rem) < 1e-10) {
+                return { expr: logPart, rule: "u-sub f'(x)/f(x): " + normNum(cLog) + "·ln|" + denRaw + "|" };
+              }
+              const rConst = integrateConstOverQuad(rem, denQ, normNum(rem) + "/(" + denRaw + ")");
+              if (rConst) {
                 return {
-                  expr: fmtCoeff(A, "ln(abs(" + f1 + "))") + (B >= 0 ? "+" : "-") + fmtCoeff(Math.abs(B), "ln(abs(" + f2 + "))"),
-                  rule: "Partial fractions: " + normNum(A) + "/(" + f1 + ") + " + normNum(B) + "/(" + f2 + ")",
+                  expr: logPart + (rConst.expr.startsWith("-") ? "" : "+") + rConst.expr,
+                  rule: "Split numerator (u-sub + partial fractions): " + normNum(cLog) + "·ln|" + denRaw + "| + ∫ " + normNum(rem) + "/(" + denRaw + ") dx",
                 };
-              } else if (Math.abs(disc) <= 1e-10) {
-                const r = -b1 / 2;
-                const f = r >= 0 ? "x-" + normNum(r) : "x+" + normNum(Math.abs(r));
-                return { expr: fmtCoeff(-kk, "1/(" + f + ")"), rule: "Repeated root: −" + normNum(kk) + "/(" + f + ")" };
-              } else {
-                const h = b1 / 2;
-                const s2 = c1 - h * h;
-                const sVal = Math.sqrt(s2);
-                const uPart = Math.abs(h) < 1e-10 ? "x" : "(x" + (h > 0 ? "+" + normNum(h) : normNum(h)) + ")";
-                return { expr: fmtCoeff(kk / sVal, "atan(" + uPart + "/" + normNum(sVal) + ")"), rule: "Completing the square (atan): (" + normNum(kk / sVal) + ")atan((" + uPart + ")/" + normNum(sVal) + ")" };
               }
             }
-          }
-          // 1 / √(a^2 - x^2)
-          if ((m = s.match(/^(\d+\.?\d*)\/(?:√|sqrt)\((\d+\.?\d*)-x\^2\)$/))) {
-            const k = coeff * parseFloat(m[1]), a = Math.sqrt(parseFloat(m[2]));
-            return { expr: fmtCoeff(k, "asin(x/" + normNum(a) + ")"), rule: "Inverse trig rule: " + fmtCoeff(k, "arcsin(x/" + normNum(a) + ")") };
+            if (denQ && numQ) {
+              // Polynomial long division: (a1*x^2 + b1*x + c1) / (a2*x^2 + b2*x + c2)
+              const quot = (coeff * numQ.a) / denQ.a;
+              const remP = coeff * numQ.b - quot * denQ.b;
+              const remQ = coeff * numQ.c - quot * denQ.c;
+              const qPart = fmtCoeff(quot, "x");
+              if (Math.abs(remP) < 1e-10 && Math.abs(remQ) < 1e-10) return { expr: qPart, rule: "Polynomial division: exact quotient " + normNum(quot) };
+              const subExpr = (Math.abs(remP) > 1e-10 ? fmtCoeff(remP, "x") + (remQ >= 0 ? "+" : "") : "") + (Math.abs(remQ) > 1e-10 ? normNum(remQ) : "");
+              const remRes = integrateSingleTerm("(" + subExpr + ")/(" + denRaw + ")");
+              if (remRes) {
+                return {
+                  expr: qPart + (remRes.expr.startsWith("-") ? "" : "+") + remRes.expr,
+                  rule: "Polynomial long division: quotient " + normNum(quot) + " + remainder (" + subExpr + ")/(" + denRaw + ")",
+                };
+              }
+            }
           }
           // Trig powers (any integer n = 1..20) & products sin^m(u)*cos^n(u) via reduction formulas
           function trigPowStr(fnName, uStr, p) {
@@ -15390,6 +17705,15 @@
         function integrateSymbolic(rawExpr) {
           const pre = normalizeTrigPowers(expandUnicodeSuperscripts(normalizeInverseFuncs(String(rawExpr || ""))));
           const cleaned = pre
+            .replace(/sinh⁻¹/g, "asinh")
+            .replace(/cosh⁻¹/g, "acosh")
+            .replace(/tanh⁻¹/g, "atanh")
+            .replace(/sin⁻¹/g, "asin")
+            .replace(/cos⁻¹/g, "acos")
+            .replace(/tan⁻¹/g, "atan")
+            .replace(/sec⁻¹/g, "asec")
+            .replace(/csc⁻¹/g, "acsc")
+            .replace(/cot⁻¹/g, "acot")
             .replace(/\s+/g, "")
             .replace(/×/g, "*")
             .replace(/÷/g, "/")
@@ -16849,6 +19173,8 @@
           const on = Boolean(prefs.splitOpen);
           ws.classList.toggle("is-split", on);
           bar.classList.toggle("is-open", on);
+          const shell = document.querySelector(".app-shell");
+          if (shell) shell.classList.toggle("is-sci-fit", prefs.mode === "sci" && !on);
           btn.setAttribute("aria-pressed", String(on));
           if (sel) sel.value = prefs.splitRight || "graph";
           document.querySelectorAll(".tool-panel").forEach((p) => {
@@ -17938,13 +20264,16 @@
         window.__scicalcHandleBack = function () {
           // 1. Close any open modal dialog
           if (document.querySelector(".aux-modal.open")) { closeAllAux(); return true; }
-          // 2. Close mode list view if open
+          // 2. Close mode list or tools list view if open
           const mlp = document.getElementById("modeListPanel");
           if (mlp && mlp.classList.contains("is-open")) { toggleModeList(false); return true; }
+          const tlp = document.getElementById("toolsListPanel");
+          if (tlp && tlp.classList.contains("is-open")) { toggleToolsList(false); return true; }
           // 3. Close command palette
           const cb = document.getElementById("cmdBackdrop");
           if (cb && cb.classList.contains("open")) { toggleCmdPalette(false); return true; }
-          // 4. Close constants/variables sheet
+          // 4. Close constants/variables sheet or log base popover
+          if (state.logBaseOpen) { setLogBaseOpen(false); return true; }
           if (state.sheetOpen) { setSheetOpen(false); return true; }
           // 5. Return from any other mode to Scientific home
           if (prefs.mode && prefs.mode !== "sci") { setMode("sci"); return true; }
